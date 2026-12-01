@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/minuxkey-leaf.svg" width="112" alt="MinuxKey logo: a bamboo leaf">
+</p>
+
 # MinuxKey
 
 [![CI](https://github.com/mrkhoa99/minuxkey/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrkhoa99/minuxkey/actions/workflows/ci.yml)

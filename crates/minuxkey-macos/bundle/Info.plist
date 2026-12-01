@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- MinuxKey.app's Info.plist. Keys: specs/005-macos-input-method/research.md R3.
+     The input source's icon is a bamboo leaf (leaf.tiff): no letters, never a mode. Only MinuxKey's own status
+     icon shows the Vietnamese/English mode (VI/EN), so the two can't be confused.
      @VERSION@ is replaced by scripts/macos/install.sh with the workspace version. -->
 <plist version="1.0">
 <dict>
@@ -37,7 +39,7 @@
 		<string>Latn</string>
 	</array>
 	<key>tsInputMethodIconFileKey</key>
-	<string>vi.tiff</string>
+	<string>leaf.tiff</string>
 	<key>ComponentInputModeDict</key>
 	<dict>
 		<key>tsInputModeListKey</key>
@@ -59,11 +61,11 @@
 				<key>tsInputModePrimaryInScriptKey</key>
 				<true/>
 				<key>tsInputModeMenuIconFileKey</key>
-				<string>vi.tiff</string>
+				<string>leaf.tiff</string>
 				<key>tsInputModeAlternateMenuIconFileKey</key>
-				<string>vi.tiff</string>
+				<string>leaf.tiff</string>
 				<key>tsInputModePaletteIconFileKey</key>
-				<string>vi.tiff</string>
+				<string>leaf.tiff</string>
 			</dict>
 		</dict>
 		<key>tsVisibleInputModeOrderedArrayKey</key>
