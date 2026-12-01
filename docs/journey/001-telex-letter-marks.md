@@ -161,3 +161,32 @@ end" (research R1) paid off on the first follow-up story.
 Rust concept: **shadowing**. `let key = …` declares a new variable that hides the parameter
 of the same name. This is idiomatic for "the same value, transformed", and unlike
 reassignment the parameter doesn't need to be `mut`.
+
+## Step 8 — `/speckit-implement` T011–T012: the CLI demo (2026-12-01)
+
+1. 🔴 **T011**: created `crates/minuxkey-cli` with an empty `fn main() {}` and 4 end-to-end
+   tests that run the real binary (`env!("CARGO_BIN_EXE_minuxkey-cli")`). 3 of 4 failed.
+   The empty-input test passes trivially, since an empty program prints nothing.
+2. 🟢 **T012**: `main.rs` reads stdin line by line and prints `transform_text(&line)`.
+
+```text
+$ printf 'ddaau\nCHAAN\nddi hocj\nnguowif\nbook\n' | cargo run -q -p minuxkey-cli
+đâu
+CHÂN
+đi hocj
+ngươif
+bôk
+```
+
+Things worth noticing:
+- **An analyze finding came back in a new form.** `clippy.toml`'s `allow-expect-in-tests`
+  covers `#[test]` functions but not a *helper* function in an integration test. We added a
+  file-level `#![allow(clippy::expect_used, reason = "...")]` with the reason written down.
+- **Interactive vs piped output.** `BufWriter` batches output, so we `flush()` after each
+  line. Otherwise an interactive user sees nothing until Ctrl-D.
+- **Broken pipe.** `minuxkey-cli | head -1` closes the pipe early. Rust reports that as an
+  `ErrorKind::BrokenPipe` error, which we treat as success (verified: exit code 0).
+
+Rust concepts: `fn main() -> ExitCode`, `io::Result` and the `?` operator, `match` guards
+(`Err(e) if e.kind() == …`), `BufRead::lines()`, `writeln!` to any `Write`,
+`Option::take()` to close a child's stdin, `env!` (a compile-time environment variable).
