@@ -19,10 +19,12 @@ on:
 permissions:
   contents: read
 
-# One run per branch or PR at a time. A new commit on a pull request cancels the outdated run;
-# runs on `main` are never cancelled, so every commit on `main` gets a result (FR-010, US2).
+# Pull requests: one run at a time; a new commit cancels the outdated run (FR-010).
+# Pushes to `main`: one group per commit, so runs never queue behind each other (a run only
+# counts as finished when its non-blocking macOS jobs end, which can take a long time) and every
+# commit on `main` gets its own result (US2).
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
