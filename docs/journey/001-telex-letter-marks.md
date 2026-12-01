@@ -27,3 +27,24 @@ Rust, crates, or data structures. Those come in `/speckit-plan`.
 ## Next
 
 `/speckit-plan`: choose the workspace layout, the engine API, and the demo binary.
+
+## Step 2 — `/speckit-plan` (2026-12-01)
+
+Generated: [plan.md](../../specs/001-telex-letter-marks/plan.md),
+[research.md](../../specs/001-telex-letter-marks/research.md),
+[data-model.md](../../specs/001-telex-letter-marks/data-model.md),
+[contracts/](../../specs/001-telex-letter-marks/contracts/),
+[quickstart.md](../../specs/001-telex-letter-marks/quickstart.md).
+
+Key decisions:
+- Cargo workspace: `crates/minuxkey-core` (library, no runtime dependencies) and `crates/minuxkey-cli`.
+- The word is stored as `Vec<Letter { base, upper, mark }>` and only rendered to text at the end.
+  Later features (tones, backspace, free placement) become field changes, not string surgery.
+- API shaped like real IMEs: `process_key(char) -> KeyOutcome` plus `preedit()`.
+- Dev-only crates: `proptest`, `unicode-normalization`, `criterion`.
+- Constitution Check: all gates pass. CI on 3 OSes is deferred to its own roadmap item and
+  recorded in Complexity Tracking. This is how Spec Kit makes exceptions explicit.
+
+Rust concepts this feature will teach (see research.md): `struct`/`enum`/`match`, `Vec` and
+slices, borrowing (`&mut self`, `&mut [T]`), slice patterns, `String` vs `&str` and UTF-8,
+`Result`/`?`, unit vs integration tests, dev-dependencies, workspace lints.
