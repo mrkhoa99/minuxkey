@@ -1,0 +1,18 @@
+[package]
+name = "minuxkey-core"
+description = "Platform-independent Vietnamese input engine (Telex) for MinuxKey"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+# No runtime dependencies on purpose (constitution, principle I).
+[dependencies]
+
+# Dev-only crates are added by the tasks that first use them, via `cargo add --dev`
+# (proptest + unicode-normalization in T007, criterion + [[bench]] in T013).
+[dev-dependencies]
+
+[lints]
+workspace = true

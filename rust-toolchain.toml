@@ -1,0 +1,5 @@
+# Everyone (and CI) builds with the same toolchain channel.
+# The minimum supported Rust version is declared as `rust-version` in Cargo.toml.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]

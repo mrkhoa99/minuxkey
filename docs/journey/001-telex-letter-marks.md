@@ -87,3 +87,33 @@ Lessons:
   is amended explicitly with a version bump. Never ignore it silently.
 - Lint and tooling issues (C1, C2) are cheap to fix in a task description and expensive to
   discover at the final gate.
+
+## Step 5 — `/speckit-implement` T001–T005 (2026-12-01)
+
+Toolchain: rustc/cargo **1.100.1**, cargo-deny 0.22.2.
+
+Built the workspace, the letter model, and a pass-through engine (no Telex rules yet).
+
+| Gate | Result |
+|---|---|
+| `cargo fmt --all --check` | ✅ after one auto-format (long `assert_eq!` lines get wrapped) |
+| `cargo clippy --workspace --all-targets -- -D warnings` | ✅ no warnings |
+| `cargo test --workspace` | ✅ 12 unit tests + 3 doc tests |
+| `cargo deny check` | ✅ advisories, bans, licenses, sources |
+
+Notes:
+- Dev-dependencies are added with `cargo add --dev` in the task that first uses them, rather
+  than up front. A `[[bench]]` entry whose file doesn't exist yet breaks the build.
+- `deny.toml` sets `unused-allowed-license = "allow"`. With zero dependencies, every allowed
+  license is "unused".
+
+Rust concepts met (see the comments in `letter.rs` and `engine.rs`):
+- `#[derive(Debug, Clone, Copy, PartialEq, Eq)]`, and why a `Copy` type's method can take `self` by value.
+- `match` on a tuple with a catch-all arm, i.e. exhaustiveness.
+- `char::to_uppercase()` returns an iterator (`ß` → `SS`). Use `unwrap_or` instead of `unwrap`.
+- `#[cfg(test)] mod tests` for unit tests. Doc comments with code blocks also run as tests.
+- `#[cfg_attr(not(test), expect(dead_code, reason = ...))]` is a lint suppression that
+  *complains when it's no longer needed*. It will remind us to delete it in T008.
+- `&self` (shared borrow) vs `&mut self` (exclusive borrow), and private fields as an API boundary.
+- `&str` (borrowed text) vs `String` (owned text). `.chars()` walks Unicode scalar values.
+- `if let Pattern = value { … }`.
