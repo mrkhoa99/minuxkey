@@ -1,0 +1,19 @@
+# Roadmap
+
+Small, independently demonstrable features, delivered in order (see the constitution's
+"Small features first" rule). Each one goes through the full Spec Kit flow in
+`specs/NNN-name/`. Later items will be refined as we learn.
+
+| # | Feature | Demo when done | Status |
+|---|---|---|---|
+| 001 | Telex letter marks: `aa→â`, `aw→ă`, `ee→ê`, `oo→ô`, `ow→ơ`, `uw→ư`, `dd→đ` | `cargo test` + CLI: type a word, see the result | ⏳ next |
+| 002 | Telex tone marks (`s f r x j`, `z` to remove) on a single syllable, new-style placement | CLI: `tieengs → tiếng` | |
+| 003 | Backspace & undo within a word; double key to cancel (`ss → s`) | CLI | |
+| 004 | Restore raw keys for non-Vietnamese words (`text`, `class`) | CLI | |
+| 005 | VNI input method | CLI with `--method vni` | |
+| 006 | Old-style tone placement option (`hòa` vs `hoà`) | CLI flag | |
+| 007 | macOS frontend (InputMethodKit), Telex only, on/off toggle | Type Vietnamese in TextEdit | |
+| 008 | Windows frontend (TSF) | Type in Notepad | |
+| 009 | Linux frontend (IBus or Fcitx5) | Type in gedit | |
+| 010 | Settings: method, tone style, shortcut | Settings UI / config file | |
+| — | CI on 3 OSes, packaging & installers | Release artifacts | |

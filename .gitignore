@@ -1,0 +1,11 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# Local agent settings (may contain personal paths/tokens)
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
