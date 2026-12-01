@@ -6,7 +6,7 @@
 
 use crate::letter::Letter;
 use crate::placement;
-use crate::telex::{self, ToneKey};
+use crate::telex::{self, MarkOutcome, ToneKey};
 use crate::tone::Tone;
 
 /// Result of feeding one key to the [`Engine`].
@@ -61,7 +61,7 @@ impl Engine {
             // First try the key as a Telex mark on the existing letters. `&mut self.letters`
             // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
             // function asks for automatically ("deref coercion").
-            if telex::apply_mark_key(&mut self.letters, key) {
+            if telex::mark_key(&mut self.letters, key) == MarkOutcome::Applied {
                 return KeyOutcome::Composing;
             }
             // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
