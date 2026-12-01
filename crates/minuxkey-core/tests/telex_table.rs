@@ -867,3 +867,38 @@ fn valid_rows_of_earlier_tables_are_unchanged_with_restore_on() {
         assert_eq!(transform_text(input), telex_only(input), "input: {input:?}");
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Feature 007: Free mark placement (restore on: the default `transform_text`)
+// ---------------------------------------------------------------------------------------------
+
+/// 007 user stories and edge cases (SC-002). Walk-throughs: specs/007-…/data-model.md.
+const FREE_PLACEMENT: &[(&str, &str)] = &[
+    // US1: `w` after the rest of the word
+    ("xuaw", "xưa"),
+    ("muaw", "mưa"),
+    ("cuawr", "cửa"),
+    ("dduongw", "đương"),
+    ("boiw", "bơi"),
+    ("nguoiwf", "người"),
+    ("hoacwj", "hoặc"), // `w` behind a consonant: breve on the `a` of `oa`
+    ("uiwr", "ửi"),     // `ui` + `w` → `ưi` (gửi)
+    ("quaw", "quaw"),   // after `q`, the `u` belongs to `qu` (never `qưa`); `quă` alone is restored
+    ("quanw", "quăn"),
+    ("xuaw ", "xưa "),
+    ("XUAW", "XƯA"),
+    ("xuaww", "xuaw"), // the same key again cancels, wherever the mark went (003)
+    ("bw", "bw"),      // nothing to mark: a plain letter
+];
+
+#[test]
+fn free_mark_placement() {
+    let failures: Vec<String> = FREE_PLACEMENT
+        .iter()
+        .filter_map(|&(input, expected)| {
+            let got = transform_text(input);
+            (got != expected).then(|| format!("{input:?}: got {got:?}, expected {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}

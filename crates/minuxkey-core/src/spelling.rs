@@ -8,8 +8,8 @@
 //! The checks work on the word rendered **lowercase and without tone** (`"tiêng"`), so the
 //! tables can be written as plain text.
 
-use crate::letter::Letter;
-use crate::telex::{self, MarkOutcome};
+use crate::letter::{Letter, Mark};
+use crate::placement;
 use crate::tone::Tone;
 
 // `&'static [&'static str]`: a slice of string slices, all compiled into the program.
@@ -153,14 +153,45 @@ fn render(letters: &[Letter]) -> String {
 
 /// The word as it is, plus each form the *next* key could give it with a letter mark.
 ///
-/// Each mark key is tried with the real Telex rule (`telex::mark_key`) on a copy, so this can
-/// never disagree with what typing would do (`uo` + `w` → `ươ`, but `quo` + `w` → `quơ`).
+/// With free placement (feature 007) the next mark key can reach any vowel of the vowel group,
+/// not only the last letter: `duon` could still become `đươn…` with one `w`. So every possible
+/// mark on every unmarked vowel of the group is tried, plus the `ươ` pair. (This list is built
+/// here rather than by calling `telex::mark_key`, which itself asks `could_become_valid`.)
 fn variants(letters: &[Letter]) -> Vec<String> {
     let mut out = vec![render(letters)];
-    for key in ['a', 'e', 'o', 'w', 'd'] {
-        // `to_vec` copies the letters (`Letter` is `Copy`), so the engine's word is untouched.
-        let mut copy = letters.to_vec();
-        if telex::mark_key(&mut copy, key) == MarkOutcome::Applied {
+    let Some(group) = placement::first_vowel_group(letters) else {
+        return out;
+    };
+    for index in group.clone() {
+        let Some(letter) = letters.get(index) else {
+            continue;
+        };
+        if letter.mark != Mark::None {
+            continue;
+        }
+        let marks: &[Mark] = match letter.base {
+            'a' => &[Mark::Circumflex, Mark::Breve],
+            'e' => &[Mark::Circumflex],
+            'o' => &[Mark::Circumflex, Mark::Horn],
+            'u' => &[Mark::Horn],
+            _ => &[],
+        };
+        for &mark in marks {
+            // `to_vec` copies the letters (`Letter` is `Copy`), so the engine's word is untouched.
+            let mut copy = letters.to_vec();
+            if let Some(target) = copy.get_mut(index) {
+                target.mark = mark;
+            }
+            out.push(render(&copy));
+        }
+        // `u o` + `w` → `ươ`.
+        let next_is_o = letters.get(index + 1).is_some_and(|next| next.base == 'o');
+        if letter.base == 'u' && next_is_o && index + 1 < group.end {
+            let mut copy = letters.to_vec();
+            if let Some([u, o]) = copy.get_mut(index..index + 2) {
+                u.mark = Mark::Horn;
+                o.mark = Mark::Horn;
+            }
             out.push(render(&copy));
         }
     }
@@ -170,6 +201,7 @@ fn variants(letters: &[Letter]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::telex::{self, MarkOutcome};
 
     /// Builds letters the way the engine does (Telex marks, then plain letters).
     fn word(keys: &str) -> Vec<Letter> {

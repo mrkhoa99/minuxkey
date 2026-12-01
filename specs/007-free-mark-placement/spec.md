@@ -25,7 +25,8 @@ horn or breve goes on the right vowel of the word, not only on the letter right 
 | `dduongw` | `đuongw` | `đương` |
 | `boiw` | `boiw` | `bơi` |
 | `nguoiwf` | `nguoiwf` | `người` |
-| `quaw` | `quă` | `quă` (unchanged: after `q`, the `u` belongs to `qu`) |
+| `quaw` | `quaw` (restored: `quă` alone isn't a syllable) | `quaw` (unchanged: after `q` the `u` belongs to `qu`, so never `qưa`) |
+| `quanw` | `quanw` | `quăn` |
 
 **Why this priority**: Reported while dogfooding the macOS input method (005): typing `xuaw`
 gave `xuaw`. It is the most common way experienced Telex users type, and the maintainer's stated
@@ -37,7 +38,7 @@ long-term preference (Unikey-style free placement).
 
 1. **Given** no word in progress, **When** the user types `xuaw` and a space, **Then** the output is `xưa `.
 2. **Given** the word `đuong` (typed `dduong`), **When** the user types `w`, **Then** the word is `đương`.
-3. **Given** the word `qua`, **When** the user types `w`, **Then** the word is `quă`, as before.
+3. **Given** the word `qua`, **When** the user types `w`, **Then** the word shows `quă` (the `u` of `qu` never takes the horn); `quanw` gives `quăn`.
 4. **Given** the word `nguoi`, **When** the user types `w` then `f`, **Then** the word is `người`.
 
 ---
@@ -119,7 +120,7 @@ The other mark keys work the same way: `d` makes the word's initial `d` into `đ
 
 - **FR-001**: The `w` key MUST put the horn/breve on the vowel(s) of the word's vowel group that
   form a valid Vietnamese vowel combination, even when consonants were typed after them.
-- **FR-002**: After `q`, the `u` belongs to `qu` and never takes the horn (`quaw` → `quă`, `quow` → `quơ`).
+- **FR-002**: After `q`, the `u` belongs to `qu` and never takes the horn (`qua` + `w` shows `quă`, `quanw` → `quăn`, `quow` → `quơ`).
 - **FR-003**: `uo` + horn MUST show as `uơ` while nothing follows it in the syllable, and as `ươ`
   as soon as a final consonant or another vowel follows (`thuở`, `huơ`; `đương`, `người`, `rượu`).
 - **FR-004**: The `d` key MUST turn the word's first letter `d` into `đ`, wherever the key is typed in the word.

@@ -5,6 +5,8 @@
 //! go to a matching letter anywhere in the word's vowel group (specs/007-…/research.md, R1).
 
 use crate::letter::{Letter, Mark};
+use crate::placement;
+use crate::spelling;
 use crate::tone::Tone;
 
 /// What happened when a key was tried as a Telex letter mark.
@@ -108,6 +110,35 @@ fn adjacent_target(letters: &[Letter], key: char) -> Option<Target> {
     Some(Target::Single(last, mark))
 }
 
+/// Free placement (feature 007): the other letters of the word's vowel group that `key` could
+/// mark, from last to first. The vowel group (002) already skips the `u` of `qu…` and the `i` of
+/// `gi…`, so `qua` + `w` never horns that `u`.
+fn free_targets(letters: &[Letter], key: char) -> Vec<Target> {
+    let mut targets = Vec::new();
+    let Some(group) = placement::first_vowel_group(letters) else {
+        return targets;
+    };
+    let base = |index: usize| letters.get(index).map(|letter| letter.base);
+    if key == 'w' {
+        // A `u o` pair inside the group (`duong` + `w` → `đương`).
+        for index in group.clone() {
+            if base(index) == Some('u') && base(index + 1) == Some('o') && index + 1 < group.end {
+                targets.push(Target::UoPair(index));
+            }
+        }
+    }
+    // `.rev()` walks the range backwards: the vowel nearest the key first.
+    for index in group.rev() {
+        let mark = match (base(index), key) {
+            (Some('a'), 'w') => Mark::Breve,
+            (Some('o' | 'u'), 'w') => Mark::Horn,
+            _ => continue,
+        };
+        targets.push(Target::Single(index, mark));
+    }
+    targets
+}
+
 /// Tries to use `key` as a Telex mark on the word.
 ///
 /// `letters: &mut [Letter]` is a *mutable borrow of a slice*: a view into the engine's
@@ -116,7 +147,36 @@ pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
     // Case-insensitive matching: `Letter::base` is always lowercase, so we lowercase the key too
     // (shadowing). The case of the result comes from each letter's own `upper` field.
     let key = key.to_ascii_lowercase();
-    match adjacent_target(letters, key) {
+    let adjacent = adjacent_target(letters, key);
+
+    // The candidates in order: the letter before the key (001), then free targets (007).
+    // `Option::into_iter` yields zero or one item, so it can start a `Vec`.
+    let mut candidates: Vec<Target> = adjacent.into_iter().collect();
+    for target in free_targets(letters, key) {
+        if !candidates.contains(&target) {
+            candidates.push(target);
+        }
+    }
+
+    // Try each on a copy: a cancel (the mark is already there) wins at once; an applied mark is
+    // kept only if the word could still be Vietnamese (`xua` + `w`: `xuă` no, `xưa` yes).
+    for target in &candidates {
+        let mut copy = letters.to_vec();
+        match target.try_apply(&mut copy) {
+            MarkOutcome::Cancelled => {
+                letters.copy_from_slice(&copy);
+                return MarkOutcome::Cancelled;
+            }
+            MarkOutcome::Applied if spelling::could_become_valid(&copy) => {
+                letters.copy_from_slice(&copy);
+                return MarkOutcome::Applied;
+            }
+            _ => {}
+        }
+    }
+    // Nothing keeps the word Vietnamese: fall back to the letter before the key, exactly as in
+    // 001–006 (`bao` + `w` → `baơ`), so non-words typed with restore off behave as before.
+    match adjacent {
         Some(target) => target.try_apply(letters),
         None => MarkOutcome::NotMark,
     }
@@ -216,6 +276,39 @@ mod tests {
         // The same key again cancels it, as for any last-letter mark.
         assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Cancelled);
         assert_eq!(letters[2].mark, Mark::None);
+    }
+
+    // ---- Feature 007: free placement ----
+
+    #[test]
+    fn w_goes_to_the_vowel_that_keeps_the_word_vietnamese() {
+        // `xua` + `w`: the adjacent `a` would give `xuă` (not Vietnamese), so the `u` gets it.
+        let mut letters = word("xua");
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Applied);
+        assert_eq!((letters[1].mark, letters[2].mark), (Mark::Horn, Mark::None));
+    }
+
+    #[test]
+    fn w_reaches_the_uo_pair_behind_consonants() {
+        let mut letters = word("duong");
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Applied);
+        assert_eq!((letters[1].mark, letters[2].mark), (Mark::Horn, Mark::Horn));
+    }
+
+    #[test]
+    fn with_no_valid_choice_the_adjacent_letter_wins_as_before() {
+        // `bao` + `w`: neither `baơ` nor `băo` is Vietnamese, so 001's rule applies (`baơ`).
+        let mut letters = word("bao");
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Applied);
+        assert_eq!((letters[1].mark, letters[2].mark), (Mark::None, Mark::Horn));
+    }
+
+    #[test]
+    fn the_same_key_again_cancels_a_free_mark() {
+        let mut letters = word("xua");
+        mark_key(&mut letters, 'w');
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Cancelled);
+        assert_eq!(letters[1].mark, Mark::None);
     }
 
     #[test]
