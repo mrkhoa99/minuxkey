@@ -12,14 +12,14 @@ names both (FR-005, SC-002):
 
 | Job (check name) | Runs on | Gate |
 |---|---|---|
-| `format` | macOS | `cargo fmt --all --check` |
-| `dependencies` | macOS | `cargo deny check` |
+| `format` | Linux | `cargo fmt --all --check` |
+| `dependencies` | Linux | `cargo deny check` |
 | `lint (macOS / Linux / Windows)` | each system | `cargo clippy --workspace --all-targets -- -D warnings` |
 | `test (macOS / Linux / Windows)` | each system | `cargo test --workspace` (incl. doc tests) + properties at `PROPTEST_CASES=10000` |
 | `msrv (Rust 1.85)` | Linux | `cargo test --workspace --locked` on 1.85 |
 | `ci` | Linux | the single overall result: passes only if every job above passed (FR-007) |
 
-Format and dependency checks run once on macOS (clarification Q2); the rest is a matrix with
+Format and dependency checks run once on Linux (clarification Q2, amended: GitHub's macOS runners were often unavailable); the rest is a matrix with
 `fail-fast: false` (FR-006). Read-only permissions, no secrets (FR-008); build caching with
 `Swatinem/rust-cache`, and a `concurrency` group that cancels outdated PR runs (FR-010).
 

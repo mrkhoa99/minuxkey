@@ -21,8 +21,8 @@ Prerequisites: Rust via `rustup` (the toolchain is pinned in `rust-toolchain.tom
 
 | Check | Command | Runs in CI on |
 |---|---|---|
-| `format` | `cargo fmt --all --check` | macOS |
-| `dependencies` | `cargo deny check` | macOS |
+| `format` | `cargo fmt --all --check` | Linux |
+| `dependencies` | `cargo deny check` | Linux |
 | `lint (…)` | `cargo clippy --workspace --all-targets -- -D warnings` | macOS, Linux, Windows |
 | `test (…)` | `cargo test --workspace` | macOS, Linux, Windows |
 | `test (…)`, second step | `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` | macOS, Linux, Windows |

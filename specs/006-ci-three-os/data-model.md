@@ -14,8 +14,8 @@ There is no application data; these are the parts of the CI configuration and ho
 
 | Gate | Command (same as quickstart) | Job | Systems |
 |---|---|---|---|
-| Format | `cargo fmt --all --check` | `format` | macOS |
-| Dependencies | `cargo deny check` | `dependencies` | macOS |
+| Format | `cargo fmt --all --check` | `format` | Linux |
+| Dependencies | `cargo deny check` | `dependencies` | Linux |
 | Lint | `cargo clippy --workspace --all-targets -- -D warnings` | `lint (<os>)` | macOS, Linux, Windows |
 | Tests | `cargo test --workspace` | `test (<os>)` | macOS, Linux, Windows |
 | Property tests | `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` | `test (<os>)` (second step) | macOS, Linux, Windows |

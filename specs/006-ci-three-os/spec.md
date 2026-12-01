@@ -115,6 +115,10 @@ noticeably faster than the first.
   build-and-test run on 1.85, on Linux only** (FR-014).
 - Q: Where do the OS-independent gates (format, dependency check) run? → A: **once, on macOS**
   (the maintainer's choice: macOS is the primary platform); lint and tests on all three (FR-004).
+  **Amended during implementation (2026-12-01)**: on the first two real runs GitHub cancelled
+  macOS jobs for lack of hosted runners ("capacity constraints"). As agreed in advance with the
+  maintainer, format and dependency checks moved to **Linux**; macOS keeps lint and tests, the
+  checks that actually exercise the macOS frontend.
 
 ## Requirements *(mandatory)*
 
@@ -126,7 +130,7 @@ noticeably faster than the first.
 - **FR-003**: The gates MUST be exactly the quickstart gates: format check, lint with warnings
   treated as errors (all targets), all workspace tests including documentation examples, property
   tests with 10,000 cases, and the dependency check (advisories, licenses, banned crates, sources).
-- **FR-004**: The operating-system-independent gates (format check, dependency check) MUST run once, on macOS, the project's primary platform; lint and tests MUST run on all three systems (clarification Q2).
+- **FR-004**: The operating-system-independent gates (format check, dependency check) MUST run once, on Linux (Q2, amended); lint and tests MUST run on all three systems (clarification Q2).
 - **FR-005**: Each gate on each operating system MUST be reported as a separately named result,
   so a failure identifies both the system and the gate.
 - **FR-006**: A failure on one operating system MUST NOT stop the other systems from completing

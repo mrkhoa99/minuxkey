@@ -29,22 +29,23 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Formatting doesn't depend on the system: checked once, on macOS (clarification Q2).
+  # Formatting doesn't depend on the system: checked once, on Linux (clarification Q2, amended:
+  # GitHub's hosted macOS runners were often unavailable, so macOS keeps only lint and test).
   format:
     name: format
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       # `rustup` reads rust-toolchain.toml and installs the pinned toolchain on first use (FR-009).
       - run: cargo fmt --all --check
 
-  # Security advisories, licenses, banned crates and sources (constitution IV); once, on macOS.
+  # Security advisories, licenses, banned crates and sources (constitution IV); once, on Linux.
   dependencies:
     name: dependencies
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # A prebuilt cargo-deny: the usual cargo-deny action is a Docker action (Linux only).
+      # A prebuilt cargo-deny binary: installs in seconds instead of compiling it.
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny

@@ -24,7 +24,7 @@
 |---|---|
 | `actions/checkout@v4` | GitHub's own checkout |
 | `Swatinem/rust-cache@v2` | caches `~/.cargo` and `target/` per job and lock file (FR-010) |
-| `taiki-e/install-action@v2` (`tool: cargo-deny`) | installs a prebuilt `cargo-deny` on macOS in seconds. `EmbarkStudios/cargo-deny-action` is a Docker action, which only runs on Linux, and Q2 puts this gate on macOS |
+| `taiki-e/install-action@v2` (`tool: cargo-deny`) | installs a prebuilt `cargo-deny` in seconds. (Chosen when Q2 put this gate on macOS, where Docker actions like `EmbarkStudios/cargo-deny-action` can't run; kept after the gate moved to Linux, see R9) |
 
 - The toolchain comes from `rust-toolchain.toml`: `rustup`, preinstalled on all runners, installs
   the pinned channel and components on the first `cargo` call, so CI and local use the same
@@ -75,3 +75,14 @@
   1.86-only API for MSRV) to see exactly that check fail (SC-004); (3) time a cold and a cached run
   (SC-003).
 - **Rationale**: Test-first for CI: a gate that has never been seen failing isn't proven to work.
+
+## R9 — Changed during implementation (2026-12-01)
+
+1. **Overall result used a deny-list.** The first real run: GitHub couldn't get macOS runners
+   ("not acquired by Runner … capacity constraints") and reported those jobs as `abandoned`, a
+   value the `ci` step didn't list, so `ci` *passed*. Fixed with an allow-list: every result must
+   be exactly `success`. The second run confirmed it (`ci` failed when `test (macOS)` was cancelled).
+2. **macOS runner shortage.** Both runs had macOS jobs waiting ~15 min and then cancelled, while
+   Linux and Windows started at once. As agreed in advance with the maintainer, `format` and
+   `dependencies` moved to Linux (clarification Q2 amended), halving the macOS jobs per run.
+   macOS keeps `lint` and `test`, which compile and test the macOS frontend.
