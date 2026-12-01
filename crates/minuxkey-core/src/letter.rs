@@ -8,6 +8,8 @@
 //! error-prone. Changing a field (`letter.mark = Mark::Horn`) is simple, and later features
 //! (tones, backspace, free placement) just add or modify fields. See research.md, R1.
 
+use crate::tone::{self, Tone};
+
 /// A diacritic that changes the shape of a letter. Tones are separate (feature 002).
 ///
 /// `#[derive(...)]` asks the compiler to generate common trait implementations:
@@ -49,13 +51,40 @@ impl Letter {
         }
     }
 
+    /// Whether this letter is a vowel: `a e i o u y` (with or without marks).
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "used by placement, wired into the engine in T006")
+    )]
+    pub(crate) fn is_vowel(self) -> bool {
+        // `matches!` is a macro that returns `true` if the value matches the pattern.
+        matches!(self.base, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
+    }
+
+    /// Whether this is a vowel carrying a letter mark (`ă â ê ô ơ ư`). `đ` does not count.
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "used by placement, wired into the engine in T006")
+    )]
+    pub(crate) fn has_vowel_mark(self) -> bool {
+        self.is_vowel() && matches!(self.mark, Mark::Circumflex | Mark::Breve | Mark::Horn)
+    }
+
     /// Renders this letter as a single precomposed Unicode character (NFC, FR-006).
     ///
     /// Takes `self` by value: `Letter` is `Copy`, so this costs the same as a reference.
     pub(crate) fn to_char(self) -> char {
+        self.to_char_with(Tone::None)
+    }
+
+    /// Renders this letter with `tone` on it (if it is a vowel), as one precomposed character.
+    ///
+    /// Three steps: letter mark (`o` + Horn → `ơ`), then tone (`ơ` + DotBelow → `ợ`),
+    /// then case (`Ợ`). The tone step leaves consonants unchanged.
+    pub(crate) fn to_char_with(self, tone: Tone) -> char {
         // `match` on a tuple checks both values at once. The last arm, `(base, _)`, catches
         // every other combination, so the match is exhaustive and the compiler is satisfied.
-        let lower = match (self.base, self.mark) {
+        let marked = match (self.base, self.mark) {
             ('a', Mark::Circumflex) => 'â',
             ('a', Mark::Breve) => 'ă',
             ('e', Mark::Circumflex) => 'ê',
@@ -66,6 +95,7 @@ impl Letter {
             // Any other pair (including `Mark::None`) renders the plain letter.
             (base, _) => base,
         };
+        let lower = tone::apply(marked, tone);
 
         if self.upper {
             // `to_uppercase()` returns an iterator, because in some languages one lowercase
@@ -139,5 +169,50 @@ mod tests {
             .map(|m| letter('a', false, m).to_char())
             .collect();
         assert_eq!(s.chars().count(), 2);
+    }
+
+    // ---- Feature 002 ----
+
+    #[test]
+    fn vowels_are_a_e_i_o_u_y() {
+        for c in ['a', 'e', 'i', 'o', 'u', 'y'] {
+            assert!(Letter::new(c).is_vowel(), "{c}");
+        }
+        for c in ['d', 'q', 'g', 'n', 'w'] {
+            assert!(!Letter::new(c).is_vowel(), "{c}");
+        }
+    }
+
+    #[test]
+    fn vowel_mark_means_a_marked_vowel_not_stroke_d() {
+        assert!(letter('a', false, Mark::Circumflex).has_vowel_mark());
+        assert!(letter('a', false, Mark::Breve).has_vowel_mark());
+        assert!(letter('u', false, Mark::Horn).has_vowel_mark());
+        assert!(!letter('a', false, Mark::None).has_vowel_mark());
+        assert!(!letter('d', false, Mark::Stroke).has_vowel_mark());
+    }
+
+    #[test]
+    fn to_char_with_combines_mark_tone_and_case() {
+        assert_eq!(
+            letter('a', false, Mark::Circumflex).to_char_with(Tone::Acute),
+            'ấ'
+        );
+        assert_eq!(
+            letter('o', false, Mark::Horn).to_char_with(Tone::DotBelow),
+            'ợ'
+        );
+        assert_eq!(
+            letter('a', true, Mark::Breve).to_char_with(Tone::Tilde),
+            'Ẵ'
+        );
+        assert_eq!(letter('y', true, Mark::None).to_char_with(Tone::Grave), 'Ỳ');
+        // Tones never affect consonants.
+        assert_eq!(
+            letter('d', false, Mark::Stroke).to_char_with(Tone::Acute),
+            'đ'
+        );
+        // `to_char` is `to_char_with(Tone::None)`: 001 behavior is unchanged.
+        assert_eq!(letter('o', true, Mark::Horn).to_char(), 'Ơ');
     }
 }

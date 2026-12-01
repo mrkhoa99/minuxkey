@@ -27,5 +27,11 @@
 mod engine;
 mod letter;
 mod telex;
+// Feature 002 building blocks: only tests use them until T006 wires them into the engine.
+// `expect(dead_code)` silences the "never used" warning and complains once it is unnecessary.
+#[cfg_attr(not(test), expect(dead_code, reason = "wired into the engine in T006"))]
+mod placement;
+#[cfg_attr(not(test), expect(dead_code, reason = "wired into the engine in T006"))]
+mod tone;
 
 pub use engine::{Engine, KeyOutcome, transform_text};

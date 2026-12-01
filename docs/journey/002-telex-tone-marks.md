@@ -116,3 +116,30 @@ by hand during planning. We fixed the top 5:
 
 Lesson: **the C1-style lint trap appeared again** (001 had C1/C2 for `unwrap` and `missing_docs`).
 Lint suppressions that *expect* a warning are precise but strict. Analysis now checks them as a habit.
+
+## Step 6 — `/speckit-implement` T001–T003: tone rendering and placement rules (2026-12-01)
+
+| Task | Red | Green |
+|---|---|---|
+| T001 `tone.rs` | Written with its tests in one go | 4 tests. All **120 toned characters** checked |
+| T002 `Letter` helpers | Compile error: `Tone` not found | 3 new tests; 001 tests unchanged |
+| T003 `placement.rs` | Stub returning `None`: 9 of 10 tests failed | 10 tests, one per rule plus edge cases, passing on the first implementation |
+
+Checks: 32 unit tests, every 001 table/property/CLI/doc test still passes, and clippy and deny are clean.
+The engine output is unchanged, since nothing is wired in yet (T006).
+
+Things worth noticing:
+- **Test oracle vs. copy.** Testing the 120-character table by comparing it to a second copy of
+  the same table would prove nothing. Instead each character is decomposed (NFD) and compared
+  with vowel + combining tone mark, built a different way. Good tests use an *independent*
+  source of truth.
+- **A compile error counts as "red".** In Rust, a test that uses a method that doesn't exist yet
+  fails to compile, which is the first failing state.
+- **The analyze fix C1 was right.** `to_char_with` is live from T002 (via `to_char`) and has no
+  `expect(dead_code)`; `is_vowel`/`has_vowel_mark` are only used by `placement` and do. Clippy is clean.
+- **The six rules fit in one `match` on the slice's shape** (`[_]`, `[first, second, ..] if …`,
+  `_ if has_final_consonant`, `[_, _]`, `_`). The order of the arms *is* the order of the rules.
+
+Rust concepts: fixed-size arrays `[char; 6]` and indexing, `#[default]` on an enum variant,
+`matches!`, `?` on `Option`, `iter().position()` / `rposition()`, `map_or`, `Range<usize>`
+(not `Copy`, hence `.clone()`), slice patterns with match guards, and `use crate::tone::{self, Tone}`.
