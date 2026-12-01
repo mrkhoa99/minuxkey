@@ -10,6 +10,7 @@ and the Rust concepts encountered.
 | 001 | [Telex letter marks](001-telex-letter-marks.md) | full cycle: specify → plan → tasks → analyze → implement ✅ |
 | 002 | [Telex tone marks](002-telex-tone-marks.md) | full cycle incl. clarify: specify → clarify → plan → tasks → analyze → implement ✅ |
 | 003 | [Backspace & cancel](003-backspace-cancel.md) | full cycle: specify (2 clarifications) → plan → tasks → analyze → implement ✅ |
+| 004 | [Restore English words](004-restore-english-words.md) | specify (1 clarification) → plan → tasks → implement ✅ |
 
 ## Roadmap decisions
 

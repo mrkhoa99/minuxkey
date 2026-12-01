@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc 35729e4f49f5cf3462f4c127cea157dff850bc1f8d11ef9662897b6e90e0ba4e # shrinks to input = "if"
+cc 9e70d0f8d5c410185e5bf50409ece0d12a712729db868d27c555de3be41107c4 # shrinks to input = "oRC\u{8}b "
