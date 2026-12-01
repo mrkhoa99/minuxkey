@@ -17,8 +17,8 @@ changes, items are renumbered and every reference is updated in the same commit.
 | 003 | Backspace & undo within a word; double key to cancel (`ss → s`, `aaa → aa`) | CLI | ✅ done |
 | 004 | Restore raw keys for non-Vietnamese words (`text`, `class`, `fix`) | CLI | ✅ done |
 | 005 | **macOS frontend** (InputMethodKit), Telex, on/off toggle: **first stable release** | Type Vietnamese in TextEdit, Safari, Terminal | 🧪 dogfooding (5 days, SC-002) |
-| 006 | CI: format, lint, tests and dependency checks on Windows, macOS and Linux for every PR and push to `main` ([spec draft](docs/drafts/006-ci-three-os-spec.md)) | Green checks on a PR | |
-| 007 | Free mark placement (Telex): `w`/repeated vowel/`d` modifies a matching letter anywhere earlier in the word (`dduong`+`w` → `đương`, `did` → `đi`). Also: `uo` + `w` with no final should horn only the `o` (`thuowr` → `thuở`, `huow` → `huơ`; today they give `thưở`, `hươ`, and 004 accepts open `ươ` as a stopgap to remove then. After `q` this already works: `quowr` → `quở`) | CLI | |
+| 006 | CI: format, lint, tests and dependency checks on Windows, macOS and Linux for every PR and push to `main` ([spec draft](docs/drafts/006-ci-three-os-spec.md)) | Green checks on a PR | ✅ done |
+| 007 | Free mark placement (Telex): `w`/repeated vowel/`d` modifies a matching letter anywhere earlier in the word (`dduong`+`w` → `đương`, `did` → `đi`, `xuaw` → `xưa`, `muaw` → `mưa`, `cuawr` → `của`; reported while dogfooding 005; `quaw` stays `quă`). Also: `uo` + `w` with no final should horn only the `o` (`thuowr` → `thuở`, `huow` → `huơ`; today they give `thưở`, `hươ`, and 004 accepts open `ươ` as a stopgap to remove then. After `q` this already works: `quowr` → `quở`) | CLI | ⏳ next |
 | 008 | VNI input method | CLI with `--method vni` | |
 | 009 | Old-style tone placement option (`hòa` vs `hoà`) | CLI flag | |
 | 010 | Windows frontend (TSF) | Type in Notepad | |
