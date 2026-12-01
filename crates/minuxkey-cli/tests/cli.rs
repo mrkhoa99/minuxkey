@@ -9,6 +9,7 @@
     reason = "test helper: setup failures should abort the test"
 )]
 
+use std::ffi::OsStr;
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
 
@@ -19,6 +20,11 @@ fn run(input: &[u8]) -> Output {
 
 /// Like [`run`], with command-line arguments (feature 004: `--no-restore`, `--help`).
 fn run_with(args: &[&str], input: &[u8]) -> Output {
+    run_with_os(&args.iter().map(OsStr::new).collect::<Vec<_>>(), input)
+}
+
+/// Like [`run_with`], for arguments that may not be valid UTF-8.
+fn run_with_os(args: &[&OsStr], input: &[u8]) -> Output {
     // Cargo sets `CARGO_BIN_EXE_<name>` for integration tests: the path of the built binary.
     let mut child = Command::new(env!("CARGO_BIN_EXE_minuxkey-cli"))
         .args(args)
@@ -171,5 +177,15 @@ fn unknown_argument_is_a_usage_error() {
     let output = run_with(&["--bogus"], b"text\n");
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--no-restore"));
+}
+
+#[cfg(unix)]
+#[test]
+fn non_utf8_argument_is_a_usage_error_not_a_crash() {
+    // `OsStrExt::from_bytes` builds an `OsStr` from raw bytes; it only exists on Unix.
+    use std::os::unix::ffi::OsStrExt;
+    let output = run_with_os(&[OsStr::from_bytes(b"\xff")], b"");
+    assert_eq!(output.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&output.stderr).contains("--no-restore"));
 }

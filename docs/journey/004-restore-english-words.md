@@ -117,3 +117,34 @@ More Rust from the implementation:
 - `impl Iterator<Item = char>` as a return type (`Letter::keys`), `std::iter::once(..).chain(option)`.
 - `slice::split_last` instead of `iter().enumerate().last()` (clippy: `last()` walks the whole iterator).
 - `bool::then` to turn a condition into an `Option` (collecting all test failures at once).
+
+## Step 5 — code review (2026-12-01)
+
+`/ship` ran a high-effort review of the branch. 7 findings; fixed in this PR:
+
+- **`Quỳnh`, `quýt`, `quỵt` were restored** (a false restore, FR-006). After `qu`, the vowel is `y`,
+  and the table didn't let `y` take a final. UniKey allows it. The 270-word table had `quý` but no
+  `qu` + `y` + final word. Now `y` is open and closed, and those words are in the tables.
+- **The demo crashed on a non-UTF-8 argument**: `std::env::args()` panics on one. Switched to
+  `args_os()` and match on `to_str()`, which is `None` for such arguments (usage error, exit 2).
+- **`Engine::commit()`** is new: frontends (005) must commit on focus loss with the end-of-word
+  restore check. `preedit()` alone would commit `kêp` instead of `keep`.
+- **Case after Backspace** (`Ddaw⌫ak` → `DDak`) is now documented in the spec as an edge case.
+
+Not fixed, on purpose:
+- **`k` as a final** (`Đắk Lắk`, `Krông Búk`): it would make `bôk` a valid syllable, so `book` and
+  `look` would no longer be restored (SC-001). Place names typed with `k` need `--no-restore` for now.
+- **`thuở`, `quở`** can't be typed: `uo` + `w` always horns both vowels (an 001 rule). Recorded in
+  ROADMAP 007.
+
+More Rust concepts (missed in step 4, flagged by the review):
+- **The anonymous lifetime `'_`.** `after_initials(word: &str) -> impl Iterator<Item = &str> + '_`
+  returns an iterator that *borrows* `word`: the `&str`s it yields are slices of `word`. `+ '_`
+  tells the compiler the iterator can't outlive `word`, so `word` can't be dropped while the
+  iterator still points into it. No copy is made.
+- **`move` closures.** In `Letter::keys`, `move |key| ...` makes the closure take its own copy of
+  `self` (a `Letter` is `Copy`). Without `move`, the closure would borrow `self`, and the returned
+  iterator would point at a value that no longer exists when `keys()` returns, which the compiler
+  rejects.
+- **`OsString` vs `String`.** Command-line arguments are raw OS strings and may not be UTF-8.
+  `args()` converts each one and panics if it can't; `args_os()` hands them over as they are.

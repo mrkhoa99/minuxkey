@@ -23,7 +23,16 @@ impl Engine {
 
 /// Like `transform_text`, with the given settings.
 pub fn transform_text_with(keys: &str, config: Config) -> String;
+
+impl Engine {
+    /// Ends the word and returns the text to commit, with the end-of-word restore check.
+    /// Frontends use this (not `preedit()`) to commit without a key, e.g. on focus loss.
+    pub fn commit(&mut self) -> String;
+}
 ```
+
+`commit` was added after code review: without it, a frontend committing on focus loss could only
+read `preedit()` and would commit `kêp` where a space gives `keep`.
 
 Unchanged signatures: `Engine::new()` (= `with_config(Config::default())`), `process_key`,
 `preedit`, `reset` (keeps the config), `transform_text` (= `transform_text_with(keys,

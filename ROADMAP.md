@@ -18,7 +18,7 @@ changes, items are renumbered and every reference is updated in the same commit.
 | 004 | Restore raw keys for non-Vietnamese words (`text`, `class`, `fix`) | CLI | ✅ done |
 | 005 | **macOS frontend** (InputMethodKit), Telex, on/off toggle: **first stable release** | Type Vietnamese in TextEdit, Safari, Terminal | ⏳ next |
 | 006 | CI: format, lint, tests and dependency checks on Windows, macOS and Linux for every PR and push to `main` ([spec draft](docs/drafts/006-ci-three-os-spec.md)) | Green checks on a PR | |
-| 007 | Free mark placement (Telex): `w`/repeated vowel/`d` modifies a matching letter anywhere earlier in the word (`dduong`+`w` → `đương`, `did` → `đi`) | CLI | |
+| 007 | Free mark placement (Telex): `w`/repeated vowel/`d` modifies a matching letter anywhere earlier in the word (`dduong`+`w` → `đương`, `did` → `đi`). Also: `uo` + `w` with no final should horn only the `o` (`thuowr` → `thuở`, `quowr` → `quở`; today `uo` + `w` always gives `ươ`, found in 004 review) | CLI | |
 | 008 | VNI input method | CLI with `--method vni` | |
 | 009 | Old-style tone placement option (`hòa` vs `hoà`) | CLI flag | |
 | 010 | Windows frontend (TSF) | Type in Notepad | |

@@ -40,13 +40,15 @@ Options:
 /// `std::process::exit` (which would skip running destructors, e.g. flushing buffers).
 fn main() -> ExitCode {
     let mut config = Config::default();
-    // `std::env::args()` yields the program name first, then each argument as a `String`.
-    // `skip(1)` drops the program name.
-    for arg in std::env::args().skip(1) {
-        // `as_str()` borrows the `String` as `&str`, so it can be matched against literals.
-        match arg.as_str() {
-            "--no-restore" => config.restore = false,
-            "-h" | "--help" => {
+    // `std::env::args_os()` yields the program name first, then each argument as an `OsString`.
+    // Unlike `args()`, it doesn't panic on arguments that aren't valid UTF-8. `skip(1)` drops the
+    // program name.
+    for arg in std::env::args_os().skip(1) {
+        // `to_str()` gives `Some(&str)` for valid UTF-8 and `None` otherwise; `None` falls
+        // through to the usage-error arm.
+        match arg.to_str() {
+            Some("--no-restore") => config.restore = false,
+            Some("-h" | "--help") => {
                 println!("{USAGE}");
                 return ExitCode::SUCCESS;
             }

@@ -294,7 +294,32 @@ impl Engine {
             .collect()
     }
 
-    /// Discards the word in progress, e.g. when the text field loses focus.
+    /// Ends the word in progress and returns the text to commit, as a word-ending key would:
+    /// with restore on, a word that isn't a complete Vietnamese syllable gives back its typed
+    /// keys (`kêp` → `keep`).
+    ///
+    /// Frontends call this when the word must be committed without a key, e.g. when the user
+    /// clicks elsewhere. Use it instead of [`Engine::preedit`], which shows the word but skips
+    /// the end-of-word check.
+    ///
+    /// ```
+    /// use minuxkey_core::Engine;
+    ///
+    /// let mut engine = Engine::new();
+    /// for key in "keep".chars() {
+    ///     engine.process_key(key);
+    /// }
+    /// assert_eq!(engine.preedit(), "kêp");
+    /// assert_eq!(engine.commit(), "keep");
+    /// assert_eq!(engine.preedit(), "");
+    /// ```
+    pub fn commit(&mut self) -> String {
+        let word = self.finished_word();
+        self.reset();
+        word
+    }
+
+    /// Discards the word in progress without committing it.
     pub fn reset(&mut self) {
         self.letters.clear();
         self.tone = Tone::None;
@@ -338,7 +363,7 @@ pub fn transform_text_with(keys: &str, config: Config) -> String {
     }
     // The text may end in the middle of a word: commit it too, as a word end would
     // (so restore applies to it, feature 004).
-    out.push_str(&engine.finished_word());
+    out.push_str(&engine.commit());
     out
 }
 

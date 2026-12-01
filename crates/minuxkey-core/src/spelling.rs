@@ -45,10 +45,10 @@ const fn n(text: &'static str, open: bool, closed: bool) -> Nucleus {
 /// Vowel combinations (data-model.md, "Nuclei"). `O` = open, `C` = closed.
 #[rustfmt::skip]
 const NUCLEI: &[Nucleus] = &[
-    // One vowel. `ă`, `â` need a final; `y` alone only ends a syllable (`ý`, `quý`).
+    // One vowel. `ă`, `â` need a final. `y` takes one after `qu` (`quýt`, `Quỳnh`).
     n("a", true, true), n("ă", false, true), n("â", false, true), n("e", true, true),
     n("ê", true, true), n("i", true, true), n("o", true, true), n("ô", true, true),
-    n("ơ", true, true), n("u", true, true), n("ư", true, true), n("y", true, false),
+    n("ơ", true, true), n("u", true, true), n("ư", true, true), n("y", true, true),
     // Two vowels.
     n("ai", true, false), n("ao", true, false), n("au", true, false), n("âu", true, false),
     n("ay", true, false), n("ây", true, false), n("eo", true, false), n("êu", true, false),
@@ -214,6 +214,8 @@ mod tests {
             ("y", Tone::Acute),         // ý
             ("ruwowu", Tone::DotBelow), // rượu
             ("hoawc", Tone::DotBelow),  // hoặc
+            ("quynh", Tone::Grave),     // Quỳnh: `qu·y·nh`
+            ("quyt", Tone::Acute),      // quýt
         ];
         for (keys, tone) in cases {
             assert!(valid(keys, tone), "{keys} {tone:?}");

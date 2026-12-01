@@ -120,7 +120,10 @@ settings screen that exposes it to end users is roadmap 012.
 - **Vowels split by consonants** (002 FR-008a) are not a Vietnamese syllable, so they are restored:
   `bansa` → `bansa`, `bananas` → `bananas`.
 - **Uppercase and mixed case**: the restored text is the keys with the case they were typed in
-  (`FiX` → `FiX`).
+  (`FiX` → `FiX`). After Backspace the keys are rebuilt from what is shown, and each rebuilt key
+  takes the case of its letter (the first key's case wins, 001), so the case may differ from what
+  was typed: `Ddaw⌫ak` → `DDak`. The tone key takes the case of the letter that shows the tone.
+  The property test compares letters ignoring case for this reason.
 - **Previous words** are never changed; restore only affects the word in progress.
 
 ## Clarifications
