@@ -16,14 +16,14 @@ the changes listed in plan.md commented `// 007:`.
 ## 2. Demo
 
 ```bash
-printf 'xuaw muaw cuawr dduongw boiw nguoiwf quaw\nthuowr huow huowu dduowcj\ndid dongd tiene tienes\nxuaww text class keep\n' \
+printf 'xuaw muaw cuawr dduongw boiw nguoiwf quanw\nthuowr huow huowu dduowcj\ndid dongd tiene tienes\nxuaww text class keep\n' \
   | cargo run -q -p minuxkey-cli
 ```
 
 Expected:
 
 ```text
-xưa mưa cửa đương bơi người quă
+xưa mưa cửa đương bơi người quăn
 thuở huơ hươu được
 đi đong tiên tiến
 xuaw text class keep

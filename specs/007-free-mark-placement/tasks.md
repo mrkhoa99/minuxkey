@@ -76,9 +76,9 @@ None.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T008 Add `const MARKS_AT_END: &[(&str, &str)]` (≥ 40, SC-003) to `crates/minuxkey-core/tests/telex_table.rs`: common words from the 004 `VIETNAMESE_WORDS` table typed with every mark key after the letters (e.g. `nguoiwf` người, `dduocwj` được, `tienges` tiếng, `vietej` việt, `dongd` đong, `truongwf` trường, `nuocws` nước), restore on. Any failure is a placement bug: fix it in `telex.rs`/`placement.rs`, never the expectation
-- [ ] T009 [P] Extend `crates/minuxkey-core/benches/process_key.rs` with end-marked words (`xuaw dduongw nguoiwf thuowr tienes `) and record the per-key time in the journey (SC-006); run `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` (SC-005)
-- [ ] T010 [P] Docs: `README.md` "Try it" (free placement: type the `w` anywhere, `xuaw` → `xưa`), `ROADMAP.md` (007 ✅, 008 ⏳), `docs/journey/007-free-mark-placement.md` (tasks, implementation, surprises, Rust concepts used), `docs/journey/README.md` row
+- [X] T008 Add `const MARKS_AT_END: &[(&str, &str)]` (≥ 40, SC-003) to `crates/minuxkey-core/tests/telex_table.rs`: common words from the 004 `VIETNAMESE_WORDS` table typed with every mark key after the letters (e.g. `nguoiwf` người, `dduocwj` được, `tienges` tiếng, `vietej` việt, `dongd` đong, `truongwf` trường, `nuocws` nước), restore on. Any failure is a placement bug: fix it in `telex.rs`/`placement.rs`, never the expectation
+- [X] T009 [P] Extend `crates/minuxkey-core/benches/process_key.rs` with end-marked words (`xuaw dduongw nguoiwf thuowr tienes `) and record the per-key time in the journey (SC-006); run `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` (SC-005)
+- [X] T010 [P] Docs: `README.md` "Try it" (free placement: type the `w` anywhere, `xuaw` → `xưa`), `ROADMAP.md` (007 ✅, 008 ⏳), `docs/journey/007-free-mark-placement.md` (tasks, implementation, surprises, Rust concepts used), `docs/journey/README.md` row
 - [ ] T011 Run every gate in [quickstart.md](quickstart.md) (fmt, clippy, deny, tests, properties, the demo byte-for-byte), install on the Mac with `scripts/macos/install.sh` and type the demo lines in TextEdit (the maintainer confirms), check off every task, set the spec status to Implemented; then commit, and (with the maintainer's go-ahead) push and open a PR — `ci` must be green
 
 ---

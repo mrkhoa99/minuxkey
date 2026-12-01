@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Implemented (2026-12-02)
 
 **Input**: User description: "for 007 free mark placement (Telex): a mark key (w, a repeated vowel a/e/o, or d) modifies a matching letter anywhere earlier in the word, not only the letter right before it, like Unikey: dduong+w → đương, did → đi, xuaw → xưa, muaw → mưa, cuawr → của (reported while dogfooding 005), while quaw stays quă. Also uo + w with no final consonant should horn only the o (thuowr → thuở, huow → huơ), and the stopgap that accepts open ươ in the 004 spelling rules is removed. Restore (004), cancel and Backspace (003) and the macOS input method keep working."
 

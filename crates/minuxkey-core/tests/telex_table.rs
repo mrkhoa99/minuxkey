@@ -963,3 +963,70 @@ fn uo_horn_follows_what_comes_after_the_o_while_typing() {
         .collect();
     assert_eq!(shown, ["d", "đ", "đu", "đuo", "đuơ", "đươn", "đương"]);
 }
+
+/// 007 SC-003: common words typed with their marks after the letters (tone key last).
+const MARKS_AT_END: &[(&str, &str)] = &[
+    ("nguoiwf", "người"),
+    ("dduocwj", "được"),
+    ("tienges", "tiếng"),
+    ("vietej", "việt"),
+    ("dongd", "đong"),
+    ("truongwf", "trường"),
+    ("nuocws", "nước"),
+    ("duongwd", "đương"),
+    ("xuaw", "xưa"),
+    ("muaw", "mưa"),
+    ("cuawr", "cửa"),
+    ("thuongw", "thương"),
+    ("huongw", "hương"),
+    ("tuoior", "tuổi"),
+    ("muonos", "muốn"),
+    ("chuyenej", "chuyện"),
+    ("thuyenef", "thuyền"),
+    ("dayaj", "dậy"),
+    ("caya", "cây"),
+    ("nhataj", "nhật"),
+    ("batas", "bất"),
+    ("congo", "công"),
+    ("ddongof", "đồng"),
+    ("dongofd", "đồng"),
+    ("khongo", "không"),
+    ("nguoiw", "ngươi"),
+    ("tuongwr", "tưởng"),
+    ("duocwj", "dược"),
+    ("ruouwj", "rượu"),
+    ("huouw", "hươu"),
+    ("cuocoj", "cuộc"),
+    ("thuongwr", "thưởng"),
+    ("hoacwj", "hoặc"),
+    ("quanw", "quăn"),
+    ("xuana", "xuân"),
+    ("tuanaf", "tuần"),
+    ("ddemef", "đềm"),
+    ("nguyenex", "nguyễn"),
+    ("chuaw", "chưa"),
+    ("luawj", "lựa"),
+    ("suawx", "sữa"),
+    ("buocws", "bước"),
+    ("cuoiwf", "cười"),
+    ("toio", "tôi"),
+    ("boiw", "bơi"),
+    ("Nguoiwf Vietej", "Người Việt"),
+];
+
+#[test]
+fn marks_at_end_table_has_at_least_40_words() {
+    assert!(MARKS_AT_END.len() >= 40);
+}
+
+#[test]
+fn words_typed_with_marks_at_the_end() {
+    let failures: Vec<String> = MARKS_AT_END
+        .iter()
+        .filter_map(|&(input, expected)| {
+            let got = transform_text(input);
+            (got != expected).then(|| format!("{input:?}: got {got:?}, expected {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}
