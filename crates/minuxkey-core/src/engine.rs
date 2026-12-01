@@ -44,6 +44,9 @@ pub struct Engine {
     // The word's tone (feature 002). It belongs to the word, not to a letter:
     // `placement::tone_position` decides at render time which vowel shows it.
     tone: Tone,
+    // Feature 003, clarification Q1: after any cancel the word is *literal*. Every further letter
+    // key is added as typed, so English words like `class` can be finished (`classs` → `class`).
+    literal: bool,
 }
 
 impl Engine {
@@ -61,12 +64,19 @@ impl Engine {
             // First try the key as a Telex mark on the existing letters. `&mut self.letters`
             // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
             // function asks for automatically ("deref coercion").
+            // A literal word (after a cancel) takes every letter as typed.
+            if self.literal {
+                self.letters.push(Letter::new(key));
+                return KeyOutcome::Composing;
+            }
             // `match` on the enum: the compiler makes us handle every outcome.
             match telex::mark_key(&mut self.letters, key) {
                 MarkOutcome::Applied => return KeyOutcome::Composing,
-                // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter.
+                // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter
+                // and the word becomes literal.
                 MarkOutcome::Cancelled => {
                     self.letters.push(Letter::new(key));
+                    self.literal = true;
                     return KeyOutcome::Composing;
                 }
                 MarkOutcome::NotMark => {}
@@ -82,6 +92,7 @@ impl Engine {
                 Some(ToneKey::Set(_)) if has_vowel => {
                     self.tone = Tone::None;
                     self.letters.push(Letter::new(key));
+                    self.literal = true;
                 }
                 // `z` removes an existing tone (002 FR-005).
                 Some(ToneKey::Remove) if has_vowel && self.tone != Tone::None => {
@@ -124,6 +135,7 @@ impl Engine {
     pub fn reset(&mut self) {
         self.letters.clear();
         self.tone = Tone::None;
+        self.literal = false;
     }
 }
 

@@ -356,3 +356,44 @@ fn cancel_mark_or_tone() {
         assert_eq!(transform_text(input), expected, "input: {input:?}");
     }
 }
+
+/// 003 User Story 2: after any cancel the word is literal (clarification Q1, FR-003, FR-004).
+const LITERAL: &[(&str, &str)] = &[
+    ("asss", "ass"),
+    ("aaaa", "aaa"),
+    ("dddd", "ddd"),
+    ("ddddd", "dddd"),
+    ("assf", "asf"), // no other tone after a cancel
+    ("aasa", "áa"),  // the tone applied before the cancel stays
+    ("tieengsss", "tiêngss"),
+    ("uowwa", "uowa"),
+    ("assaa", "asaa"), // keys `a s s` give `as`; then literal, so `aa` stays `aa`
+    ("ASSS", "ASS"),
+];
+
+/// 003 SC-002: English words typed with cancels only (no `z`, no Backspace).
+const ENGLISH: &[(&str, &str)] = &[
+    ("classs", "class"),
+    ("bosss", "boss"),
+    ("passs", "pass"),
+    ("offf", "off"),
+    ("boook", "book"),
+    ("asssess", "assess"),
+    ("successs", "success"),
+    ("adddress", "address"),
+    ("cofffee", "coffee"),
+];
+
+#[test]
+fn literal_after_cancel() {
+    for &(input, expected) in LITERAL {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+#[test]
+fn english_words_with_cancels() {
+    for &(input, expected) in ENGLISH {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}

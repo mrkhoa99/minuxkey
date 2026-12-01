@@ -55,8 +55,8 @@ None. The workspace and tools exist.
 
 **Independent Test**: The `LITERAL` and `ENGLISH` tables pass.
 
-- [ ] T004 [US2] Add two failing tables to `crates/minuxkey-core/tests/telex_table.rs`. `LITERAL` (≥ 10 cases): `asss ass`, `aaaa aaa`, `dddd ddd`, `assf asf`, `aasa áa` (tone from before the cancel is kept), `tieengsss tiêngss`, `uowwa uowa`, `ASSS ASS`, `ddddd dddd`, `assaa asaa` (keys `a s s` give `as`; then literal, so no `â` from `aa`). `ENGLISH` (SC-002): `classs class`, `bosss boss`, `passs pass`, `offf off`, `boook book`, `asssess assess`, `successs success`, `adddress address`, `cofffee coffee`. Walk every entry through [data-model.md](data-model.md) by hand first
-- [ ] T005 [US2] Add `literal: bool` to `Engine` in `crates/minuxkey-core/src/engine.rs`. Set it on every cancel (mark `Cancelled` and the tone-cancel arm). At the top of the letter-key path, `if self.literal { push plain letter; return Composing }`. Clear it in `reset()`, which already runs on word end. Add a comment linking clarification Q1. T004 MUST pass
+- [X] T004 [US2] Add two failing tables to `crates/minuxkey-core/tests/telex_table.rs`. `LITERAL` (≥ 10 cases): `asss ass`, `aaaa aaa`, `dddd ddd`, `assf asf`, `aasa áa` (tone from before the cancel is kept), `tieengsss tiêngss`, `uowwa uowa`, `ASSS ASS`, `ddddd dddd`, `assaa asaa` (keys `a s s` give `as`; then literal, so no `â` from `aa`). `ENGLISH` (SC-002): `classs class`, `bosss boss`, `passs pass`, `offf off`, `boook book`, `asssess assess`, `successs success`, `adddress address`, `cofffee coffee`. Walk every entry through [data-model.md](data-model.md) by hand first
+- [X] T005 [US2] Add `literal: bool` to `Engine` in `crates/minuxkey-core/src/engine.rs`. Set it on every cancel (mark `Cancelled` and the tone-cancel arm). At the top of the letter-key path, `if self.literal { push plain letter; return Composing }`. Clear it in `reset()`, which already runs on word end. Add a comment linking clarification Q1. T004 MUST pass
 
 **Checkpoint**: English words can be typed with cancels.
 
