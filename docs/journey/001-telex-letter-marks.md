@@ -48,3 +48,21 @@ Key decisions:
 Rust concepts this feature will teach (see research.md): `struct`/`enum`/`match`, `Vec` and
 slices, borrowing (`&mut self`, `&mut [T]`), slice patterns, `String` vs `&str` and UTF-8,
 `Result`/`?`, unit vs integration tests, dev-dependencies, workspace lints.
+
+## Step 3 — `/speckit-tasks` (2026-12-01)
+
+[tasks.md](../../specs/001-telex-letter-marks/tasks.md): **15 tasks**, exactly at the
+"small features first" budget.
+
+| Phase | Tasks |
+|---|---|
+| Setup (workspace, toolchain, licenses, cargo-deny) | T001–T003 |
+| Foundational (letter model, pass-through engine) | T004–T005 |
+| US1 lowercase Telex 🎯 MVP | T006–T008 |
+| US2 case handling | T009–T010 |
+| US3 CLI demo | T011–T012 |
+| Polish (bench, docs, all gates) | T013–T015 |
+
+Spec Kit's default template treats tests as optional. Our constitution (principle II) makes
+them mandatory, so every story starts with a failing test task. This shows the constitution
+overriding a template default.
