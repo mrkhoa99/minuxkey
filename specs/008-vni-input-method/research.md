@@ -40,15 +40,19 @@
 
 - **Decision**: in VNI, ASCII digits are word keys (they don't end the word). For a digit in a
   `Normal` word the engine tries, in order: mark action → tone action → plain character. A digit
-  added as a plain character makes the word literal (`Mode::Cancelled`, renamed `Literal` in the
-  docs: "keep what I see", never restored). In Telex digits keep ending the word, as today.
+  added as a plain character makes the word literal: a new `Mode::Digit` ("keep what I see",
+  never restored). In Telex digits keep ending the word, as today.
+  *Changed during implementation:* the plan reused `Mode::Cancelled`, but a cancel stays for the
+  whole word (003), while a mistyped digit removed with Backspace should give the word back
+  (`h2` ⌫ `a1` → `há`). `Digit` behaves like `Cancelled` except that Backspace over the last
+  plain digit returns the word to `Normal`.
 - **Rationale**: matches the spec (`2024`, `mp3`, `h2o2`, `ba0`). A word with a literal digit is
   never Vietnamese, and "keep what I see" is exactly 003's cancel behavior, so no new state.
   Words that went wrong earlier (`covid` at `v`) are restored before their digits by 004's
   hopeless check, so `covid19` comes back as typed.
 - **Alternatives considered**: (a) digits always end the word when they can't apply: then
   `a1b2`-style input and mixed codes split in odd places, and the digit couldn't cancel later.
-  (b) a new `Mode::Digit`: behaves exactly like `Cancelled`.
+  (b) reuse `Mode::Cancelled` (the plan's first choice): see the change above.
 
 ## R4 — `6` reaches back after a tone in VNI
 

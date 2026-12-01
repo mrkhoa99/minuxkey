@@ -198,5 +198,103 @@ fn vietnamese_words_in_vni_both_ways() {
             }
         }
     }
-    assert!(failures.is_empty(), "{} failures: {failures:#?}", failures.len());
+    assert!(
+        failures.is_empty(),
+        "{} failures: {failures:#?}",
+        failures.len()
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
+// US3: numbers and non-Vietnamese words stay intact
+// ---------------------------------------------------------------------------------------------
+
+/// SC-003: typed exactly as they come out, with restore on.
+const VNI_LITERAL: &[&str] = &[
+    "2024", "1999", "150000", "404", "007", "12345", "24h", "4g", "5g", "mp3", "mp4", "h2o",
+    "h2o2", "h264", "covid19", "abc1", "ba0", "x9", "x86", "v2", "b2b", "pm2", "k8s", "r2d2",
+    "c3po", "md5", "utf8", "sha256", "ipv6", "usb3", "iphone15", "win10", "es6", "web3", "html5",
+    "css3", "gpt4", "ps5", "f1",
+];
+
+#[test]
+fn numbers_and_codes_stay_as_typed() {
+    assert!(VNI_LITERAL.len() >= 30);
+    let failures: Vec<String> = VNI_LITERAL
+        .iter()
+        .filter_map(|&keys| {
+            let got = vni(keys);
+            (got != keys).then(|| format!("{keys:?}: got {got:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+const VNI_CANCEL: &[(&str, &str)] = &[
+    ("a11", "a1"),
+    ("a66", "a6"),
+    ("d99", "d9"),
+    ("o77", "o7"),
+    ("a88", "a8"),
+    // After a cancel the word is literal: later digits are digits.
+    ("a111", "a11"),
+    ("ma22", "ma2"),
+    ("ma221", "ma21"),
+];
+
+#[test]
+fn the_same_digit_again_cancels() {
+    check(VNI_CANCEL, vni);
+}
+
+const VNI_NO_RESTORE: &[(&str, &str)] = &[
+    // The VNI rules alone (US3 scenario 3).
+    ("abc1", "ábc"),
+    ("tieng61", "tiếng"),
+    // A digit typed as itself makes the rest of the word literal (FR-005, research R3).
+    ("h2o2", "h2o2"),
+    ("ba01", "ba01"),
+    ("x9a1", "x9a1"),
+];
+
+#[test]
+fn vni_without_restore() {
+    check(VNI_NO_RESTORE, |keys| {
+        transform_text_with(
+            keys,
+            Config {
+                restore: false,
+                ..VNI
+            },
+        )
+    });
+}
+
+const VNI_BACKSPACE: &[(&str, &str)] = &[
+    ("tieng61\u{8}", "tiến"),
+    ("d9\u{8}", ""),
+    ("a1\u{8}", ""),
+    // After Backspace the engine rebuilds the word's keys in VNI (`vie65`), so a restored word
+    // shows VNI keys, not Telex `vieejx` (research R5).
+    ("vie65t\u{8}x", "vie65x"),
+    // Backspace over a literal digit.
+    ("h2\u{8}a1", "há"),
+];
+
+#[test]
+fn backspace_in_vni() {
+    check(VNI_BACKSPACE, vni);
+}
+
+#[test]
+fn preedit_after_each_key_with_a_literal_digit() {
+    let mut engine = minuxkey_core::Engine::with_config(VNI);
+    let shown: Vec<String> = "h2o2"
+        .chars()
+        .map(|key| {
+            engine.process_key(key);
+            engine.preedit()
+        })
+        .collect();
+    assert_eq!(shown, ["h", "h2", "h2o", "h2o2"]);
 }

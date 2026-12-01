@@ -46,12 +46,13 @@ record key in `keys`
 mode Normal:
     method.mark_action(key) → Applied | Cancelled (push key, Literal) | NotMark
     method.tone_key(key)    → set / cancel (push key, Literal) / remove, if the word has a vowel
-    otherwise push key as a plain character; a plain digit makes the word Literal (R3)
+    otherwise push key as a plain character; a plain digit makes the word Digit (R3)
     normalize_uo_horn; restore_if_hopeless (004)
-mode Literal / Restored: push key
+mode Cancelled / Restored / Digit: push key
+Backspace in mode Digit: when no plain digit is left, back to Normal
 ```
 
-(`Literal` is today's `Mode::Cancelled`; whether to rename it is an implementation choice.)
+`Literal` above is `Mode::Cancelled` (003). `Digit` is new in 008 (research R3).
 
 ## Rebuilt keys after Backspace (R5)
 
@@ -70,7 +71,7 @@ mode Literal / Restored: push key
 | `tieng61` | `t`, `ti`, `tie`, `tien`, `tieng`, `tiêng`, `tiếng` | `tiếng` |
 | `d9uong7` | `d`, `đ`, `đu`, `đuo`, `đuon`, `đuong`, `đương` | `đương` |
 | `thuo73` | … `thuo`, `thuơ` (nothing after `o`), `thuở` | `thuở` |
-| `a11` | `a`, `á`, `a1` (cancel → literal) | `a1` |
-| `h2o2` | `h`, `h2` (no vowel → literal), `h2o`, `h2o2` | `h2o2` |
+| `a11` | `a`, `á`, `a1` (cancel → `Cancelled`) | `a1` |
+| `h2o2` | `h`, `h2` (no vowel → `Digit`), `h2o`, `h2o2` | `h2o2` |
 | `covid19` | `c`, `co`, `cov` → restored, `covi`, `covid`, `covid1`, `covid19` | `covid19` |
 | `toi10` | `t`, `to`, `toi`, `tói`, `toi` | `toi` |

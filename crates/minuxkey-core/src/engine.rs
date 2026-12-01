@@ -100,7 +100,7 @@ pub struct Engine {
 /// it must handle each one.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 enum Mode {
-    /// Telex rules apply (001–003).
+    /// The input method's rules apply (001–003, 008).
     #[default]
     Normal,
     /// A mark or tone was cancelled (003): letter keys are added as typed, and the word is
@@ -109,6 +109,10 @@ enum Mode {
     /// The word could not be Vietnamese and now shows the typed keys (004): letter keys are
     /// added as typed.
     Restored,
+    /// VNI (008): a digit had nothing to change and was typed as itself (`h2`, `ba0`). Keys are
+    /// added as typed and the word is never restored, as after a cancel; but unlike a cancel,
+    /// Backspace over the last such digit makes the word `Normal` again (`h2` ⌫ `a1` → `há`).
+    Digit,
 }
 
 impl Engine {
@@ -148,7 +152,9 @@ impl Engine {
                     self.restore_if_hopeless();
                 }
                 // A literal word (after a cancel or a restore) takes every letter as typed.
-                Mode::Cancelled | Mode::Restored => self.letters.push(Letter::new(key)),
+                Mode::Cancelled | Mode::Restored | Mode::Digit => {
+                    self.letters.push(Letter::new(key))
+                }
             }
             KeyOutcome::Composing
         } else {
@@ -199,9 +205,15 @@ impl Engine {
             Some(ToneKey::Remove) if has_vowel && self.tone != Tone::None => {
                 self.tone = Tone::None;
             }
-            // Everything else is a plain letter: `z` without a tone, tone keys without a
-            // vowel, other letters.
-            _ => self.letters.push(Letter::new(key)),
+            // Everything else is a plain character: `z` without a tone, tone keys without a
+            // vowel, other letters, and VNI digits with nothing to change.
+            _ => {
+                self.letters.push(Letter::new(key));
+                if key.is_ascii_digit() {
+                    // A digit can't be part of a Vietnamese word: keep what is shown (R3).
+                    self.mode = Mode::Digit;
+                }
+            }
         }
     }
 
@@ -283,6 +295,16 @@ impl Engine {
             if !self.has_vowel() {
                 // No vowel left to carry the tone (FR-006): `bá` ⌫ → `b`.
                 self.tone = Tone::None;
+            }
+            // Feature 008: once the digit that made the word literal is gone, it is Vietnamese
+            // again. `any` stops at the first match.
+            if self.mode == Mode::Digit
+                && !self
+                    .letters
+                    .iter()
+                    .any(|letter| letter.base.is_ascii_digit())
+            {
+                self.mode = Mode::Normal;
             }
             if self.mode == Mode::Normal {
                 // Feature 007: removing a letter can change what follows `uo` (`hươu` ⌫ → `huơ`).
