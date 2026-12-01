@@ -14,8 +14,14 @@ use std::process::{Command, Output, Stdio};
 
 /// Runs the binary, writes `input` to its stdin, closes stdin (end of input), and waits.
 fn run(input: &[u8]) -> Output {
+    run_with(&[], input)
+}
+
+/// Like [`run`], with command-line arguments (feature 004: `--no-restore`, `--help`).
+fn run_with(args: &[&str], input: &[u8]) -> Output {
     // Cargo sets `CARGO_BIN_EXE_<name>` for integration tests: the path of the built binary.
     let mut child = Command::new(env!("CARGO_BIN_EXE_minuxkey-cli"))
+        .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -81,24 +87,26 @@ fn shows_tones_feature_002() {
 }
 
 // ---- Feature 003: Backspace in the demo ----
+// 004: these run with `--no-restore`. They test how Backspace is typed in the demo; with
+// restore on, `việ` (from `vieetj⌫`) is not a complete syllable and would be restored.
 
 #[test]
 fn backslash_b_is_backspace() {
     // The terminal consumes the real Backspace key, so the demo accepts `\b` (two characters).
-    let output = run(b"vieetj\\b\n");
+    let output = run_with(&["--no-restore"], b"vieetj\\b\n");
     assert_eq!(String::from_utf8_lossy(&output.stdout), "việ\n");
 }
 
 #[test]
 fn bs_control_character_is_backspace() {
-    let output = run(b"vieetj\x08\n");
+    let output = run_with(&["--no-restore"], b"vieetj\x08\n");
     assert_eq!(String::from_utf8_lossy(&output.stdout), "việ\n");
 }
 
 #[test]
 fn del_control_character_is_backspace() {
     // Many terminals send DEL (U+007F) for the Backspace key.
-    let output = run(b"vieetj\x7f\n");
+    let output = run_with(&["--no-restore"], b"vieetj\x7f\n");
     assert_eq!(String::from_utf8_lossy(&output.stdout), "việ\n");
 }
 
@@ -110,10 +118,58 @@ fn backspace_at_line_start_passes_through() {
 
 #[test]
 fn contract_example_feature_003() {
-    let output = run(b"vieetj\\b\nhoaf\\b\nbas\\ba\nclasss bosss\nadddress cofffee\n");
+    let output = run_with(
+        &["--no-restore"],
+        b"vieetj\\b\nhoaf\\b\nbas\\ba\nclasss bosss\nadddress cofffee\n",
+    );
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
         "việ\nhò\nba\nclass boss\naddress coffee\n"
     );
     assert!(output.status.success());
+}
+
+// ---- Feature 004: restore English words ----
+
+#[test]
+fn restores_english_words_by_default() {
+    let output = run(b"text class fix\nhass bosss boss\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "text class fix\nhas boss bos\n"
+    );
+    assert!(output.status.success());
+}
+
+#[test]
+fn feature_003_example_with_restore_on() {
+    // 004: restore is on by default. `việ` is incomplete (iê needs a final), so it comes back
+    // as the keys of what was left; `classs`/`adddress` were restored before any cancel.
+    let output = run(b"vieetj\\b\nhoaf\\b\nclasss bosss\nadddress cofffee\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "vieej\nhò\nclasss boss\nadddress coffee\n"
+    );
+}
+
+#[test]
+fn no_restore_gives_telex_only_output() {
+    let output = run_with(&["--no-restore"], b"text class fix\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "tẽt clas fĩ\n");
+    assert!(output.status.success());
+}
+
+#[test]
+fn help_prints_usage_and_exits_0() {
+    let output = run_with(&["--help"], b"");
+    assert!(output.status.success());
+    assert!(String::from_utf8_lossy(&output.stdout).contains("--no-restore"));
+}
+
+#[test]
+fn unknown_argument_is_a_usage_error() {
+    let output = run_with(&["--bogus"], b"text\n");
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--no-restore"));
 }

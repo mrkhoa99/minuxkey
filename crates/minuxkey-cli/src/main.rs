@@ -15,18 +15,50 @@
 //! key, so the program never sees it. Type `\b` (backslash, `b`) instead: `vieetj\b` → `việ`.
 //! In piped input, the control characters BS (U+0008) and DEL (U+007F) also mean Backspace.
 //!
+//! Restore (feature 004): words that can't be Vietnamese come back as typed (`text` → `text`,
+//! not `tẽt`). Pass `--no-restore` to see the Telex rules alone.
+//!
 //! Privacy: input is only ever written to stdout, never logged or stored.
 
 use std::io::{self, BufRead, BufWriter, ErrorKind, Write};
 use std::process::ExitCode;
 
-use minuxkey_core::{BACKSPACE, transform_text};
+use minuxkey_core::{BACKSPACE, Config, transform_text_with};
+
+/// Printed for `--help` and for unknown arguments.
+const USAGE: &str = "\
+Usage: minuxkey-cli [--no-restore]
+
+Reads lines from stdin and prints each one as typed with Telex.
+Type \\b for Backspace.
+
+Options:
+  --no-restore  Don't restore non-Vietnamese words to the typed keys
+  -h, --help    Show this help";
 
 /// `main` can return `ExitCode` to choose the process exit status without calling
 /// `std::process::exit` (which would skip running destructors, e.g. flushing buffers).
 fn main() -> ExitCode {
+    let mut config = Config::default();
+    // `std::env::args()` yields the program name first, then each argument as a `String`.
+    // `skip(1)` drops the program name.
+    for arg in std::env::args().skip(1) {
+        // `as_str()` borrows the `String` as `&str`, so it can be matched against literals.
+        match arg.as_str() {
+            "--no-restore" => config.restore = false,
+            "-h" | "--help" => {
+                println!("{USAGE}");
+                return ExitCode::SUCCESS;
+            }
+            _ => {
+                // Exit code 2 is the Unix convention for "wrong usage".
+                eprintln!("{USAGE}");
+                return ExitCode::from(2);
+            }
+        }
+    }
     // `match` with a *guard* (`if ...`) picks an arm only when the condition also holds.
-    match run() {
+    match run(config) {
         Ok(()) => ExitCode::SUCCESS,
         // The reader went away (e.g. `minuxkey-cli | head -1`): not an error for us.
         Err(error) if error.kind() == ErrorKind::BrokenPipe => ExitCode::SUCCESS,
@@ -42,7 +74,7 @@ fn main() -> ExitCode {
 ///
 /// Returns `io::Result<()>`: either `Ok(())` or an I/O error. The `?` operator after a call
 /// means "if this is an error, return it from `run` right now; otherwise unwrap the value".
-fn run() -> io::Result<()> {
+fn run(config: Config) -> io::Result<()> {
     // Locking once avoids re-locking the global stdin/stdout for every line.
     let input = io::stdin().lock();
     // `BufWriter` collects small writes into larger ones.
@@ -51,7 +83,11 @@ fn run() -> io::Result<()> {
     // `lines()` yields `io::Result<String>` per line, without the trailing `\n` or `\r\n`.
     for line in input.lines() {
         let line = line?;
-        writeln!(output, "{}", transform_text(&map_backspace(&line)))?;
+        writeln!(
+            output,
+            "{}",
+            transform_text_with(&map_backspace(&line), config)
+        )?;
         // Flush per line so an interactive user sees the result right after pressing Enter.
         output.flush()?;
     }
