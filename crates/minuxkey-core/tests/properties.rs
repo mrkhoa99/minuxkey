@@ -12,8 +12,13 @@ use proptest::prelude::*;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 
-/// The only characters the engine may introduce that were not typed.
-const VIETNAMESE_LETTERS: &str = "âăêôơưđÂĂÊÔƠƯĐ";
+/// The only characters the engine may introduce that were not typed: the 14 letters of
+/// feature 001 plus the 120 toned vowels of feature 002 (lower and upper case).
+const VIETNAMESE_LETTERS: &str = concat!(
+    "âăêôơưđÂĂÊÔƠƯĐ",
+    "áàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ",
+    "ÁÀẢÃẠẮẰẲẴẶẤẦẨẪẬÉÈẺẼẸẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌỐỒỔỖỘỚỜỞỠỢÚÙỦŨỤỨỪỬỮỰÝỲỶỸỴ",
+);
 
 proptest! {
     /// Any text at all (any Unicode `char`, including combining marks): no panic.
@@ -40,9 +45,10 @@ proptest! {
         prop_assert!(is_nfc(&output), "not NFC: {output:?} (input {input:?})");
     }
 
-    /// Text without any Telex mark key (a, e, o, u, d, w) passes through unchanged.
+    /// Text without any Telex key passes through unchanged: no mark keys (a e o u d w)
+    /// and, since feature 002, no tone keys (s f r x j z).
     #[test]
-    fn text_without_mark_keys_is_unchanged(input in "[bcfghijklmnpqrstvxyz0-9 .,]{0,32}") {
+    fn text_without_telex_keys_is_unchanged(input in "[bcghiklmnpqtvy0-9 .,]{0,32}") {
         prop_assert_eq!(transform_text(&input), input);
     }
 
@@ -57,4 +63,20 @@ proptest! {
             );
         }
     }
+
+    /// SC-004 (feature 002): no output word carries more than one tone mark.
+    ///
+    /// Checked from the output alone: each toned vowel is decomposed (NFD) into base letter
+    /// + combining marks, and the five tone marks are counted per word.
+    #[test]
+    fn at_most_one_tone_per_word(input in "[a-zA-Z .]{0,32}") {
+        let output = transform_text(&input);
+        for word in output.split([' ', '.']) {
+            let tones = word.nfd().filter(|&c| TONE_MARKS.contains(&c)).count();
+            prop_assert!(tones <= 1, "{tones} tones in {word:?} (input {input:?})");
+        }
+    }
 }
+
+/// Combining tone marks: grave, acute, tilde, hook above, dot below.
+const TONE_MARKS: [char; 5] = ['\u{0300}', '\u{0301}', '\u{0303}', '\u{0309}', '\u{0323}'];

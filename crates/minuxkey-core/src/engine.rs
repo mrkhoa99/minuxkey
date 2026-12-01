@@ -5,7 +5,9 @@
 //! ([`KeyOutcome::WordEnded`]). See research.md, R4, and contracts/core-api.md.
 
 use crate::letter::Letter;
-use crate::telex;
+use crate::placement;
+use crate::telex::{self, ToneKey};
+use crate::tone::Tone;
 
 /// Result of feeding one key to the [`Engine`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,6 +41,9 @@ pub struct Engine {
     // Private field: callers cannot touch it, so later features can change the
     // representation without breaking the public API.
     letters: Vec<Letter>,
+    // The word's tone (feature 002). It belongs to the word, not to a letter:
+    // `placement::tone_position` decides at render time which vowel shows it.
+    tone: Tone,
 }
 
 impl Engine {
@@ -56,13 +61,27 @@ impl Engine {
             // First try the key as a Telex mark on the existing letters. `&mut self.letters`
             // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
             // function asks for automatically ("deref coercion").
-            if !telex::apply_mark_key(&mut self.letters, key) {
-                self.letters.push(Letter::new(key));
+            if telex::apply_mark_key(&mut self.letters, key) {
+                return KeyOutcome::Composing;
+            }
+            // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
+            // Each arm is one row of the tone-key table in specs/002-…/data-model.md.
+            let has_vowel = placement::tone_position(&self.letters).is_some();
+            match telex::tone_key(key) {
+                // A new or different tone replaces the current one (FR-001, FR-004).
+                Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
+                // `z` removes an existing tone (FR-005).
+                Some(ToneKey::Remove) if has_vowel && self.tone != Tone::None => {
+                    self.tone = Tone::None;
+                }
+                // Everything else is a plain letter: the same tone key again (FR-006,
+                // clarification Q1), `z` without a tone, tone keys without a vowel, other letters.
+                _ => self.letters.push(Letter::new(key)),
             }
             KeyOutcome::Composing
         } else {
             let word = self.preedit();
-            self.letters.clear();
+            self.reset();
             KeyOutcome::WordEnded { word, key }
         }
     }
@@ -73,12 +92,25 @@ impl Engine {
     /// rendered text does not exist inside the engine; it is built on demand.
     pub fn preedit(&self) -> String {
         // `iter()` yields `&Letter`; `collect()` builds a `String` from the `char`s.
-        self.letters.iter().map(|letter| letter.to_char()).collect()
+        let tone_at = placement::tone_position(&self.letters);
+        // `enumerate()` pairs each item with its index: (0, first), (1, second), ...
+        self.letters
+            .iter()
+            .enumerate()
+            .map(|(index, letter)| {
+                if Some(index) == tone_at {
+                    letter.to_char_with(self.tone)
+                } else {
+                    letter.to_char()
+                }
+            })
+            .collect()
     }
 
     /// Discards the word in progress, e.g. when the text field loses focus.
     pub fn reset(&mut self) {
         self.letters.clear();
+        self.tone = Tone::None;
     }
 }
 
@@ -88,7 +120,8 @@ impl Engine {
 ///
 /// ```
 /// use minuxkey_core::transform_text;
-/// assert_eq!(transform_text("Hello, world!"), "Hello, world!");
+/// assert_eq!(transform_text("Hello, Bob!"), "Hello, Bob!");
+/// assert_eq!(transform_text("vieetj nam"), "việt nam");
 /// ```
 pub fn transform_text(keys: &str) -> String {
     let mut engine = Engine::new();
@@ -115,7 +148,8 @@ mod tests {
     #[test]
     fn letters_pass_through_unchanged() {
         assert_eq!(transform_text("abc"), "abc");
-        assert_eq!(transform_text("Hello, world!"), "Hello, world!");
+        // No Telex key follows a vowel here (`world` would get a tone: `r` is hỏi).
+        assert_eq!(transform_text("Hello, Bob!"), "Hello, Bob!");
     }
 
     #[test]

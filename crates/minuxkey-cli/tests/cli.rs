@@ -41,7 +41,8 @@ fn transforms_each_line_as_in_the_contract() {
     let output = run(b"ddaau\nCHAAN\nddi hocj\nnguowif\n");
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
-        "đâu\nCHÂN\nđi hocj\nngươif\n"
+        // 001 expected `đi hocj` and `ngươif`; feature 002 adds tones.
+        "đâu\nCHÂN\nđi học\nngười\n"
     );
     assert!(output.status.success(), "exit status: {}", output.status);
     assert!(output.stderr.is_empty(), "stderr: {:?}", output.stderr);
@@ -66,4 +67,15 @@ fn invalid_utf8_input_fails_with_message_on_stderr() {
     let output = run(&[0xff, b'\n']);
     assert_eq!(output.status.code(), Some(1));
     assert!(!output.stderr.is_empty());
+}
+
+#[test]
+fn shows_tones_feature_002() {
+    // Guard test: the CLI itself is unchanged; tones come from the engine.
+    let output = run(b"tieengs vieetj\nDDUOWCJ\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "tiếng việt\nĐƯỢC\n"
+    );
+    assert!(output.status.success());
 }
