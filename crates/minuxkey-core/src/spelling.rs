@@ -199,7 +199,8 @@ fn variants(letters: &[Letter]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::telex::{self, MarkOutcome};
+    use crate::marks::MarkOutcome;
+    use crate::telex;
 
     /// Builds letters the way the engine does (Telex marks, then plain letters).
     fn word(keys: &str) -> Vec<Letter> {

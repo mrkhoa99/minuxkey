@@ -62,17 +62,12 @@ impl Letter {
         self.is_vowel() && matches!(self.mark, Mark::Circumflex | Mark::Breve | Mark::Horn)
     }
 
-    /// The Telex keys that type this letter, in its case: `ơ` → `ow`, `Đ` → `DD`, `b` → `b`
-    /// (feature 004, used to rebuild a word's keys after Backspace).
+    /// The keys that type this letter, in its case: its base key, then `mark_key` (the input
+    /// method's key for the mark, e.g. Telex `ơ` → `ow`, `Đ` → `DD`; VNI `ơ` → `o7`). Feature
+    /// 004, used to rebuild a word's keys after Backspace.
     ///
     /// Returns `impl Iterator`: "some iterator of `char`", without naming its long type.
-    pub(crate) fn keys(self) -> impl Iterator<Item = char> {
-        let mark_key = match self.mark {
-            Mark::None => None,
-            // `aa`, `ee`, `oo`, `dd`: the letter's own key again.
-            Mark::Circumflex | Mark::Stroke => Some(self.base),
-            Mark::Breve | Mark::Horn => Some('w'),
-        };
+    pub(crate) fn keys(self, mark_key: Option<char>) -> impl Iterator<Item = char> {
         let in_case = move |key: char| {
             if self.upper {
                 key.to_ascii_uppercase()
@@ -189,7 +184,7 @@ mod tests {
 
     #[test]
     fn keys_type_the_letter_in_its_case() {
-        let keys = |l: Letter| l.keys().collect::<String>();
+        let keys = |l: Letter| l.keys(crate::telex::key_for_mark(l)).collect::<String>();
         assert_eq!(keys(letter('o', false, Mark::Horn)), "ow");
         assert_eq!(keys(letter('d', true, Mark::Stroke)), "DD");
         assert_eq!(keys(letter('a', false, Mark::Circumflex)), "aa");

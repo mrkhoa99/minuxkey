@@ -13,9 +13,9 @@
 use std::hint::black_box;
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use minuxkey_core::{Config, Engine};
+use minuxkey_core::{Config, Engine, InputMethod};
 
-/// Words exercising letter marks (001), tones + placement (002), cancel + Backspace (003) and
+/// Telex words exercising letter marks (001), tones + placement (002), cancel + Backspace (003) and
 /// restore (004: English words, checked against the spelling rules on every key) and free mark
 /// placement (007: marks typed after the letters), each
 /// followed by a space so it is committed.
@@ -26,16 +26,29 @@ const INPUT: &str = concat!(
     "xuaw dduongw nguoiwf thuowr tienes ",
 );
 
+/// The same kinds of words in VNI (feature 008): marks after their letter, marks at the end,
+/// numbers and codes.
+const INPUT_VNI: &str = concat!(
+    "d9u7o7ng ngu7o7i2 cha6n CHA6N tie6ng1 vie65t d9u7o7c5 ngoai2 VIE65T ",
+    "tieng61 vie65t nguoi72 d9uong7 thuo73 xua7 cua73 ",
+    "2024 mp3 covid19 h2o2 a11 vie65t\u{8}\u{8} ",
+);
+
 fn bench_process_key(c: &mut Criterion) {
     let mut group = c.benchmark_group("engine");
-    // Report throughput in keys, so the output reads as "N keys per second".
-    group.throughput(Throughput::Elements(INPUT.chars().count() as u64));
+    // Throughput is set per input below, in keys, so the output reads as "N keys per second".
     // Restore on (the default) and off, to see what the spelling checks cost.
-    for (name, restore) in [("process_key", true), ("process_key_no_restore", false)] {
+    let cases = [
+        ("process_key", true, InputMethod::Telex, INPUT),
+        ("process_key_no_restore", false, InputMethod::Telex, INPUT),
+        ("process_key_vni", true, InputMethod::Vni, INPUT_VNI),
+    ];
+    for (name, restore, method, input) in cases {
+        group.throughput(Throughput::Elements(input.chars().count() as u64));
         group.bench_function(name, |b| {
             b.iter(|| {
-                let mut engine = Engine::with_config(Config { restore });
-                for key in INPUT.chars() {
+                let mut engine = Engine::with_config(Config { restore, method });
+                for key in input.chars() {
                     // `black_box` stops the optimizer from deleting work whose result is unused.
                     black_box(engine.process_key(black_box(key)));
                 }
