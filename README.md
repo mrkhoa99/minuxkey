@@ -8,7 +8,7 @@ A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**,
 
 ## Try it
 
-Feature 001 (Telex letter marks) works as a command-line demo. No OS integration yet.
+Features 001 (letter marks) and 002 (tones) work as a command-line demo. No OS integration yet.
 
 ```bash
 # 1. Install Rust (once): https://rustup.rs
@@ -19,9 +19,10 @@ cargo run -q -p minuxkey-cli
 ```
 
 ```text
-dduowng      →  đương
-CHAAN        →  CHÂN
-ddi hocj     →  đi hocj      (tone marks come in feature 002)
+tieengs vieetj   →  tiếng việt
+dduowcj nguowif  →  được người
+hoaf muaf        →  hoà mùa       (new-style tone placement)
+CHAAN            →  CHÂN
 ```
 
 Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
@@ -29,6 +30,13 @@ Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
 | Telex keys | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
 |---|---|---|---|---|---|---|---|---|
 | Result | â | ă | ê | ô | ơ | ư | ươ | đ |
+
+| Tone keys | `s` | `f` | `r` | `x` | `j` | `z` |
+|---|---|---|---|---|---|---|
+| Tone | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove |
+
+Type the tone key anywhere after the vowel, usually at the end of the word. The tone is placed
+on the correct vowel automatically and moves if needed as you keep typing.
 
 Run the tests: `cargo test --workspace`.
 

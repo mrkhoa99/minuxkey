@@ -205,3 +205,50 @@ Things worth noticing:
 
 Rust concepts: match guards that combine conditions (`if has_vowel && tone != self.tone`), comparing enums
 with `!=` (needs `PartialEq`), and blocks `{ … }` as match-arm bodies.
+
+## Step 9 — `/speckit-implement` T011–T014: property, benchmark, docs, final gates (2026-12-01)
+
+- **T011**: the new property "at most one tone per word" decomposes the output (NFD) and counts
+  tone marks. It passes for 10,000 random inputs (SC-004).
+- **T012**: benchmark with toned words: **≈ 12 ns per key** (001: ≈ 9 ns). Placement now runs on every
+  letter key; that's still ~80,000× under the 1 ms budget (SC-005).
+- **T013**: README "Try it" now shows tones and a tone-key table; roadmap 002 ✅, 003 ⏳.
+- **T014**: all gates.
+
+| Gate | Result |
+|---|---|
+| `cargo fmt --all --check` | ✅ |
+| `cargo clippy --workspace --all-targets -- -D warnings` | ✅ |
+| `cargo deny check` | ✅ |
+| `cargo test --workspace` | ✅ 53 tests (32 unit, 8 table with 184 cases, 5 property, 5 CLI, 3 doc) |
+| `PROPTEST_CASES=10000` | ✅ |
+| Quickstart demo | ✅ byte-for-byte match |
+
+**Success criteria:** SC-001 (120 toned vowels) ✅ · SC-002 (99 tone entries ≥ 60) ✅ ·
+SC-003 (001 tests pass, except the superseded expectations listed in the spec) ✅ · SC-004 ✅ · SC-005 ✅
+
+## Retrospective: feature 002
+
+| | 001 | 002 |
+|---|---|---|
+| Spec Kit steps | specify → plan → tasks → analyze → implement | + **clarify** (2 questions) |
+| Clarifications | 1 (in specify) | 0 in specify, 2 in clarify |
+| Analyze findings | 1 CRITICAL, 2 HIGH | 0 CRITICAL, 1 HIGH |
+| Tasks | 15 | 14 |
+| Speed | ≈ 9 ns/key | ≈ 12 ns/key |
+
+What went well:
+- **Design choices from 001 paid off again.** Storing case on each letter made uppercase a one-line
+  change, and storing structure instead of text made tones a new field plus a render step.
+- **Tables in the data model became code.** The tone-key table became T008's `match` almost word for word.
+- **Checking examples by hand** found wrong examples in the spec, plan and tasks before they became tests.
+
+What surprised us:
+- `case` looked like a split-vowel example but isn't (the `s` is absorbed).
+- Five 001 tests encoded "tone keys are plain letters" and correctly broke. "Every old test
+  passes unchanged" was too strong a success criterion.
+- The same lint trap (`expect(dead_code)` on an item that is actually used) was predicted by analyze,
+  and its fix held.
+
+Next: feature 003, backspace and repeated-key cancel (`ass` → `as`, `aaa` → `aa`).
+Or CI first, to close a constitution exception.

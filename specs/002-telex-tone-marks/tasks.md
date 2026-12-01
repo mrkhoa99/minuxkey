@@ -94,10 +94,10 @@ attributes; `expect` flags any that are left behind.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T011 [P] Add the guard property `at_most_one_tone_per_word` to `crates/minuxkey-core/tests/properties.rs` (SC-004): for input from `"[a-zA-Z .]{0,32}"`, split the output on `' '` and `'.'`, NFD-decompose each word with `UnicodeNormalization::nfd()`, and assert that the count of tone combining marks (U+0300, U+0301, U+0303, U+0309, U+0323) is ≤ 1 (research R6)
-- [ ] T012 [P] Extend `crates/minuxkey-core/benches/process_key.rs` with toned words (`tieengs vieetj dduowcj nguowif ngoaif khuyur`), and record the per-key time in the journey (SC-005)
-- [ ] T013 [P] Update the docs: the `README.md` "Try it" section (tone keys table `s f r x j z`, examples `tieengs → tiếng`, `vieetj → việt`), `ROADMAP.md` (002 ✅, next item ⏳), and `docs/journey/002-telex-tone-marks.md` (implementation steps, Rust concepts used, surprises)
-- [ ] T014 Run every gate in [quickstart.md](quickstart.md) and fix all findings: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check`, `cargo test --workspace`, `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties`, the quickstart demo (output must match exactly), and the benchmark. Check off every task in this file and set the spec status to Implemented
+- [X] T011 [P] Add the guard property `at_most_one_tone_per_word` to `crates/minuxkey-core/tests/properties.rs` (SC-004): for input from `"[a-zA-Z .]{0,32}"`, split the output on `' '` and `'.'`, NFD-decompose each word with `UnicodeNormalization::nfd()`, and assert that the count of tone combining marks (U+0300, U+0301, U+0303, U+0309, U+0323) is ≤ 1 (research R6)
+- [X] T012 [P] Extend `crates/minuxkey-core/benches/process_key.rs` with toned words (`tieengs vieetj dduowcj nguowif ngoaif khuyur`), and record the per-key time in the journey (SC-005)
+- [X] T013 [P] Update the docs: the `README.md` "Try it" section (tone keys table `s f r x j z`, examples `tieengs → tiếng`, `vieetj → việt`), `ROADMAP.md` (002 ✅, next item ⏳), and `docs/journey/002-telex-tone-marks.md` (implementation steps, Rust concepts used, surprises)
+- [X] T014 Run every gate in [quickstart.md](quickstart.md) and fix all findings: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check`, `cargo test --workspace`, `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties`, the quickstart demo (output must match exactly), and the benchmark. Check off every task in this file and set the spec status to Implemented
 
 ---
 

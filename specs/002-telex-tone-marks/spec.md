@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft
+**Status**: Implemented (2026-12-01)
 
 **Input**: User description: "Telex tone marks: as a user typing a single Vietnamese word with Telex, I can add one of the five tones with the keys s (sắc), f (huyền), r (hỏi), x (ngã), j (nặng), and remove the tone with z. The tone is placed on the correct vowel of the syllable using the new-style placement rules (e.g. tieengs → tiếng, hoaf → hoà, quaas → quấn style). Tones combine with the letter marks from feature 001 (dduowcj → được) and keep the case behavior of 001. Typing a tone key when the word has no vowel leaves it as a plain letter. Old-style placement, backspace/undo, repeated-key cancel (ss → s), and English-word restore are out of scope. Try it with the existing command-line demo."
 

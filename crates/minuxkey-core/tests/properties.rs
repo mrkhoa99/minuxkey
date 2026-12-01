@@ -63,4 +63,20 @@ proptest! {
             );
         }
     }
+
+    /// SC-004 (feature 002): no output word carries more than one tone mark.
+    ///
+    /// Checked from the output alone: each toned vowel is decomposed (NFD) into base letter
+    /// + combining marks, and the five tone marks are counted per word.
+    #[test]
+    fn at_most_one_tone_per_word(input in "[a-zA-Z .]{0,32}") {
+        let output = transform_text(&input);
+        for word in output.split([' ', '.']) {
+            let tones = word.nfd().filter(|&c| TONE_MARKS.contains(&c)).count();
+            prop_assert!(tones <= 1, "{tones} tones in {word:?} (input {input:?})");
+        }
+    }
 }
+
+/// Combining tone marks: grave, acute, tilde, hook above, dot below.
+const TONE_MARKS: [char; 5] = ['\u{0300}', '\u{0301}', '\u{0303}', '\u{0309}', '\u{0323}'];
