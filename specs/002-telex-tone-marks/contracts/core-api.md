@@ -18,3 +18,6 @@ output now includes tones.
 | Everything that 001 guaranteed for input without tone keys is unchanged | FR-009, SC-003 |
 
 `reset()` and a word-ending key now also clear the word's tone.
+
+**Changed 001 expectations** (001 FR-010 "tone keys are plain letters" is superseded): the 001 CLI
+contract example now prints `đi học` and `người` instead of `đi hocj` and `ngươif`.

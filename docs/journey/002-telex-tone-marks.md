@@ -143,3 +143,42 @@ Things worth noticing:
 Rust concepts: fixed-size arrays `[char; 6]` and indexing, `#[default]` on an enum variant,
 `matches!`, `?` on `Option`, `iter().position()` / `rposition()`, `map_or`, `Range<usize>`
 (not `Copy`, hence `.clone()`), slice patterns with match guards, and `use crate::tone::{self, Tone}`.
+
+## Step 7 — `/speckit-implement` T004–T006: tones in the engine, the MVP (2026-12-01)
+
+1. 🔴 **T004** `TONE_KEYS` (29 cases) and **T005** `PLACEMENT` (45 cases) failed: `bas` stayed `bas`.
+2. 🟢 **T006**: `Engine` got a `tone` field. A tone key is absorbed when the word has a vowel, and
+   `preedit()` renders the letter at `tone_position` with the tone.
+
+```text
+$ printf 'tieengs vieetj\ndduowcj nguowif\nhoaf muaf toanf\nquas giaf gif\n' | cargo run -q -p minuxkey-cli
+tiếng việt
+được người
+hoà mùa toàn
+quá già gì
+```
+
+**The surprise: 5 feature 001 tests broke, and that was correct.** 001 deliberately said "tone keys are
+plain letters" (its FR-010), and some tests encoded that temporary rule:
+
+| Test | 001 expected | Now |
+|---|---|---|
+| table `hocj`, `ddi hocj`, `Ddi Hocj` | `hocj` | `học` |
+| CLI contract example | `ngươif` | `người` |
+| `"Hello, world!"` pass-through | unchanged | `wỏld` (English, restore is 004) |
+| property "no mark keys → unchanged" | `if` unchanged | `ì` |
+
+Each was updated with a comment saying which 001 expectation it supersedes. The pass-through tests now
+use input with no Telex keys at all. 002's spec had promised "every 001 test passes **unchanged**"
+(SC-003), which was too strong, and neither `/speckit-analyze` nor I caught it earlier. SC-003 is now
+reworded to list the superseded expectations.
+
+Lessons:
+- **Tests that pin an "out of scope for now" behavior are temporary by nature.** Mark them when you
+  write them (here: `// tone keys are plain letters in this feature (FR-010)`), and a later feature
+  can find and update them on purpose.
+- **"Every old test passes unchanged" is a risky success criterion** whenever a feature changes behavior
+  the old feature deliberately left out. Say "every old test passes, except those that encoded X".
+
+Rust concepts: `return` early from a `match`-heavy method, match guards on enum payloads
+(`Some(ToneKey::Set(tone)) if has_vowel`), `iter().enumerate()`, `concat!` for long string constants.

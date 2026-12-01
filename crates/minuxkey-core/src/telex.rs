@@ -6,6 +6,7 @@
 //! The rule table is in specs/001-telex-letter-marks/data-model.md ("Rule").
 
 use crate::letter::{Letter, Mark};
+use crate::tone::Tone;
 
 /// Tries to use `key` as a Telex mark on the end of the word.
 ///
@@ -58,6 +59,30 @@ pub(crate) fn apply_mark_key(letters: &mut [Letter], key: char) -> bool {
     };
     prev.mark = mark;
     true
+}
+
+/// What a Telex tone key asks for (feature 002).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ToneKey {
+    /// `s f r x j`: put this tone on the word.
+    Set(Tone),
+    /// `z`: remove the word's tone.
+    Remove,
+}
+
+/// Maps a key to its tone meaning, or `None` if it is not a tone key.
+///
+/// Only lowercase keys for now; uppercase tone keys are user story 4 (task T010).
+pub(crate) fn tone_key(key: char) -> Option<ToneKey> {
+    match key {
+        's' => Some(ToneKey::Set(Tone::Acute)),
+        'f' => Some(ToneKey::Set(Tone::Grave)),
+        'r' => Some(ToneKey::Set(Tone::HookAbove)),
+        'x' => Some(ToneKey::Set(Tone::Tilde)),
+        'j' => Some(ToneKey::Set(Tone::DotBelow)),
+        'z' => Some(ToneKey::Remove),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

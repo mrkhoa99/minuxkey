@@ -63,10 +63,10 @@ const LOWERCASE: &[(&str, &str)] = &[
     ("aww", "ăw"),
     // Edge case: non-Vietnamese words are altered (restore is roadmap feature 004)
     ("book", "bôk"),
-    // Tone keys are plain letters in this feature (FR-010)
-    ("hocj", "hocj"),
+    // 001 expected `hocj` (001 FR-010: tone keys were plain letters); feature 002 adds tones.
+    ("hocj", "học"),
     // Word boundaries (FR-005)
-    ("ddi hocj", "đi hocj"),
+    ("ddi hocj", "đi học"),
     ("dd.dd", "đ.đ"),
     ("a a", "a a"),
 ];
@@ -107,7 +107,7 @@ const MIXED_CASE: &[(&str, &str)] = &[
     // Words and edge cases
     ("DDaau", "Đâu"),
     ("Bowi", "Bơi"),
-    ("Ddi Hocj", "Đi Hocj"),
+    ("Ddi Hocj", "Đi Học"), // 001 expected `Đi Hocj`; tones arrived in 002
     ("BOOK", "BÔK"),
     ("AAA", "ÂA"),
     ("DDD", "ĐD"),
@@ -145,4 +145,118 @@ fn preedit_is_correct_after_every_key() {
         })
         .collect();
     assert_eq!(shown, ["d", "đ", "đu", "đuo", "đươ", "đươn", "đương"]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Feature 002: Telex tone marks
+// ---------------------------------------------------------------------------------------------
+
+/// 002 User Story 1: lowercase tone keys `s f r x j` (FR-001, FR-007).
+const TONE_KEYS: &[(&str, &str)] = &[
+    // Each tone key on one vowel
+    ("bas", "bá"),
+    ("baf", "bà"),
+    ("bar", "bả"),
+    ("bax", "bã"),
+    ("baj", "bạ"),
+    // Each of the 12 vowels at least once
+    ("aws", "ắ"),
+    ("aaf", "ầ"),
+    ("ef", "è"),
+    ("eej", "ệ"),
+    ("ees", "ế"),
+    ("is", "í"),
+    ("ir", "ỉ"),
+    ("os", "ó"),
+    ("ox", "õ"),
+    ("oof", "ồ"),
+    ("owj", "ợ"),
+    ("us", "ú"),
+    ("uj", "ụ"),
+    ("uwx", "ữ"),
+    ("yr", "ỷ"),
+    // US1 acceptance scenarios
+    ("vieetj", "việt"),
+    ("tieengs", "tiếng"),
+    ("dduowcj", "được"),
+    ("maf", "mà"),
+    ("nguowif", "người"),
+    // No vowel yet: tone keys are plain letters
+    ("s", "s"),
+    ("fl", "fl"),
+    ("str", "str"),
+    ("nhs", "nhs"),
+];
+
+/// 002 User Story 2: the six placement rules, the moving tone, and split vowel groups.
+/// Every entry was walked through data-model.md's rules by hand before being added.
+const PLACEMENT: &[(&str, &str)] = &[
+    // Rule 1: `qu` / `gi`
+    ("quas", "quá"),
+    ("quys", "quý"),
+    ("quoocs", "quốc"),
+    ("giaf", "già"),
+    ("giuwax", "giữa"),
+    ("giowf", "giờ"),
+    ("gif", "gì"),
+    ("ginf", "gìn"),
+    // Rule 2: the marked vowel (in `ươ`, the `ơ`)
+    ("tieengs", "tiếng"),
+    ("nguowif", "người"),
+    ("ruwowuj", "rượu"),
+    ("hoawcj", "hoặc"),
+    ("tuaafn", "tuần"),
+    ("muoons", "muốn"),
+    // Rule 3: a single vowel
+    ("ddif", "đì"),
+    ("tys", "tý"),
+    ("bonf", "bòn"),
+    // Rule 4: new-style `oa`, `oe`, `uy`
+    ("hoaf", "hoà"),
+    ("hoef", "hoè"),
+    ("thuys", "thuý"),
+    ("toanf", "toàn"),
+    ("hoangf", "hoàng"),
+    ("ngoaif", "ngoài"),
+    ("xoays", "xoáy"),
+    ("khuyur", "khuỷu"),
+    ("huynhf", "huỳnh"),
+    // Rule 5: final consonant → last vowel (synthetic: real words reach rule 2 or 4 first)
+    ("cuinf", "cuìn"),
+    ("aonf", "aòn"),
+    ("euts", "eút"),
+    ("cuits", "cuít"),
+    // Rule 6: open syllable → first of two vowels
+    ("muaf", "mùa"),
+    ("cuar", "của"),
+    ("kiaf", "kìa"),
+    ("mais", "mái"),
+    ("caos", "cáo"),
+    ("keos", "kéo"),
+    ("tuis", "túi"),
+    ("mays", "máy"),
+    // The tone moves as more keys are typed (FR-003)
+    ("musa", "múa"),
+    ("hosa", "hoá"),
+    ("tiese", "tiế"),
+    ("tieseng", "tiếng"),
+    // Only the first vowel group counts (FR-008a)
+    ("bansa", "bána"),
+    ("bananas", "bánana"),
+    // Not split: the `s` is absorbed, so `a e` are adjacent → rule 6
+    ("case", "cáe"),
+];
+
+#[test]
+fn tone_keys() {
+    for &(input, expected) in TONE_KEYS {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+#[test]
+fn tone_placement() {
+    for &(input, expected) in PLACEMENT {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
 }

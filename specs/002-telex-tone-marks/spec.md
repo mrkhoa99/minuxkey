@@ -190,7 +190,11 @@ this story makes sure nothing regresses.
   edge case above, produces the expected spelling for 100% of entries. Entries are real
   Vietnamese words wherever a rule is reachable by real words; rules that only non-words reach
   (rule 5, rule 6 with three vowels) use synthetic entries.
-- **SC-003**: Every feature 001 test case still passes unchanged.
+- **SC-003**: Every feature 001 test case still passes unchanged, except the expectations that
+  encoded 001's temporary rule "tone keys are plain letters" (001 FR-010), which this feature
+  supersedes on purpose: `hocj` → `học`, `ddi hocj` → `đi học`, `Ddi Hocj` → `Đi Học`, the CLI
+  example `nguowif` → `người`, and pass-through tests whose input contained a tone key after a
+  vowel (`world`). Each changed expectation is commented in the test file.
 - **SC-004**: 10,000 random key sequences produce no failure, and every output is valid standard
   Unicode text that never contains more than one tone mark per word.
 - **SC-005**: Typing still feels instantaneous: each keystroke is handled in well under one

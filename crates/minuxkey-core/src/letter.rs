@@ -52,20 +52,12 @@ impl Letter {
     }
 
     /// Whether this letter is a vowel: `a e i o u y` (with or without marks).
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "used by placement, wired into the engine in T006")
-    )]
     pub(crate) fn is_vowel(self) -> bool {
         // `matches!` is a macro that returns `true` if the value matches the pattern.
         matches!(self.base, 'a' | 'e' | 'i' | 'o' | 'u' | 'y')
     }
 
     /// Whether this is a vowel carrying a letter mark (`ă â ê ô ơ ư`). `đ` does not count.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "used by placement, wired into the engine in T006")
-    )]
     pub(crate) fn has_vowel_mark(self) -> bool {
         self.is_vowel() && matches!(self.mark, Mark::Circumflex | Mark::Breve | Mark::Horn)
     }

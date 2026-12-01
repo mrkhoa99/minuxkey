@@ -41,7 +41,8 @@ fn transforms_each_line_as_in_the_contract() {
     let output = run(b"ddaau\nCHAAN\nddi hocj\nnguowif\n");
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
-        "đâu\nCHÂN\nđi hocj\nngươif\n"
+        // 001 expected `đi hocj` and `ngươif`; feature 002 adds tones.
+        "đâu\nCHÂN\nđi học\nngười\n"
     );
     assert!(output.status.success(), "exit status: {}", output.status);
     assert!(output.stderr.is_empty(), "stderr: {:?}", output.stderr);

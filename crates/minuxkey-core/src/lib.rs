@@ -11,7 +11,8 @@
 //!
 //! // Telex letter marks: `dd` → `đ`, `aa` → `â`, `uow` → `ươ`, …
 //! assert_eq!(transform_text("ddaau"), "đâu");
-//! assert_eq!(transform_text("dduowng!"), "đương!");
+//! // Tones: `s f r x j` (sắc, huyền, hỏi, ngã, nặng), placed on the right vowel.
+//! assert_eq!(transform_text("tieengs vieetj!"), "tiếng việt!");
 //! ```
 //!
 //! ## Privacy
@@ -26,12 +27,8 @@
 // (see specs/001-telex-letter-marks/contracts/core-api.md).
 mod engine;
 mod letter;
-mod telex;
-// Feature 002 building blocks: only tests use them until T006 wires them into the engine.
-// `expect(dead_code)` silences the "never used" warning and complains once it is unnecessary.
-#[cfg_attr(not(test), expect(dead_code, reason = "wired into the engine in T006"))]
 mod placement;
-#[cfg_attr(not(test), expect(dead_code, reason = "wired into the engine in T006"))]
+mod telex;
 mod tone;
 
 pub use engine::{Engine, KeyOutcome, transform_text};

@@ -12,8 +12,13 @@ use proptest::prelude::*;
 use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 
-/// The only characters the engine may introduce that were not typed.
-const VIETNAMESE_LETTERS: &str = "âăêôơưđÂĂÊÔƠƯĐ";
+/// The only characters the engine may introduce that were not typed: the 14 letters of
+/// feature 001 plus the 120 toned vowels of feature 002 (lower and upper case).
+const VIETNAMESE_LETTERS: &str = concat!(
+    "âăêôơưđÂĂÊÔƠƯĐ",
+    "áàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ",
+    "ÁÀẢÃẠẮẰẲẴẶẤẦẨẪẬÉÈẺẼẸẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌỐỒỔỖỘỚỜỞỠỢÚÙỦŨỤỨỪỬỮỰÝỲỶỸỴ",
+);
 
 proptest! {
     /// Any text at all (any Unicode `char`, including combining marks): no panic.
@@ -40,9 +45,10 @@ proptest! {
         prop_assert!(is_nfc(&output), "not NFC: {output:?} (input {input:?})");
     }
 
-    /// Text without any Telex mark key (a, e, o, u, d, w) passes through unchanged.
+    /// Text without any Telex key passes through unchanged: no mark keys (a e o u d w)
+    /// and, since feature 002, no tone keys (s f r x j z).
     #[test]
-    fn text_without_mark_keys_is_unchanged(input in "[bcfghijklmnpqrstvxyz0-9 .,]{0,32}") {
+    fn text_without_telex_keys_is_unchanged(input in "[bcghiklmnpqtvy0-9 .,]{0,32}") {
         prop_assert_eq!(transform_text(&input), input);
     }
 
