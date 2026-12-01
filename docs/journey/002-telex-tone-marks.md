@@ -49,3 +49,25 @@ Lessons:
   argue with them. Q2 found a real gap: the placement rules never said what a "vowel group" is.
 - "Decide now, make it configurable later" is a valid answer. Record the deferred option on the
   roadmap so it isn't lost, and keep the code shaped so the choice lives in one place.
+
+## Step 3 — `/speckit-plan` (2026-12-01)
+
+Generated: [plan.md](../../specs/002-telex-tone-marks/plan.md),
+[research.md](../../specs/002-telex-tone-marks/research.md),
+[data-model.md](../../specs/002-telex-tone-marks/data-model.md),
+[contracts/core-api.md](../../specs/002-telex-tone-marks/contracts/core-api.md),
+[quickstart.md](../../specs/002-telex-tone-marks/quickstart.md).
+
+Key decisions:
+- **Tone stored once per word** (`Engine.tone`), and its position recomputed at render time.
+  "Tone moves while typing" and "at most one tone" are then true by construction (research R1).
+- Two new private modules: `tone.rs` covers what a toned vowel looks like (12 × 6 table), and
+  `placement.rs` covers where the tone goes (the six rules as pure functions).
+- `first_vowel_group()` is the **single choke point** for the future "which vowel group"
+  setting from clarification Q2.
+- **No public API change.** The 001 contract and the CLI stay as they are; only behavior grows.
+- Constitution Check: the same two deferrals as 001 (restore → 004, CI). No new ones.
+
+Rust concepts this feature will teach: "make illegal states unrepresentable", fixed-size
+arrays `[char; 6]`, methods on enums, `Range<usize>`, `iter().position()` / `rposition()`,
+`matches!`, `#[default]` on enum variants, and NFD decomposition in tests.
