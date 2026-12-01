@@ -42,8 +42,8 @@ None: the workflow file is the feature.
 **Independent Test**: [quickstart.md §2–3](quickstart.md#2-the-real-run-github): all checks green on a real PR; each gate turns red when broken on purpose.
 
 - [X] T002 [US1] Write `.github/workflows/ci.yml` per [contracts/ci-checks.md](contracts/ci-checks.md) and [data-model.md](data-model.md): `name: CI`; triggers `pull_request` (branches `main`), `push` (branches `main`), `workflow_dispatch`; top-level `permissions: contents: read`; `env: CARGO_TERM_COLOR: always`. Jobs, each with `actions/checkout@v4` and (Rust jobs) `Swatinem/rust-cache@v2`: `format` (`macos-latest`, `cargo fmt --all --check`); `dependencies` (`macos-latest`, `taiki-e/install-action@v2` with `tool: cargo-deny`, then `cargo deny check`); `lint` and `test` as matrices over `{os: macos-latest, name: macOS}`, `{ubuntu-latest, Linux}`, `{windows-latest, Windows}` with `fail-fast: false` and `name: lint (${{ matrix.name }})` / `test (${{ matrix.name }})` (lint: `cargo clippy --workspace --all-targets -- -D warnings`; test: `cargo test --workspace`, then a step `cargo test -p minuxkey-core --test properties` with `env: PROPTEST_CASES: 10000`); `msrv` (`ubuntu-latest`, `name: msrv (Rust 1.85)`, `rustup toolchain install 1.85 --profile minimal`, `cargo +1.85 test --workspace --locked`); `ci` (`ubuntu-latest`, `needs:` all others, `if: always()`, one step that fails unless every `needs.<job>.result` is `success`, research R7). Use `shell: bash` where a step relies on bash syntax (Windows defaults to PowerShell). Add a short comment per job explaining it, for readers new to GitHub Actions. Verify locally with `actionlint .github/workflows/ci.yml` (install with `brew install actionlint`) and fix all findings
-- [ ] T003 [US1] **With the maintainer's go-ahead**: commit, push `006-ci-three-os`, open a PR to `main` (linking the spec), and watch the run with `gh pr checks --watch`. Every check in the contract must appear and pass; fix and push again until green. Record the cold-run duration (SC-003) in the journey
-- [ ] T004 [US1] **With the maintainer's go-ahead**: prove each gate per [quickstart.md §3](quickstart.md#3-each-gate-fails-on-purpose-sc-004) on a throwaway branch `ci-proof` based on this branch: one commit per row (format, lint, test, dependencies, MSRV via `get_disjoint_mut`), push, open a **draft** PR, check with `gh pr checks` that exactly the expected check (and `ci`) is red, then revert. Close the draft PR and delete the branch (local and remote) afterwards; record the results table in the journey
+- [X] T003 [US1] **With the maintainer's go-ahead**: commit, push `006-ci-three-os`, open a PR to `main` (linking the spec), and watch the run with `gh pr checks --watch`. Every check in the contract must appear and pass; fix and push again until green. Record the cold-run duration (SC-003) in the journey
+- [X] T004 [US1] **With the maintainer's go-ahead**: prove each gate per [quickstart.md §3](quickstart.md#3-each-gate-fails-on-purpose-sc-004) on a throwaway branch `ci-proof` based on this branch: one commit per row (format, lint, test, dependencies, MSRV via `get_disjoint_mut`), push, open a **draft** PR, check with `gh pr checks` that exactly the expected check (and `ci`) is red, then revert. Close the draft PR and delete the branch (local and remote) afterwards; record the results table in the journey
 
 **Checkpoint**: MVP: PRs show trustworthy, named results on three systems.
 
@@ -76,14 +76,14 @@ None: the workflow file is the feature.
 **Independent Test**: A second push to the PR finishes faster; a third push during a run cancels the older run.
 
 - [X] T007 [US4] Add the workflow-level `concurrency` group from [research.md R4](research.md#r4--caching-and-cancellation) to `.github/workflows/ci.yml` (cancel only for `pull_request` events) and re-run `actionlint`
-- [ ] T008 [US4] **With the maintainer's go-ahead**: push a trivial follow-up commit to the PR and record the cached duration (SC-003: < 8 min); push another while it runs and confirm the older run shows "cancelled". Record both in the journey
+- [X] T008 [US4] **With the maintainer's go-ahead**: push a trivial follow-up commit to the PR and record the cached duration (SC-003: < 8 min); push another while it runs and confirm the older run shows "cancelled". Record both in the journey
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T009 [P] Docs: `docs/journey/006-ci-three-os.md` (tasks, what failed on which system and why, timings, GitHub Actions concepts: jobs, matrix, `needs`, `if: always()`, cache, concurrency, permissions), `docs/journey/README.md` row, `ROADMAP.md` (006 ✅, 007 ⏳), and remove the "CI not set up" line from any template or note that still suggests it (SC-006)
-- [ ] T010 Run the local quickstart gates and `actionlint`; check off every task; set the spec status to Implemented; in the PR description, remind the maintainer to (1) make `ci` a required check after merge and (2) confirm the first run on `main` (US2)
+- [X] T009 [P] Docs: `docs/journey/006-ci-three-os.md` (tasks, what failed on which system and why, timings, GitHub Actions concepts: jobs, matrix, `needs`, `if: always()`, cache, concurrency, permissions), `docs/journey/README.md` row, `ROADMAP.md` (006 ✅, 007 ⏳), and remove the "CI not set up" line from any template or note that still suggests it (SC-006)
+- [X] T010 Run the local quickstart gates and `actionlint`; check off every task; set the spec status to Implemented; in the PR description, remind the maintainer to (1) make `ci` a required check after merge and (2) confirm the first run on `main` (US2)
 
 ---
 

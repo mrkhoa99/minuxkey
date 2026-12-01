@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft (clarified)
+**Status**: Implemented (2026-12-01)
 
 **Input**: Roadmap item 006 (`/speckit-specify` run without a description; continued from the
 shelved draft `docs/drafts/006-ci-three-os-spec.md`). Original description: "Continuous integration on Windows, macOS, and Linux: every pull request and every push to main automatically runs the project's quality gates (formatting check, lint with warnings as errors, all tests, dependency/license/advisory check) on all three operating systems, and the pull request shows a clear pass/fail status. Contributors can see which OS and which gate failed. The checks should match what developers run locally (the quickstart gates), run in a reasonable time, and not require any secrets. This removes the "CI not set up" exception from the constitution's Complexity Tracking."
