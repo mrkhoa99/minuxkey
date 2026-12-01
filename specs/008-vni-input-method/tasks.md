@@ -56,8 +56,8 @@ None.
 
 **Independent Test**: The spec's US2 table, plus the 270 words of 004 typed in VNI.
 
-- [ ] T007 [US2] In `crates/minuxkey-core/tests/vni_table.rs` add `const VNI_FREE: &[(&str, &str)]` (every US2 row, `huo7u⌫` → `huơ`, `xua77` → `xua7` cancel, `toan6` → `toan6` no valid target, `vie5t6` → `việt` (`6` after a tone, R4)) and the SC-002 test: a `vni_keys(word, at_end: bool)` helper that decomposes each expected word of `common::VIETNAMESE_WORDS` into base letters + mark digits + tone digit ([research R7](research.md#r7--test-data-the-270-vietnamese-words-in-vni); one `7` for `ươ` in the at-end pass; tone digit last), run in both passes with restore on, reporting all failures at once as the 004 test does. Confirm what fails
-- [ ] T008 [US2] Make T007 pass by fixing placement in `crates/minuxkey-core/src/marks.rs` (or `placement.rs`), never the expectation; any rule change MUST keep every Telex table green. Record each fix in the journey
+- [X] T007 [US2] In `crates/minuxkey-core/tests/vni_table.rs` add `const VNI_FREE: &[(&str, &str)]` (every US2 row, `huo7u⌫` → `huơ`, `xua77` → `xua7` cancel, `toan6` → `toan6` no valid target, `vie5t6` → `việt` (`6` after a tone, R4)) and the SC-002 test: a `vni_keys(word, at_end: bool)` helper that decomposes each expected word of `common::VIETNAMESE_WORDS` into base letters + mark digits + tone digit ([research R7](research.md#r7--test-data-the-270-vietnamese-words-in-vni); one `7` for `ươ` in the at-end pass; tone digit last), run in both passes with restore on, reporting all failures at once as the 004 test does. Confirm what fails
+- [X] T008 [US2] Make T007 pass by fixing placement in `crates/minuxkey-core/src/marks.rs` (or `placement.rs`), never the expectation; any rule change MUST keep every Telex table green. Record each fix in the journey
 
 **Checkpoint**: Both P1 stories that type Vietnamese are done.
 

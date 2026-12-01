@@ -89,3 +89,114 @@ fn telex_stays_the_default() {
     assert_eq!(transform_text("tieng61"), "tieng61");
     assert_eq!(transform_text("vieetj2024"), "việt2024");
 }
+
+// ---------------------------------------------------------------------------------------------
+// US2: marks typed after the rest of the word (free placement, as in 007)
+// ---------------------------------------------------------------------------------------------
+
+const VNI_FREE: &[(&str, &str)] = &[
+    // The spec's US2 table.
+    ("viet65", "việt"),
+    ("xua7", "xưa"),
+    ("cua73", "cửa"),
+    ("duong79", "đương"),
+    ("thuo73", "thuở"),
+    ("huo7", "huơ"),
+    ("huo7u", "hươu"),
+    ("quan8", "quăn"),
+    // Backspace re-applies the uơ/ươ rule (007).
+    ("huo7u\u{8}", "huơ"),
+    // The same digit again cancels a free mark (003) and leaves the digit.
+    ("xua77", "xua7"),
+    // No vowel can take the mark and stay Vietnamese: the digit is typed.
+    ("toan6", "toan6"),
+    // `6` reaches back even after a tone (research R4).
+    ("vie5t6", "việt"),
+    ("tien16", "tiến"),
+    // More words with every mark typed at the end.
+    ("nguoi72", "người"),
+    ("duoc795", "được"),
+    ("truong72", "trường"),
+    ("nuoc71", "nước"),
+    ("quoc61", "quốc"),
+    ("giu74", "giữ"),
+    ("dau69", "đâu"),
+];
+
+#[test]
+fn vni_marks_typed_after_the_word() {
+    check(VNI_FREE, vni);
+}
+
+/// VNI keys for a Vietnamese word (research R7): its base letters with the mark digit `6`–`9`
+/// right after each marked letter (`at_end: false`), or all mark digits after the letters
+/// (`at_end: true`, one `7` for `ươ`); the tone digit last in both.
+///
+/// NFD (canonical decomposition) splits each precomposed letter into its base letter and
+/// combining marks, in a fixed order: `ế` → `e` U+0302 (circumflex) U+0301 (acute).
+fn vni_keys(word: &str, at_end: bool) -> String {
+    use unicode_normalization::UnicodeNormalization;
+
+    let mut letters = String::new();
+    let mut marks = String::new();
+    let mut tone = None;
+    for c in word.nfd() {
+        let digit = match c {
+            // `đ` has no decomposition: it is its own letter in Unicode.
+            'đ' | 'Đ' => {
+                letters.push(if c == 'đ' { 'd' } else { 'D' });
+                Some('9')
+            }
+            '\u{302}' => Some('6'),
+            '\u{31B}' => Some('7'),
+            '\u{306}' => Some('8'),
+            '\u{301}' | '\u{300}' | '\u{309}' | '\u{303}' | '\u{323}' => {
+                tone = Some(match c {
+                    '\u{301}' => '1',
+                    '\u{300}' => '2',
+                    '\u{309}' => '3',
+                    '\u{303}' => '4',
+                    _ => '5',
+                });
+                None
+            }
+            letter => {
+                letters.push(letter);
+                None
+            }
+        };
+        if let Some(digit) = digit {
+            if !at_end {
+                letters.push(digit);
+            } else if !marks.contains(digit) {
+                marks.push(digit);
+            }
+        }
+    }
+    letters + &marks + tone.map(String::from).as_deref().unwrap_or("")
+}
+
+#[test]
+fn vni_keys_helper_decomposes_words() {
+    assert_eq!(vni_keys("tiếng", false), "tie6ng1");
+    assert_eq!(vni_keys("tiếng", true), "tieng61");
+    assert_eq!(vni_keys("Đương", false), "D9u7o7ng");
+    assert_eq!(vni_keys("Đương", true), "Duong97");
+}
+
+/// SC-002: the 004 Vietnamese words, typed in VNI with marks after their letter and with every
+/// digit at the end of the word, all come out right (restore on).
+#[test]
+fn vietnamese_words_in_vni_both_ways() {
+    let mut failures = Vec::new();
+    for &(_, word) in common::VIETNAMESE_WORDS {
+        for at_end in [false, true] {
+            let keys = vni_keys(word, at_end);
+            let got = vni(&keys);
+            if got != word {
+                failures.push(format!("{keys:?}: got {got:?}, expected {word:?}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{} failures: {failures:#?}", failures.len());
+}
