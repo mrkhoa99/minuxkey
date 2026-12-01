@@ -72,8 +72,8 @@ attributes; `expect` flags any that are left behind.
 
 **Independent Test**: The `CHANGE_REMOVE` table passes: `bafs → bá`, `basz → ba`, `baz → baz`, `ass → ás`.
 
-- [ ] T007 [US3] Add a failing `const CHANGE_REMOVE: &[(&str, &str)]` table (≥ 10 cases) and its test loop to `crates/minuxkey-core/tests/telex_table.rs`: replace (`bafs bá`, `basf bà`, `asr ả`, `tieengsf tiềng`); remove (`basz ba`, `tieengsz tiêng`, `dduowcjz đươc`); `z` without a tone (`baz baz`, `z z`); same key again (`ass ás`, `baff bàf`, `vieetjj việtj`). It fails because T006 does not handle `z` or a repeated tone key
-- [ ] T008 [US3] Complete tone-key handling in `crates/minuxkey-core/src/engine.rs` per the [data-model.md tone key table](data-model.md#tone-key-handling-per-process_keykey-for-an-ascii-letter-after-the-001-mark-rules): a `match` on `(tone_key(key), tone_position(...))` with arms for `Set(t)` when `t != self.tone` (absorbed), `Set(t)` when `t == self.tone` (plain letter, Q1/FR-006), `Remove` with a tone (absorbed, FR-005), and everything else (plain letter). T007 MUST pass with no regressions
+- [X] T007 [US3] Add a failing `const CHANGE_REMOVE: &[(&str, &str)]` table (≥ 10 cases) and its test loop to `crates/minuxkey-core/tests/telex_table.rs`: replace (`bafs bá`, `basf bà`, `asr ả`, `tieengsf tiềng`); remove (`basz ba`, `tieengsz tiêng`, `dduowcjz đươc`); `z` without a tone (`baz baz`, `z z`); same key again (`ass ás`, `baff bàf`, `vieetjj việtj`). It fails because T006 does not handle `z` or a repeated tone key
+- [X] T008 [US3] Complete tone-key handling in `crates/minuxkey-core/src/engine.rs` per the [data-model.md tone key table](data-model.md#tone-key-handling-per-process_keykey-for-an-ascii-letter-after-the-001-mark-rules): a `match` on `(tone_key(key), tone_position(...))` with arms for `Set(t)` when `t != self.tone` (absorbed), `Set(t)` when `t == self.tone` (plain letter, Q1/FR-006), `Remove` with a tone (absorbed, FR-005), and everything else (plain letter). T007 MUST pass with no regressions
 
 **Checkpoint**: Tones can be fixed without backspace.
 
@@ -85,8 +85,8 @@ attributes; `expect` flags any that are left behind.
 
 **Independent Test**: The `TONE_CASE` table passes (`VIEETJ → VIỆT`, `Hoaf → Hoà`), and the CLI prints `tiếng việt` for `tieengs vieetj`.
 
-- [ ] T009 [US4] Add a failing `const TONE_CASE: &[(&str, &str)]` table (≥ 12 cases) and its test loop to `crates/minuxkey-core/tests/telex_table.rs`: `VIEETJ VIỆT`, `Hoaf Hoà`, `DDUOWCJ ĐƯỢC`, `NGUOWIF NGƯỜI`, `BAS BÁ`, `baS bá`, `BaF Bà`, `TIEENGS TIẾNG`, `QUAS QUÁ`, `GIAF GIÀ`, `HOAFZ HOA` (uppercase `Z` removes), `ASS ÁS`. Also add a guard test to `crates/minuxkey-cli/tests/cli.rs` that pipes `tieengs vieetj\nDDUOWCJ\n` and expects `tiếng việt\nĐƯỢC\n`. The table fails because uppercase tone keys are not recognized yet
-- [ ] T010 [US4] Make `tone_key` in `crates/minuxkey-core/src/telex.rs` case-insensitive (`key.to_ascii_lowercase()`, shadowing as in 001 T010). Tone keys never change letter case (FR-010). T009 MUST pass
+- [X] T009 [US4] Add a failing `const TONE_CASE: &[(&str, &str)]` table (≥ 12 cases) and its test loop to `crates/minuxkey-core/tests/telex_table.rs`: `VIEETJ VIỆT`, `Hoaf Hoà`, `DDUOWCJ ĐƯỢC`, `NGUOWIF NGƯỜI`, `BAS BÁ`, `baS bá`, `BaF Bà`, `TIEENGS TIẾNG`, `QUAS QUÁ`, `GIAF GIÀ`, `HOAFZ HOA` (uppercase `Z` removes), `ASS ÁS`. Also add a guard test to `crates/minuxkey-cli/tests/cli.rs` that pipes `tieengs vieetj\nDDUOWCJ\n` and expects `tiếng việt\nĐƯỢC\n`. The table fails because uppercase tone keys are not recognized yet
+- [X] T010 [US4] Make `tone_key` in `crates/minuxkey-core/src/telex.rs` case-insensitive (`key.to_ascii_lowercase()`, shadowing as in 001 T010). Tone keys never change letter case (FR-010). T009 MUST pass
 
 **Checkpoint**: All four stories work.
 

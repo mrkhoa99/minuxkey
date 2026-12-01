@@ -260,3 +260,56 @@ fn tone_placement() {
         assert_eq!(transform_text(input), expected, "input: {input:?}");
     }
 }
+
+/// 002 User Story 3: change a tone, remove it with `z`, and the same key again
+/// (clarification Q1: a plain letter, tone kept). FR-004, FR-005, FR-006.
+const CHANGE_REMOVE: &[(&str, &str)] = &[
+    // A different tone key replaces the tone
+    ("bafs", "bá"),
+    ("basf", "bà"),
+    ("asr", "ả"),
+    ("tieengsf", "tiềng"),
+    // `z` removes the tone
+    ("basz", "ba"),
+    ("tieengsz", "tiêng"),
+    ("dduowcjz", "đươc"),
+    // `z` without a tone is a plain letter
+    ("baz", "baz"),
+    ("z", "z"),
+    // The same tone key again: plain letter, tone kept
+    ("ass", "ás"),
+    ("baff", "bàf"),
+    ("vieetjj", "việtj"),
+];
+
+#[test]
+fn change_and_remove_tone() {
+    for &(input, expected) in CHANGE_REMOVE {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+/// 002 User Story 4: uppercase and mixed case. Tone keys work in any case and never change
+/// the case of the word (FR-001, FR-010).
+const TONE_CASE: &[(&str, &str)] = &[
+    ("VIEETJ", "VIỆT"),
+    ("Hoaf", "Hoà"),
+    ("DDUOWCJ", "ĐƯỢC"),
+    ("NGUOWIF", "NGƯỜI"),
+    ("TIEENGS", "TIẾNG"),
+    ("BAS", "BÁ"),
+    ("baS", "bá"),
+    ("BaF", "Bà"),
+    ("QUAS", "QUÁ"),
+    ("GIAF", "GIÀ"),
+    ("HOAFZ", "HOA"),
+    ("ASS", "ÁS"),
+    ("Vieetj Nam", "Việt Nam"),
+];
+
+#[test]
+fn tone_case() {
+    for &(input, expected) in TONE_CASE {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}

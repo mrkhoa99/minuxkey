@@ -72,8 +72,11 @@ pub(crate) enum ToneKey {
 
 /// Maps a key to its tone meaning, or `None` if it is not a tone key.
 ///
-/// Only lowercase keys for now; uppercase tone keys are user story 4 (task T010).
+/// Case-insensitive: `S` works like `s`. A tone key never changes the case of the word,
+/// because the case of each letter is stored on the letter itself (FR-010).
 pub(crate) fn tone_key(key: char) -> Option<ToneKey> {
+    // Shadowing, as in `apply_mark_key`: the same key, lowercased.
+    let key = key.to_ascii_lowercase();
     match key {
         's' => Some(ToneKey::Set(Tone::Acute)),
         'f' => Some(ToneKey::Set(Tone::Grave)),

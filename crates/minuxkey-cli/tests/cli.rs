@@ -68,3 +68,14 @@ fn invalid_utf8_input_fails_with_message_on_stderr() {
     assert_eq!(output.status.code(), Some(1));
     assert!(!output.stderr.is_empty());
 }
+
+#[test]
+fn shows_tones_feature_002() {
+    // Guard test: the CLI itself is unchanged; tones come from the engine.
+    let output = run(b"tieengs vieetj\nDDUOWCJ\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "tiếng việt\nĐƯỢC\n"
+    );
+    assert!(output.status.success());
+}

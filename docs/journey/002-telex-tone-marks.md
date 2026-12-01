@@ -182,3 +182,26 @@ Lessons:
 
 Rust concepts: `return` early from a `match`-heavy method, match guards on enum payloads
 (`Some(ToneKey::Set(tone)) if has_vowel`), `iter().enumerate()`, `concat!` for long string constants.
+
+## Step 8 — `/speckit-implement` T007–T010: change/remove tones, uppercase (2026-12-01)
+
+| Task | Red | Green |
+|---|---|---|
+| T007 `CHANGE_REMOVE` (12 cases) | `basz` → `báz` | — |
+| T008 full tone-key `match` | — | Each arm is one row of the data-model table |
+| T009 `TONE_CASE` (13 cases) + CLI guard | `VIEETJ` → `VIÊTJ`; CLI `DDUOWCJ` → `ĐƯƠCJ` | — |
+| T010 case-insensitive `tone_key` | — | One line: `let key = key.to_ascii_lowercase();` |
+
+Checks: all suites pass, 10,000 property cases each, and clippy and deny are clean.
+
+Things worth noticing:
+- **The data-model table became the code almost line for line.** The `match` in `process_key` has three
+  arms with guards (`if has_vowel && tone != self.tone`, …), and the final `_` arm is "everything else
+  is a plain letter". Designing the table in `/speckit-plan` made T008 a transcription.
+- **The CLI "guard" test failed first too.** It used `DDUOWCJ`, whose uppercase `J` needed T010. A guard
+  test only stays green from the start if its input avoids the feature under construction.
+- **T010 repeated 001's T010** (shadowing + `to_ascii_lowercase`). Storing case on the letter, a
+  decision made in feature 001, made uppercase almost free in both features.
+
+Rust concepts: match guards that combine conditions (`if has_vowel && tone != self.tone`), comparing enums
+with `!=` (needs `PartialEq`), and blocks `{ … }` as match-arm bodies.

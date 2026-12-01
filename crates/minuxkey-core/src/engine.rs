@@ -65,11 +65,17 @@ impl Engine {
                 return KeyOutcome::Composing;
             }
             // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
+            // Each arm is one row of the tone-key table in specs/002-…/data-model.md.
             let has_vowel = placement::tone_position(&self.letters).is_some();
             match telex::tone_key(key) {
-                Some(ToneKey::Set(tone)) if has_vowel => self.tone = tone,
-                // `z`, and tone keys without a vowel, are plain letters for now
-                // (removing a tone is user story 3, task T008).
+                // A new or different tone replaces the current one (FR-001, FR-004).
+                Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
+                // `z` removes an existing tone (FR-005).
+                Some(ToneKey::Remove) if has_vowel && self.tone != Tone::None => {
+                    self.tone = Tone::None;
+                }
+                // Everything else is a plain letter: the same tone key again (FR-006,
+                // clarification Q1), `z` without a tone, tone keys without a vowel, other letters.
                 _ => self.letters.push(Letter::new(key)),
             }
             KeyOutcome::Composing
