@@ -62,6 +62,28 @@ impl Letter {
         self.is_vowel() && matches!(self.mark, Mark::Circumflex | Mark::Breve | Mark::Horn)
     }
 
+    /// The Telex keys that type this letter, in its case: `ơ` → `ow`, `Đ` → `DD`, `b` → `b`
+    /// (feature 004, used to rebuild a word's keys after Backspace).
+    ///
+    /// Returns `impl Iterator`: "some iterator of `char`", without naming its long type.
+    pub(crate) fn keys(self) -> impl Iterator<Item = char> {
+        let mark_key = match self.mark {
+            Mark::None => None,
+            // `aa`, `ee`, `oo`, `dd`: the letter's own key again.
+            Mark::Circumflex | Mark::Stroke => Some(self.base),
+            Mark::Breve | Mark::Horn => Some('w'),
+        };
+        let in_case = move |key: char| {
+            if self.upper {
+                key.to_ascii_uppercase()
+            } else {
+                key
+            }
+        };
+        // `once` yields one item; `chain` appends the `Option` (zero or one item).
+        std::iter::once(self.base).chain(mark_key).map(in_case)
+    }
+
     /// Renders this letter as a single precomposed Unicode character (NFC, FR-006).
     ///
     /// Takes `self` by value: `Letter` is `Copy`, so this costs the same as a reference.
@@ -161,6 +183,18 @@ mod tests {
             .map(|m| letter('a', false, m).to_char())
             .collect();
         assert_eq!(s.chars().count(), 2);
+    }
+
+    // ---- Feature 004 ----
+
+    #[test]
+    fn keys_type_the_letter_in_its_case() {
+        let keys = |l: Letter| l.keys().collect::<String>();
+        assert_eq!(keys(letter('o', false, Mark::Horn)), "ow");
+        assert_eq!(keys(letter('d', true, Mark::Stroke)), "DD");
+        assert_eq!(keys(letter('a', false, Mark::Circumflex)), "aa");
+        assert_eq!(keys(letter('a', false, Mark::Breve)), "aw");
+        assert_eq!(keys(letter('b', false, Mark::None)), "b");
     }
 
     // ---- Feature 002 ----

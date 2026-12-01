@@ -119,6 +119,19 @@ pub(crate) fn tone_key(key: char) -> Option<ToneKey> {
     }
 }
 
+/// The Telex key that types `tone` (`s f r x j`), or `None` for no tone. The inverse of
+/// [`tone_key`], used to rebuild the keys of a word after Backspace (feature 004).
+pub(crate) fn key_for_tone(tone: Tone) -> Option<char> {
+    match tone {
+        Tone::None => None,
+        Tone::Acute => Some('s'),
+        Tone::Grave => Some('f'),
+        Tone::HookAbove => Some('r'),
+        Tone::Tilde => Some('x'),
+        Tone::DotBelow => Some('j'),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -163,5 +176,16 @@ mod tests {
         assert_eq!(mark_key(&mut letters, 'a'), MarkOutcome::Applied); // â
         assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::NotMark); // â + w: Breve ≠ Circumflex
         assert_eq!(letters[0].mark, Mark::Circumflex);
+    }
+
+    #[test]
+    fn key_for_tone_is_the_inverse_of_tone_key() {
+        for key in ['s', 'f', 'r', 'x', 'j'] {
+            let Some(ToneKey::Set(tone)) = tone_key(key) else {
+                panic!("{key} is a tone key");
+            };
+            assert_eq!(key_for_tone(tone), Some(key));
+        }
+        assert_eq!(key_for_tone(Tone::None), None);
     }
 }
