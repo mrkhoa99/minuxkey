@@ -137,6 +137,8 @@ impl Engine {
             match self.mode {
                 Mode::Normal => {
                     self.apply_telex(key);
+                    // Feature 007: `uơ` or `ươ`, depending on what follows the `o` now.
+                    placement::normalize_uo_horn(&mut self.letters);
                     self.restore_if_hopeless();
                 }
                 // A literal word (after a cancel or a restore) takes every letter as typed.
@@ -155,7 +157,7 @@ impl Engine {
         // First try the key as a Telex mark on the existing letters. `&mut self.letters`
         // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
         // function asks for automatically ("deref coercion").
-        match telex::mark_key(&mut self.letters, key) {
+        match telex::mark_key_with_tone(&mut self.letters, key, self.tone) {
             MarkOutcome::Applied => return,
             // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter
             // and the word becomes literal.
@@ -265,6 +267,10 @@ impl Engine {
             if !self.has_vowel() {
                 // No vowel left to carry the tone (FR-006): `bá` ⌫ → `b`.
                 self.tone = Tone::None;
+            }
+            if self.mode == Mode::Normal {
+                // Feature 007: removing a letter can change what follows `uo` (`hươu` ⌫ → `huơ`).
+                placement::normalize_uo_horn(&mut self.letters);
             }
             // Feature 004: which keys made which letter is unknown after Backspace (`tiễ` ⌫),
             // so remember keys that would type what is left (`tĩ` → `tix`).

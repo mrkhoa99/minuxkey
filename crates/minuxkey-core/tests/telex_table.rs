@@ -57,7 +57,7 @@ const LOWERCASE: &[(&str, &str)] = &[
     ("quawn", "quăn"),
     ("hoawc", "hoăc"),
     // `uo` + `w` → `ươ` (clarification Q1 = B)
-    ("uow", "ươ"),
+    ("uow", "uơ"), // 007: was "ươ"; nothing follows the `o`, so only it takes the horn
     ("dduowng", "đương"),
     ("nguowi", "ngươi"),
     // Edge cases: keys that do not form a pair stay as typed
@@ -110,9 +110,9 @@ const MIXED_CASE: &[(&str, &str)] = &[
     ("Uw", "Ư"),
     ("uW", "ư"),
     // `uo` + `w`
-    ("UOW", "ƯƠ"),
-    ("Uow", "Ươ"),
-    ("uOW", "ưƠ"),
+    ("UOW", "UƠ"), // 007: was "ƯƠ"
+    ("Uow", "Uơ"), // 007: was "Ươ"
+    ("uOW", "uƠ"), // 007: was "ưƠ"
     ("DDUOWNG", "ĐƯƠNG"),
     ("NGUOWI", "NGƯƠI"),
     // Words and edge cases
@@ -155,7 +155,8 @@ fn preedit_is_correct_after_every_key() {
             engine.preedit()
         })
         .collect();
-    assert_eq!(shown, ["d", "đ", "đu", "đuo", "đươ", "đươn", "đương"]);
+    // 007: was "đươ" after the `w`; with nothing after the `o` yet it shows `đuơ` (FR-003).
+    assert_eq!(shown, ["d", "đ", "đu", "đuo", "đuơ", "đươn", "đương"]);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -253,7 +254,9 @@ const PLACEMENT: &[(&str, &str)] = &[
     ("tieseng", "tiếng"),
     // Only the first vowel group counts (FR-008a)
     ("bansa", "bána"),
-    ("bananas", "bánana"),
+    // 007: was "bánana". The second `a` now reaches back (`bân`), the third toggles it off and
+    // the word turns literal. Restore off only; with restore on, `banana` is still restored.
+    ("bananas", "bannas"),
     // Not split: the `s` is absorbed, so `a e` are adjacent → rule 6
     ("case", "cáe"),
 ];
@@ -417,8 +420,11 @@ const BACKSPACE_CASES: &[(&str, &str)] = &[
     ("tuaafn\u{8}", "tuầ"),
     ("bas\u{8}", "b"), // no vowel left: the tone is removed
     ("bas\u{8}a", "ba"),
-    ("dd\u{8}", ""),            // the word becomes empty
-    ("dduowc\u{8}\u{8}", "đư"), // marks on the remaining letters stay
+    ("dd\u{8}", ""), // the word becomes empty
+    // 007: was "đư". The first ⌫ leaves `đươ` → `đuơ` (nothing after the `o`), the second
+    // removes the `ơ`: the `u` only has a horn while something follows the `o` (FR-003).
+    ("dduowc\u{8}\u{8}", "đu"),
+    ("dduw\u{8}", "đ"), // a horn typed on `u` itself stays until the `u` goes
     ("ass\u{8}", "a"),
     ("ass\u{8}s", "as"),      // still literal
     ("ass\u{8}\u{8}as", "á"), // emptied: starts fresh
@@ -519,9 +525,9 @@ const RESTORE: &[(&str, &str)] = &[
     ("tieex\u{8}t", "tixt"), // `tĩ` is remembered as `tix`; `tĩt` is invalid
     ("fix\u{8}", "fi"),      // still literal after Backspace
     ("fix\u{8}s", "fis"),
-    ("text\u{8}", "tẽ"), // never restored: `tẽ` is valid
-    ("thuowr", "thưở"),  // stopgap: `ươ` accepted with no final until roadmap 007 (not `thuowr`)
-    ("huow", "hươ"),
+    ("text\u{8}", "tẽ"),      // never restored: `tẽ` is valid
+    ("thuowr", "thuở"),       // 007: was "thưở" (the 004 stopgap); only the `o` takes the horn
+    ("huow", "huơ"),          // 007: was "hươ"
     ("VIEETJ\u{8}", "VIEEJ"), // `VIỆ` is incomplete; the rebuilt tone key follows the word's case
 ];
 
@@ -866,4 +872,161 @@ fn valid_rows_of_earlier_tables_are_unchanged_with_restore_on() {
     for &input in VALID_EARLIER_ROWS {
         assert_eq!(transform_text(input), telex_only(input), "input: {input:?}");
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Feature 007: Free mark placement (restore on: the default `transform_text`)
+// ---------------------------------------------------------------------------------------------
+
+/// 007 user stories and edge cases (SC-002). Walk-throughs: specs/007-…/data-model.md.
+const FREE_PLACEMENT: &[(&str, &str)] = &[
+    // US1: `w` after the rest of the word
+    ("xuaw", "xưa"),
+    ("muaw", "mưa"),
+    ("cuawr", "cửa"),
+    ("dduongw", "đương"),
+    ("boiw", "bơi"),
+    ("nguoiwf", "người"),
+    ("hoacwj", "hoặc"), // `w` behind a consonant: breve on the `a` of `oa`
+    ("uiwr", "ửi"),     // `ui` + `w` → `ưi` (gửi)
+    ("quaw", "quaw"),   // after `q`, the `u` belongs to `qu` (never `qưa`); `quă` alone is restored
+    ("quanw", "quăn"),
+    ("xuaw ", "xưa "),
+    ("XUAW", "XƯA"),
+    ("xuaww", "xuaw"), // the same key again cancels, wherever the mark went (003)
+    ("bw", "bw"),      // nothing to mark: a plain letter
+    // US2: `uơ` when nothing follows the `o`, `ươ` when something does
+    ("thuowr", "thuở"),
+    ("huow", "huơ"),
+    ("quowr", "quở"),
+    ("dduowng", "đương"),
+    ("dduowcj", "được"),
+    ("ruwowuj", "rượu"),
+    ("huowu", "hươu"),     // a vowel after the `o`: both horns
+    ("huowu\u{8}", "huơ"), // Backspace removes it: back to `uơ`
+    ("THUOWR", "THUỞ"),
+    // US3: `d` and the circumflex placed later
+    ("did", "đi"),
+    ("dongd", "đong"),
+    ("tiene", "tiên"),
+    ("tienes", "tiến"),
+    ("toon", "tôn"),       // adjacent still works
+    ("dduongd", "duongd"), // `d` again on `đ`: cancel (003), the word becomes literal
+    ("didd", "did"),       // cancel a free `đ`
+    ("Did", "Đi"),
+    ("add", "add"), // `d` only marks the first letter: not Vietnamese, restored
+    ("odd", "odd"),
+    ("baana", "bana"), // `baan` shows `bân`; the next `a` finds the `â` and toggles it off (003)
+    ("banana", "banana"), // English still restored
+    ("ddeen", "đên"),
+    ("ddenf", "đèn"),
+    ("vieetj", "việt"),
+    ("vietej", "việt"), // circumflex after the `t`
+    ("canaf", "cần"),
+    ("toio", "tôi"),
+    ("ddongof", "đồng"),
+    ("hoangf", "hoàng"), // no mark key: unchanged
+    // After a tone key, a repeated vowel only marks the letter before it (maintainer's choice)
+    ("express", "express"),
+    ("sense", "sense"),
+    ("bansa", "bansa"),
+    ("tiesne", "tiesne"), // tone first, then `e` after a consonant: not placed, restored
+];
+
+#[test]
+fn free_placement_table_has_at_least_40_cases() {
+    assert!(FREE_PLACEMENT.len() >= 40, "{}", FREE_PLACEMENT.len());
+}
+
+#[test]
+fn free_mark_placement() {
+    let failures: Vec<String> = FREE_PLACEMENT
+        .iter()
+        .filter_map(|&(input, expected)| {
+            let got = transform_text(input);
+            (got != expected).then(|| format!("{input:?}: got {got:?}, expected {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+#[test]
+fn uo_horn_follows_what_comes_after_the_o_while_typing() {
+    // 007 US2 scenario 3: the shape updates as letters arrive.
+    let mut engine = Engine::new();
+    let shown: Vec<String> = "dduowng"
+        .chars()
+        .map(|key| {
+            engine.process_key(key);
+            engine.preedit()
+        })
+        .collect();
+    assert_eq!(shown, ["d", "đ", "đu", "đuo", "đuơ", "đươn", "đương"]);
+}
+
+/// 007 SC-003: common words typed with their marks after the letters (tone key last).
+const MARKS_AT_END: &[(&str, &str)] = &[
+    ("nguoiwf", "người"),
+    ("dduocwj", "được"),
+    ("tienges", "tiếng"),
+    ("vietej", "việt"),
+    ("dongd", "đong"),
+    ("truongwf", "trường"),
+    ("nuocws", "nước"),
+    ("duongwd", "đương"),
+    ("xuaw", "xưa"),
+    ("muaw", "mưa"),
+    ("cuawr", "cửa"),
+    ("thuongw", "thương"),
+    ("huongw", "hương"),
+    ("tuoior", "tuổi"),
+    ("muonos", "muốn"),
+    ("chuyenej", "chuyện"),
+    ("thuyenef", "thuyền"),
+    ("dayaj", "dậy"),
+    ("caya", "cây"),
+    ("nhataj", "nhật"),
+    ("batas", "bất"),
+    ("congo", "công"),
+    ("ddongof", "đồng"),
+    ("dongofd", "đồng"),
+    ("khongo", "không"),
+    ("nguoiw", "ngươi"),
+    ("tuongwr", "tưởng"),
+    ("duocwj", "dược"),
+    ("ruouwj", "rượu"),
+    ("huouw", "hươu"),
+    ("cuocoj", "cuộc"),
+    ("thuongwr", "thưởng"),
+    ("hoacwj", "hoặc"),
+    ("quanw", "quăn"),
+    ("xuana", "xuân"),
+    ("tuanaf", "tuần"),
+    ("ddemef", "đềm"),
+    ("nguyenex", "nguyễn"),
+    ("chuaw", "chưa"),
+    ("luawj", "lựa"),
+    ("suawx", "sữa"),
+    ("buocws", "bước"),
+    ("cuoiwf", "cười"),
+    ("toio", "tôi"),
+    ("boiw", "bơi"),
+    ("Nguoiwf Vietej", "Người Việt"),
+];
+
+#[test]
+fn marks_at_end_table_has_at_least_40_words() {
+    assert!(MARKS_AT_END.len() >= 40);
+}
+
+#[test]
+fn words_typed_with_marks_at_the_end() {
+    let failures: Vec<String> = MARKS_AT_END
+        .iter()
+        .filter_map(|&(input, expected)| {
+            let got = transform_text(input);
+            (got != expected).then(|| format!("{input:?}: got {got:?}, expected {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
 }

@@ -5,7 +5,7 @@
 
 use std::ops::Range;
 
-use crate::letter::Letter;
+use crate::letter::{Letter, Mark};
 
 /// The letters that can carry the tone: the word's first run of consecutive vowels.
 ///
@@ -63,6 +63,32 @@ pub(crate) fn tone_position(letters: &[Letter]) -> Option<usize> {
         _ => 1,
     };
     Some(group.start + offset)
+}
+
+/// Feature 007: `u` + horned `o` shows `uơ` when nothing follows the `o` (`thuở`, `huơ`) and
+/// `ươ` as soon as anything does (`đương`, `người`, `rượu`). Run after every key and Backspace,
+/// because what follows isn't known when the `w` is typed (`dduow` + `ng`).
+///
+/// Only inside the vowel group, which already skips the `u` of `qu…` (`quơ` is never touched).
+pub(crate) fn normalize_uo_horn(letters: &mut [Letter]) {
+    let Some(group) = first_vowel_group(letters) else {
+        return;
+    };
+    let len = letters.len();
+    // `index + 1 < group.end` keeps both letters inside the group (and the slice).
+    for index in group.start..group.end.saturating_sub(1) {
+        // `get_mut(range)` gives both letters at once as a mutable sub-slice, without panicking.
+        if let Some([u, o]) = letters.get_mut(index..index + 2) {
+            if u.base == 'u' && o.base == 'o' && o.mark == Mark::Horn {
+                let something_follows = index + 2 < len;
+                u.mark = if something_follows {
+                    Mark::Horn
+                } else {
+                    Mark::None
+                };
+            }
+        }
+    }
 }
 
 /// The new-style pairs `oa`, `oe`, `uy` (rule 4). Old style (feature 009) will differ here.
@@ -166,6 +192,33 @@ mod tests {
         assert_eq!(first_vowel_group(&word("bana")), Some(1..2));
         assert_eq!(pos("bana"), Some(1)); // bána
         assert_eq!(pos("banana"), Some(1)); // bánana
+    }
+
+    // ---- Feature 007 ----
+
+    fn shown(keys: &str) -> String {
+        let mut letters = word(keys);
+        normalize_uo_horn(&mut letters);
+        letters.iter().map(|letter| letter.to_char()).collect()
+    }
+
+    #[test]
+    fn uo_horn_on_the_o_only_when_nothing_follows() {
+        assert_eq!(shown("thuow"), "thuơ");
+        assert_eq!(shown("huow"), "huơ");
+    }
+
+    #[test]
+    fn uo_horn_on_both_when_something_follows() {
+        assert_eq!(shown("dduowng"), "đương");
+        assert_eq!(shown("nguowi"), "ngươi");
+        assert_eq!(shown("huowu"), "hươu");
+    }
+
+    #[test]
+    fn uo_after_q_is_left_alone() {
+        assert_eq!(shown("quow"), "quơ");
+        assert_eq!(shown("quown"), "quơn");
     }
 
     #[test]

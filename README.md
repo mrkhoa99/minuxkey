@@ -45,6 +45,10 @@ Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
 Type the tone key anywhere after the vowel, usually at the end of the word. The tone is placed
 on the correct vowel automatically and moves if needed as you keep typing.
 
+Marks can be typed later too, like Unikey's free typing: `xuaw` → `xưa`, `nguoiwf` → `người`,
+`dongd` → `đong`, `tienes` → `tiến`. A repeated vowel reaches back only before the tone key, so
+type the tone last (`tienes`, not `tiesne`).
+
 **English words come out as typed.** As soon as a word can't be Vietnamese, you get back the
 keys you typed, so you don't need to switch Telex off for English:
 

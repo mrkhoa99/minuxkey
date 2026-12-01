@@ -13,6 +13,7 @@ and the Rust concepts encountered.
 | 004 | [Restore English words](004-restore-english-words.md) | specify (1 clarification) → plan → tasks → implement ✅ |
 | 005 | [macOS input method](005-macos-input-method.md) | specify (2 clarifications) → plan → tasks → implement (dogfooding) |
 | 006 | [CI on three OSes](006-ci-three-os.md) | specify (2 clarifications, from the shelved draft) → plan → tasks → implement ✅ |
+| 007 | [Free mark placement](007-free-mark-placement.md) | specify → plan → tasks → implement (1 decision) ✅ |
 
 ## Roadmap decisions
 
