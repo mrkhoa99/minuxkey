@@ -29,10 +29,6 @@ impl Engine {
     pub fn reset(&mut self);
 }
 
-/// Transform the keystrokes of a single word: `transform_word("ddaau") == "đâu"`.
-/// Non-letter characters end the word and are copied unchanged, so this equals `transform_text`.
-pub fn transform_word(keys: &str) -> String;
-
 /// Transform arbitrary text: each run of ASCII letters is one word; everything else passes
 /// through. `transform_text("ddi hocj!") == "đi hocj!"`.
 pub fn transform_text(keys: &str) -> String;

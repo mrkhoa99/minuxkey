@@ -66,3 +66,24 @@ slices, borrowing (`&mut self`, `&mut [T]`), slice patterns, `String` vs `&str` 
 Spec Kit's default template treats tests as optional. Our constitution (principle II) makes
 them mandatory, so every story starts with a failing test task. This shows the constitution
 overriding a template default.
+
+## Step 4 — `/speckit-analyze` (2026-12-01)
+
+A read-only cross-check of the spec, plan, and tasks against the constitution. It found 1
+CRITICAL, 2 HIGH, 2 MEDIUM, and 6 LOW issues, with 100% requirement coverage. We fixed the top 6:
+
+| ID | Issue | Fix |
+|---|---|---|
+| D1 (CRITICAL) | Deferring "restore non-Vietnamese words" violates principle III but had no Complexity Tracking entry | Added a justified row to plan.md |
+| D2 (HIGH) | Constitution said MSRV lives in `rust-toolchain.toml`; plan used `rust-version` | Constitution amended to **v1.0.1** (PATCH) to match Rust practice |
+| C1 (HIGH) | Workspace `unwrap_used` lint plus `clippy -D warnings` would fail on test code | `clippy.toml` with `allow-unwrap-in-tests` added to T001 |
+| C2 | `missing_docs` would fail the benchmark crate | `//!` doc added to T013 |
+| I1 | "Tests MUST fail first" contradicted property tests that pass from the start | Distinguished *behavior* tests from *guard* tests |
+| A1 | `transform_word` duplicated `transform_text` | Dropped from the API |
+
+Lessons:
+- `/speckit-analyze` catches gaps between documents that each look fine on their own.
+- When the constitution and a plan disagree, either the plan changes, or the constitution
+  is amended explicitly with a version bump. Never ignore it silently.
+- Lint and tooling issues (C1, C2) are cheap to fix in a task description and expensive to
+  discover at the final gate.

@@ -51,7 +51,7 @@ I/O or logging.
 |---|---|---|---|
 | I | Platform-agnostic core | All Telex rules in `minuxkey-core`; core has no OS/file/network/clock deps; CLI only does I/O | ✅ |
 | II | Test-first | Table tests (≥ 50 cases, SC-001) and property tests written before engine code; tasks must order tests first | ✅ |
-| III | Correct Vietnamese, Unicode | Output is precomposed NFC (FR-006), checked with `is_nfc` in tests; non-Vietnamese restore deferred to 004 per roadmap | ✅ |
+| III | Correct Vietnamese, Unicode | Output is precomposed NFC (FR-006), checked with `is_nfc` in tests; non-Vietnamese restore deferred to 004 per roadmap | ⚠ deferred, see Complexity Tracking |
 | IV | Privacy & safety | No logging or persistence of input; `#![forbid(unsafe_code)]` in core and CLI; deps are dev-only and audited by `cargo deny` | ✅ |
 | V | Idiomatic, learnable Rust | `fmt` + `clippy -D warnings`; enums + `match`, no macros or generics beyond std; `///` docs on public items; no `unwrap` on input paths | ✅ |
 | VI | Responsive | Criterion benchmark `process_key` < 1 ms | ✅ |
@@ -84,6 +84,7 @@ specs/001-telex-letter-marks/
 ```text
 Cargo.toml                    # [workspace] members, shared lints and package metadata
 rust-toolchain.toml           # channel = "stable", components = rustfmt, clippy
+clippy.toml                   # allow-unwrap-in-tests, allow-expect-in-tests
 deny.toml                     # cargo-deny: licenses (MIT/Apache-2.0 compatible), advisories
 LICENSE-MIT, LICENSE-APACHE
 
@@ -115,4 +116,5 @@ Behavior tests go in `tests/` so they can only use the public API (contract).
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
+| Principle III: non-Vietnamese words are not restored (`book` → `bôk`) | Keeps 001 to letter marks only; restore needs syllable validation, which is roadmap feature 004 | Building restore now would need Vietnamese spelling rules and roughly triple the scope. The engine data model already reserves space for raw keys (data-model.md, Engine), so 004 adds it without a rewrite. 001 is a CLI demo, not an installed IME, so no user's text is affected |
 | CI on Windows/macOS/Linux not set up in this feature | Keeps 001 small; CI is its own roadmap item | Adding CI now would roughly double the scope of the first feature. The local quickstart runs the same checks |

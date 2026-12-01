@@ -7,4 +7,4 @@ and the Rust concepts encountered.
 | # | Entry | Spec Kit step |
 |---|---|---|
 | 000 | [Project setup & constitution](000-project-setup.md) | `specify init`, `/speckit-constitution` |
-| 001 | [Telex letter marks](001-telex-letter-marks.md) | `/speckit-specify`, `/speckit-plan`, `/speckit-tasks` |
+| 001 | [Telex letter marks](001-telex-letter-marks.md) | `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` |

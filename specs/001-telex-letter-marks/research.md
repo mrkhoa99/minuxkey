@@ -52,8 +52,9 @@ Each decision has a **Rust concept** note, since this project is also a Rust lea
 
 - **Decision**: `Engine::process_key(&mut self, key: char) -> KeyOutcome` with
   `enum KeyOutcome { Composing, WordEnded { word: String, key: char } }`. `Engine::preedit()`
-  returns the rendered word in progress. Convenience functions `transform_word(&str)` and
-  `transform_text(&str)` serve tests and the CLI.
+  returns the rendered word in progress. One convenience function, `transform_text(&str)`,
+  serves tests and the CLI. A separate `transform_word` was dropped because it would be
+  identical (found by /speckit-analyze A1).
 - **Rationale**: This matches how OS IME APIs work: show "preedit" text while composing, then
   commit it at a boundary. Features 007–009 can map it straight onto InputMethodKit, TSF, and
   IBus. Word boundary = any `char` that is not ASCII alphabetic (FR-005, FR-007).
