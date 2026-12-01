@@ -28,7 +28,7 @@ Expected:
 ## 3. Try the demo
 
 ```bash
-printf 'tieengs vieetj\ndduowcj nguowif\nhoaf muaf toanf\nquas giaf gif\nbaf bafs basz ass\nVIEETJ Hoaf\ncase\n' \
+printf 'tieengs vieetj\ndduowcj nguowif\nhoaf muaf toanf\nquas giaf gif\nbaf bafs basz ass\nVIEETJ Hoaf\ncase bansa\n' \
   | cargo run -q -p minuxkey-cli
 ```
 
@@ -41,7 +41,7 @@ hoà mùa toàn
 quá già gì
 bà bá ba ás
 VIỆT Hoà
-cáe
+cáe bána
 ```
 
 ## 4. Performance (SC-005)

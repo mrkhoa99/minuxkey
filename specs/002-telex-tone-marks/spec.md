@@ -124,7 +124,7 @@ this story makes sure nothing regresses.
   `ties` + `e` → `tiế`. So both the usual order `tieengs` and the tone-early order `tieseng`
   give `tiếng`.
 - **Vowels split by consonants**: only the first vowel group counts (FR-008a), so the tone
-  never jumps to a later group: `cas` + `e` → `cáe`.
+  never jumps to a later group: `bans` + `a` → `bána`, `banana` + `s` → `bánana`.
 - **Tone keys inside English words** may add tones (`case` → `cáe`, `fix` → `fĩ`); restoring
   English words is out of scope (feature 004).
 - **Uppercase tone keys** (`S`, `F`, …) work like lowercase ones and never change the case of
@@ -139,7 +139,9 @@ this story makes sure nothing regresses.
   added as a plain letter and the tone is kept (`ass` → `ás`), consistent with 001's `aaa` → `âa`.
   Double-key cancel for both letter marks and tones is designed together in feature 003.
 - Q: When a word's vowels are split by consonants (`case`), which vowel group can carry the tone?
-  → A: Option A — only the **first** vowel group (`case` → `cáe`). The maintainer wants this to
+  → A: Option A — only the **first** vowel group (`bans` + `a` → `bána`). (Note from planning:
+  `case` turned out not to be a split example — the `s` is absorbed as a tone, so `a e` are
+  adjacent and rule 6 gives `cáe`.) The maintainer wants this to
   become a user setting later (first / last group / plain letter); recorded on the roadmap
   under feature 010 (settings).
 
@@ -158,7 +160,7 @@ this story makes sure nothing regresses.
 - **FR-007**: A tone key typed when the word has no vowel MUST be added as a plain letter.
 - **FR-008**: A word MUST carry at most one tone.
 - **FR-008a**: Only the word's first vowel group may carry the tone; vowels separated from it by a
-  consonant are never tone candidates (`case` → `cáe`, `banana` + `s` → `bánana`).
+  consonant are never tone candidates (`bans` + `a` → `bána`, `banana` + `s` → `bánana`).
 - **FR-009**: Tones MUST combine with all letter marks from feature 001 (`ấ ầ ẩ ẫ ậ`, `ướ`, `đ` words, …),
   and feature 001's behavior MUST be unchanged for words without tone keys.
 - **FR-010**: The case of every letter MUST follow feature 001 (first key's case wins); tone keys

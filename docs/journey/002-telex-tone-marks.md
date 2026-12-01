@@ -71,3 +71,9 @@ Key decisions:
 Rust concepts this feature will teach: "make illegal states unrepresentable", fixed-size
 arrays `[char; 6]`, methods on enums, `Range<usize>`, `iter().position()` / `rposition()`,
 `matches!`, `#[default]` on enum variants, and NFD decomposition in tests.
+
+Caught while checking the quickstart examples by hand: clarification Q2 used `case` as its
+"vowels split by consonants" example, but the `s` is absorbed as a tone key, so the letters are
+`c a e` and the vowels are adjacent. The output `cáe` was right; the reasoning was wrong. The spec
+and data model now use `bans` + `a` → `bána`, which really is split. **Walk every example
+through the rules before it becomes a test.**

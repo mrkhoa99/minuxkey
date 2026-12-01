@@ -91,4 +91,5 @@ tone_position(letters) -> Option<usize>
 | `quys` | q u y | ~~u~~ y | 1 → 3 | quý |
 | `giaf` | g i a | ~~i~~ a | 1 → 3 | già |
 | `gif` | g i | i | 3 | gì |
-| `cas` + `e` | c a e | a (first group only) | 3 | cáe |
+| `cas` + `e` | c a e | a e (`s` was absorbed, so the vowels are adjacent) | 6 | cáe |
+| `bans` + `a` | b a n a | a (first group only; the second `a` is split off by `n`) | 3 | bána |
