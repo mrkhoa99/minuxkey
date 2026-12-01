@@ -91,3 +91,7 @@
    lint and tests moved to a separate `macos` job that still runs on every PR but isn't in the
    overall `ci` result. Dropping macOS from CI entirely would need a constitution amendment
    (Development Workflow: "CI MUST run on Windows, macOS, and Linux"); this keeps the rule.
+4. **`main` runs queued behind macOS (after merge).** The concurrency group was per branch, and
+   runs on `main` are never cancelled, so the next commit's run waited until the previous run
+   finished, including its non-blocking macOS jobs still waiting for a runner. Pushes now use one
+   group per commit (`github.sha`); pull requests keep one group per PR with cancellation.
