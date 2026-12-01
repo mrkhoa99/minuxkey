@@ -18,7 +18,9 @@ minuxkey-core = { path = "../minuxkey-core" }
 
 # Only compiled on macOS: on other systems the crate builds a stub (research.md R7).
 # `objc2` is the bridge to Objective-C; the `objc2-*` crates are generated bindings to Apple's
-# frameworks. Each framework's types are behind Cargo features, so only what we use is built.
+# frameworks. Their types are behind Cargo features; we use the crates' *default* features, which
+# enable most of each framework (more than we need, so the first build is slower). Trimming them
+# with `default-features = false` and an explicit feature list is a possible later cleanup.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-foundation = "0.3"

@@ -91,6 +91,11 @@ impl Session {
         }
     }
 
+    /// Forgets the word in progress without committing it: the app discarded it.
+    pub(crate) fn cancel(&mut self) {
+        self.engine.reset();
+    }
+
     /// Feeds a letter or Backspace to the engine.
     fn edit(&mut self, key: char) -> Response {
         match self.engine.process_key(key) {
@@ -212,6 +217,16 @@ mod tests {
         ] {
             assert_eq!(session.handle(key, false), Response::default(), "{key:?}");
         }
+    }
+
+    #[test]
+    fn cancel_forgets_the_word_without_inserting_it() {
+        let mut session = Session::new();
+        type_letters(&mut session, "chaof");
+        session.cancel();
+        assert_eq!(session.commit(), Response::default());
+        // The next letter starts a new word.
+        assert_eq!(type_letters(&mut session, "b").actions, marked("b"));
     }
 
     #[test]

@@ -70,24 +70,44 @@ define_class!(
             };
             // Modifier-only changes are only used to spot ⌃⇧; the app still gets them.
             if event.r#type() == NSEventType::FlagsChanged {
-                let fire = self.ivars().toggle.borrow_mut().flags_changed(event::modifiers(event));
+                let fire = self
+                    .ivars()
+                    .toggle
+                    .borrow_mut()
+                    .flags_changed(event::modifiers(event), event.timestamp());
                 if fire {
                     self.handle(client, KeyInput::Toggle);
                 }
                 return Bool::NO;
             }
+            // Any other event cancels a pending ⌃⇧: a key (it was ⌃⇧A, ⌃⇧Tab, …) or a click.
+            self.ivars().toggle.borrow_mut().cancel();
             let Some(key) = event::key_input(event) else {
                 return Bool::NO;
             };
-            // Any other key cancels a pending ⌃⇧ (it was ⌃⇧A, ⌃⇧Tab, …).
-            self.ivars().toggle.borrow_mut().key_down();
             Bool::new(self.handle(client, key))
         }
 
-        /// Which events IMK sends us: key presses, and modifier changes for the ⌃⇧ shortcut.
+        /// Which events IMK sends us: key presses; modifier changes for the ⌃⇧ shortcut; and
+        /// mouse clicks, only to cancel a pending ⌃⇧ (⌃⇧-click is not the toggle).
         #[unsafe(method(recognizedEvents:))]
         fn recognized_events(&self, _client: Option<&AnyObject>) -> usize {
-            (NSEventMask::KeyDown | NSEventMask::FlagsChanged).0 as usize
+            (NSEventMask::KeyDown
+                | NSEventMask::FlagsChanged
+                | NSEventMask::LeftMouseDown
+                | NSEventMask::RightMouseDown
+                | NSEventMask::OtherMouseDown)
+                .0 as usize
+        }
+
+        /// The app discarded the word being typed (e.g. a web page cleared its field): forget it
+        /// without inserting anything, so the next letter starts a new word.
+        #[unsafe(method(cancelComposition))]
+        fn cancel_composition(&self) {
+            self.ivars().session.borrow_mut().cancel();
+            // SAFETY: `cancelComposition` is declared on `IMKInputController` with no arguments
+            // and no result; the superclass's version clears IMK's own composition state.
+            let () = unsafe { msg_send![super(self), cancelComposition] };
         }
 
         /// IMK asks us to finish the word: focus moved, the user clicked, the app changed.
@@ -121,8 +141,10 @@ impl MinuxKeyController {
         response.consumed
     }
 
-    /// Commits the word in progress, with the end-of-word restore check (FR-005).
+    /// Commits the word in progress, with the end-of-word restore check (FR-005). Focus moved,
+    /// so a pending ⌃⇧ is cancelled too.
     fn commit(&self, client: Option<&AnyObject>) {
+        self.ivars().toggle.borrow_mut().cancel();
         let response = self.ivars().session.borrow_mut().commit();
         if let Some(client) = client {
             apply(client, &response);

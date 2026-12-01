@@ -41,7 +41,7 @@ Methods: `handle(&mut self, key: KeyInput, enabled: bool) -> Response`, `commit(
 | `enabled` | `KeyInput` | Engine call | Actions | consumed | toggled |
 |---|---|---|---|---|---|
 | any | `Toggle` | `commit()` | `Insert(w)` if `w` ≠ "" | yes | **yes** |
-| off | anything else | — | — | no | no |
+| off | anything else | `commit()` | `Insert(w)` if a word was left in progress (turned off from the icon's menu), else none | no | no |
 | on | `Letter(c)` | `process_key(c)` → `Composing` | `SetMarked(preedit)` | yes | no |
 | on | `Backspace`, word in progress | `process_key(BACKSPACE)` → `Composing` | `SetMarked(preedit)` (may be `""`) | yes | no |
 | on | `Backspace`, no word | `process_key(BACKSPACE)` → `WordEnded{"",_}` | — | no (app deletes) | no |

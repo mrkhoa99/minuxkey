@@ -15,7 +15,10 @@ cd "$repo"
 
 dest_dir="$HOME/Library/Input Methods"
 dest="$dest_dir/MinuxKey.app"
-app="target/MinuxKey.app"
+# Where cargo puts build output: `target/` unless CARGO_TARGET_DIR or a cargo config says
+# otherwise. `cargo metadata` reports the real directory.
+target_dir="$(cargo metadata --format-version 1 --no-deps | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')"
+app="$target_dir/MinuxKey.app"
 bundle_src="crates/minuxkey-macos/bundle"
 
 echo "Building…"
@@ -27,7 +30,7 @@ version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 echo "Assembling $app (version $version)…"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp target/release/minuxkey-macos "$app/Contents/MacOS/"
+cp "$target_dir/release/minuxkey-macos" "$app/Contents/MacOS/"
 sed "s/@VERSION@/$version/g" "$bundle_src/Info.plist" > "$app/Contents/Info.plist"
 cp -R "$bundle_src/Resources/." "$app/Contents/Resources/"
 

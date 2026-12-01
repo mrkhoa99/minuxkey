@@ -47,10 +47,14 @@ where noted), **Terminal** (at the shell prompt; press ⌃C after each row to cl
 | 24 | Mode **EN**, ⌘Tab to another app, type `vieetj␣` | `vieetj ` (mode is global) | | | |
 | 25 | A password field (Safari login page, or Terminal `sudo -k; sudo true`) | typed as-is; macOS disables MinuxKey there | n/a | | |
 
+| 26 | Hold ⌃⇧ for 2 s, then release | no toggle (only a quick tap of ⌃⇧ counts) | | | |
+| 27 | Hold ⌃⇧ and click in the text, then release | no toggle | | | |
+| 28 | Safari: type `chaof` in a search field, then clear it with the field's ✕ button; type `b` | the field shows only `b` (the discarded word doesn't come back) | n/a | | n/a |
+
 Also, once per release: log out and in with mode **EN**; it must still be **EN** (FR-008).
 
 ## Results
 
 | Date | Version | Tester | TextEdit | Safari | Terminal | Notes |
 |---|---|---|---|---|---|---|
-| 2026-12-01 | 0.1.0 | maintainer | rows 1, 5, 7, 21–23 pass | not yet run | not yet run | Typing, restore, Backspace, ⌃⇧ toggle, status icon and menu checked in TextEdit; fn switching fixed (install in place). Full run in all three apps continues during dogfooding (SC-002). |
+| 2026-12-01 | 0.1.0 | maintainer | rows 1, 5, 7, 21–23, 26–27 pass | row 28 passes; rest not yet run | not yet run | Typing, restore, Backspace, ⌃⇧ toggle, status icon and menu checked in TextEdit; fn switching fixed (install in place). Full run in all three apps continues during dogfooding (SC-002). |

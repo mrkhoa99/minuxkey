@@ -124,3 +124,19 @@ recopying `MinuxKey.app` on every update; it now updates the bundle in place wit
 `rsync --delete`. After re-adding MinuxKey once, it stays. A watcher that logged only input
 source ids (never keys) found it; its first version polled without a run loop and showed stale
 data, a second lesson in trusting the measuring tool only after checking it.
+
+## Step 5 — code review (2026-12-01)
+
+`/ship` ran a high-effort review: 7 findings, all fixed.
+- **Linux/Windows lint would fail**: `keymap` and `session` are only used by the macOS adapter, so
+  elsewhere they are dead code. `#[cfg_attr(not(target_os = "macos"), allow(dead_code))]` on
+  the two modules: `cfg_attr` applies an attribute only when a condition holds.
+- **Unwanted toggles**: the ⌃⇧ detector stayed armed when another app caught the key
+  (a launcher's ⌃⇧K), on ⌃⇧-click, or on focus loss. Now it is cancelled by clicks (MinuxKey asks
+  for mouse-down events) and focus loss, and ⌃⇧ only counts as a quick tap (≤ 0.6 s), using the
+  event's timestamp, which keeps the detector pure and testable.
+- **A discarded word came back**: when an app clears the marked text itself, IMK calls
+  `cancelComposition`; MinuxKey now forgets the word there (`Session::cancel`).
+- **`install.sh` ignored `CARGO_TARGET_DIR`**: it now asks `cargo metadata` where the build is.
+- Docs: the session contract, data model and README matched the old design in places; the
+  Cargo.toml comment about features was wrong (default features build most of each framework).

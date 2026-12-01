@@ -9,7 +9,17 @@
 //!
 //! Privacy: nothing typed is logged, stored or sent anywhere (constitution IV).
 
+// On other systems only the tests use these (the macOS adapter is compiled out), so allow the
+// "never used" warnings there instead of failing `clippy -D warnings` on Linux/Windows CI.
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "used only by the macOS adapter")
+)]
 mod keymap;
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "used only by the macOS adapter")
+)]
 mod session;
 
 // `#[cfg(...)]` is *conditional compilation*: the item below only exists when building for

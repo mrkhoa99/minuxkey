@@ -87,7 +87,7 @@ apps and restarts.
 back. If the input menu still shows old names, run `killall TextInputMenuAgent` (it restarts
 by itself) or log out and in.
 
-**Uninstall**: `scripts/macos/uninstall.sh`, then remove the two MinuxKey entries from Input Sources.
+**Uninstall**: `scripts/macos/uninstall.sh`, then remove the MinuxKey entry from Input Sources.
 
 **Privacy**: MinuxKey never logs, stores or sends what you type. It stores one setting, the
 on/off mode. macOS turns third-party input methods off in password fields, so passwords never

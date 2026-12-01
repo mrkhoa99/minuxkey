@@ -50,41 +50,51 @@ pub(crate) fn classify(key_code: u16, chars: &str, modifiers: Modifiers) -> KeyI
     }
 }
 
-/// Recognizes the on/off shortcut: Control+Shift pressed together and released, with no other
-/// key in between (spec clarification Q1, amended during implementation: ⌃⇧Space never reaches
-/// an input method because macOS treats it as its own ⌃Space input-source switch).
+/// Recognizes the on/off shortcut: Control+Shift pressed together and released quickly, with no
+/// other key in between (spec clarification Q1, amended during implementation: ⌃⇧Space never
+/// reaches an input method because macOS treats it as its own ⌃Space input-source switch).
 ///
-/// A small state machine. `flags_changed` gets every modifier change, `key_down` every other key.
+/// A small state machine. `flags_changed` gets every modifier change, with the event's time in
+/// seconds; [`ToggleDetector::cancel`] is called for anything else (a key, a click, focus loss).
+/// The time limit guards against shortcuts that other apps catch before MinuxKey sees the key
+/// (a launcher's ⌃⇧K): those are rarely a quick tap of ⌃⇧ alone.
 #[derive(Debug, Default)]
 pub(crate) struct ToggleDetector {
-    /// Exactly ⌃⇧ is held and no other key was pressed since.
-    armed: bool,
+    /// When exactly ⌃⇧ became held (seconds), if no other key came since.
+    armed_at: Option<f64>,
 }
 
+/// The longest ⌃⇧ may be held for it to count as the toggle, in seconds.
+pub(crate) const TOGGLE_MAX_HOLD: f64 = 0.6;
+
 impl ToggleDetector {
-    /// The modifiers changed. Returns `true` when the shortcut is complete (all keys released).
-    pub(crate) fn flags_changed(&mut self, modifiers: Modifiers) -> bool {
+    /// The modifiers changed at `time` (seconds). Returns `true` when the shortcut is complete.
+    pub(crate) fn flags_changed(&mut self, modifiers: Modifiers, time: f64) -> bool {
         // ⌘ or ⌥ joining in makes it some other shortcut.
         if modifiers.command || modifiers.option {
-            self.armed = false;
+            self.cancel();
             return false;
         }
         match (modifiers.control, modifiers.shift) {
-            // Both held: ready.
+            // Both held: ready (keep the first time if it was already armed).
             (true, true) => {
-                self.armed = true;
+                self.armed_at.get_or_insert(time);
                 false
             }
-            // Both released: fire if we were ready, and start over either way.
-            (false, false) => std::mem::take(&mut self.armed),
+            // Both released: fire if armed recently enough, and start over either way.
+            // `Option::take` returns the value and leaves `None` behind.
+            (false, false) => self
+                .armed_at
+                .take()
+                .is_some_and(|start| time - start <= TOGGLE_MAX_HOLD),
             // One still held (⌃⇧ released one at a time, or only one pressed): wait.
             _ => false,
         }
     }
 
-    /// Any other key was pressed: ⌃⇧ was part of a shortcut like ⌃⇧A, not the toggle.
-    pub(crate) fn key_down(&mut self) {
-        self.armed = false;
+    /// Something else happened (a key, a mouse click, focus moved away): not the toggle.
+    pub(crate) fn cancel(&mut self) {
+        self.armed_at = None;
     }
 }
 
@@ -151,6 +161,33 @@ mod tests {
         assert_eq!(classify(KEY_SPACE, " ", NONE), KeyInput::Other);
     }
 
+    /// Test helper: all changes 0.1 s apart, well within the time limit.
+    trait At {
+        fn flags_changed_at(&mut self, modifiers: Modifiers) -> bool;
+    }
+    impl At for ToggleDetector {
+        fn flags_changed_at(&mut self, modifiers: Modifiers) -> bool {
+            self.flags_changed(modifiers, 0.1)
+        }
+    }
+
+    #[test]
+    fn holding_control_shift_too_long_is_not_the_toggle() {
+        let mut detector = ToggleDetector::default();
+        detector.flags_changed(CONTROL_SHIFT, 1.0);
+        assert!(!detector.flags_changed(NONE, 1.0 + TOGGLE_MAX_HOLD + 0.1));
+        detector.flags_changed(CONTROL_SHIFT, 5.0);
+        assert!(detector.flags_changed(NONE, 5.0 + TOGGLE_MAX_HOLD - 0.1));
+    }
+
+    #[test]
+    fn a_click_or_focus_change_cancels_the_toggle() {
+        let mut detector = ToggleDetector::default();
+        detector.flags_changed(CONTROL_SHIFT, 1.0);
+        detector.cancel(); // ⌃⇧-click, or focus moved to another field
+        assert!(!detector.flags_changed(NONE, 1.1));
+    }
+
     fn control() -> Modifiers {
         Modifiers {
             control: true,
@@ -161,39 +198,39 @@ mod tests {
     #[test]
     fn control_shift_alone_toggles_on_release() {
         let mut detector = ToggleDetector::default();
-        assert!(!detector.flags_changed(control()));
-        assert!(!detector.flags_changed(CONTROL_SHIFT));
-        assert!(!detector.flags_changed(control())); // ⇧ released first
-        assert!(detector.flags_changed(NONE)); // both up: toggle
+        assert!(!detector.flags_changed_at(control()));
+        assert!(!detector.flags_changed_at(CONTROL_SHIFT));
+        assert!(!detector.flags_changed_at(control())); // ⇧ released first
+        assert!(detector.flags_changed_at(NONE)); // both up: toggle
         // Shift pressed first works too, and it fires only once.
-        assert!(!detector.flags_changed(SHIFT));
-        assert!(!detector.flags_changed(CONTROL_SHIFT));
-        assert!(detector.flags_changed(NONE));
-        assert!(!detector.flags_changed(NONE));
+        assert!(!detector.flags_changed_at(SHIFT));
+        assert!(!detector.flags_changed_at(CONTROL_SHIFT));
+        assert!(detector.flags_changed_at(NONE));
+        assert!(!detector.flags_changed_at(NONE));
     }
 
     #[test]
     fn control_shift_with_another_key_is_not_the_toggle() {
         let mut detector = ToggleDetector::default();
-        detector.flags_changed(CONTROL_SHIFT);
-        detector.key_down(); // ⌃⇧A, ⌃⇧Tab, …
-        assert!(!detector.flags_changed(NONE));
+        detector.flags_changed_at(CONTROL_SHIFT);
+        detector.cancel(); // ⌃⇧A, ⌃⇧Tab, …
+        assert!(!detector.flags_changed_at(NONE));
     }
 
     #[test]
     fn adding_command_or_option_cancels_the_toggle() {
         let mut detector = ToggleDetector::default();
-        detector.flags_changed(CONTROL_SHIFT);
-        detector.flags_changed(Modifiers {
+        detector.flags_changed_at(CONTROL_SHIFT);
+        detector.flags_changed_at(Modifiers {
             command: true,
             ..CONTROL_SHIFT
         });
-        assert!(!detector.flags_changed(NONE));
+        assert!(!detector.flags_changed_at(NONE));
         // Control alone or Shift alone never toggles.
-        assert!(!detector.flags_changed(control()));
-        assert!(!detector.flags_changed(NONE));
-        assert!(!detector.flags_changed(SHIFT));
-        assert!(!detector.flags_changed(NONE));
+        assert!(!detector.flags_changed_at(control()));
+        assert!(!detector.flags_changed_at(NONE));
+        assert!(!detector.flags_changed_at(SHIFT));
+        assert!(!detector.flags_changed_at(NONE));
     }
 
     #[test]

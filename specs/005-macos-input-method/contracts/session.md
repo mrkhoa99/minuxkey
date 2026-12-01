@@ -13,6 +13,7 @@ impl Session {
     pub fn new() -> Self;
     pub fn handle(&mut self, key: KeyInput, enabled: bool) -> Response;
     pub fn commit(&mut self) -> Response;
+    pub fn cancel(&mut self); // the app discarded the marked text: forget the word, insert nothing
 }
 ```
 
@@ -27,6 +28,6 @@ Behavior: the key-handling table in [data-model.md](../data-model.md#key-handlin
 | `Backspace` edits the word, or is not consumed when there is none | FR-004 |
 | `commit()` inserts the word with the restore check (`kêp` → `keep`) | FR-005 |
 | `Toggle` commits, is consumed, sets `toggled` | FR-007 |
-| With `enabled = false`, every key except `Toggle` is not consumed and produces no action | FR-007 |
+| With `enabled = false`, every key except `Toggle` is not consumed; a word left in progress (mode turned off from the menu-bar icon) is committed first, otherwise no action | FR-007 |
 | A word typed then ended equals `transform_text` of its keys | FR-002, constitution I |
 | An empty word never produces `Insert("")` | — |
