@@ -3,8 +3,19 @@
 //! These tables are the executable version of spec.md (user stories + edge cases).
 //! Files in `tests/` are *integration tests*: each is compiled as a separate crate that can
 //! only use the public API of `minuxkey_core`, exactly like a real user of the library.
+//!
+//! Feature 004: the 001–003 tables check the Telex rules alone, so they run with restore off
+//! (`telex_only`, `TELEX_ONLY`) and keep their expectations. Restore is tested in the 004 tables.
 
-use minuxkey_core::{BACKSPACE, Engine, KeyOutcome, transform_text};
+use minuxkey_core::{BACKSPACE, Config, Engine, KeyOutcome, transform_text, transform_text_with};
+
+/// Engine settings for the 001–003 tables: Telex rules only, no restore (feature 004).
+const TELEX_ONLY: Config = Config { restore: false };
+
+/// Transforms `keys` with restore off, as features 001–003 did.
+fn telex_only(keys: &str) -> String {
+    transform_text_with(keys, TELEX_ONLY)
+}
 
 /// User Story 1: lowercase Telex letter marks (FR-001, FR-001a, FR-004, FR-005, FR-010).
 const LOWERCASE: &[(&str, &str)] = &[
@@ -116,7 +127,7 @@ const MIXED_CASE: &[(&str, &str)] = &[
 #[test]
 fn mixed_case_telex_letter_marks() {
     for &(input, expected) in MIXED_CASE {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
@@ -129,14 +140,14 @@ fn table_has_at_least_50_cases() {
 #[test]
 fn lowercase_telex_letter_marks() {
     for &(input, expected) in LOWERCASE {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
 #[test]
 fn preedit_is_correct_after_every_key() {
     // FR-002: the word shown after each keystroke is already transformed.
-    let mut engine = Engine::new();
+    let mut engine = Engine::with_config(TELEX_ONLY);
     let shown: Vec<String> = "dduowng"
         .chars()
         .map(|key| {
@@ -250,14 +261,14 @@ const PLACEMENT: &[(&str, &str)] = &[
 #[test]
 fn tone_keys() {
     for &(input, expected) in TONE_KEYS {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
 #[test]
 fn tone_placement() {
     for &(input, expected) in PLACEMENT {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
@@ -285,7 +296,7 @@ const CHANGE_REMOVE: &[(&str, &str)] = &[
 #[test]
 fn change_and_remove_tone() {
     for &(input, expected) in CHANGE_REMOVE {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
@@ -310,7 +321,7 @@ const TONE_CASE: &[(&str, &str)] = &[
 #[test]
 fn tone_case() {
     for &(input, expected) in TONE_CASE {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
@@ -353,7 +364,7 @@ const CANCEL: &[(&str, &str)] = &[
 #[test]
 fn cancel_mark_or_tone() {
     for &(input, expected) in CANCEL {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
@@ -387,14 +398,14 @@ const ENGLISH: &[(&str, &str)] = &[
 #[test]
 fn literal_after_cancel() {
     for &(input, expected) in LITERAL {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
 #[test]
 fn english_words_with_cancels() {
     for &(input, expected) in ENGLISH {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
@@ -419,13 +430,13 @@ const BACKSPACE_CASES: &[(&str, &str)] = &[
 #[test]
 fn backspace_edits_the_word() {
     for &(input, expected) in BACKSPACE_CASES {
-        assert_eq!(transform_text(input), expected, "input: {input:?}");
+        assert_eq!(telex_only(input), expected, "input: {input:?}");
     }
 }
 
 #[test]
 fn backspace_on_empty_word_passes_through() {
-    let mut engine = Engine::new();
+    let mut engine = Engine::with_config(TELEX_ONLY);
     assert_eq!(
         engine.process_key(BACKSPACE),
         KeyOutcome::WordEnded {
@@ -433,4 +444,426 @@ fn backspace_on_empty_word_passes_through() {
             key: BACKSPACE
         }
     );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Feature 004: Restore English words (restore on: the default `transform_text`)
+// ---------------------------------------------------------------------------------------------
+
+/// 004 SC-001: English words typed naturally come out exactly as typed.
+const ENGLISH_NATURAL: &[&str] = &[
+    "text", "next", "fix", "file", "case", "class", "good", "book", "keep", "address", "success",
+    "about", "before", "string", "express",
+];
+
+#[test]
+fn english_words_typed_naturally_are_restored() {
+    for &word in ENGLISH_NATURAL {
+        assert_eq!(transform_text(word), word, "input: {word:?}");
+    }
+}
+
+/// 004 user stories and edge cases (SC-002). Walk-throughs: specs/004-…/data-model.md.
+const RESTORE: &[(&str, &str)] = &[
+    // Restored as soon as the word can't be Vietnamese (FR-002)
+    ("class", "class"),     // at `cla`
+    ("fix", "fix"),         // at `fi`
+    ("address", "address"), // at `ađ`
+    ("express", "express"), // at `ẽpr`
+    ("case", "case"),       // at `cáe`
+    ("good", "good"),       // at `gôd`
+    ("book", "book"),
+    ("window", "window"),
+    ("bansa", "bansa"), // vowels split by consonants (002 FR-008a) are not a syllable
+    ("bananas", "bananas"),
+    // Restored when the word ends (FR-003): only incomplete while typing
+    ("text", "text"), // `tẽt` could still become `tét`
+    ("next", "next"),
+    ("keep", "keep"), // stop final `p` needs sắc or nặng
+    ("heet", "heet"),
+    ("text ", "text "),
+    ("text class", "text class"),
+    // Case is kept as typed
+    ("Text", "Text"),
+    ("TEXT", "TEXT"),
+    ("FiX", "FiX"),
+    ("CLASS", "CLASS"),
+    // A cancel keeps what you see (clarification Q1 = B, FR-010)
+    ("hass", "has"),
+    ("iss", "is"),
+    ("Hass", "Has"),
+    ("boss", "bos"),
+    ("bosss", "boss"),
+    ("cofffee", "coffee"),
+    ("offf", "off"),
+    // Already restored: a repeated key is a letter, not a cancel
+    ("classs", "classs"),
+    ("adddress", "adddress"),
+    ("successs", "successs"),
+    // Valid Vietnamese spelling stays Vietnamese (known limit)
+    ("mix", "mĩ"),
+    ("has", "há"),
+    ("tree", "trê"),
+    ("see", "sê"),
+    ("the", "the"),
+    // Never restored: no vowel, or a single vowel letter (FR-005)
+    ("ddc", "đc"),
+    ("str", "str"),
+    ("nh", "nh"),
+    ("aa", "â"),
+    ("aw", "ă"),
+    // Vietnamese words, any accepted key order (FR-006)
+    ("tieseng", "tiếng"),
+    ("dduowcj", "được"),
+    // Backspace (FR-007)
+    ("tieex\u{8}t", "tixt"), // `tĩ` is remembered as `tix`; `tĩt` is invalid
+    ("fix\u{8}", "fi"),      // still literal after Backspace
+    ("fix\u{8}s", "fis"),
+    ("text\u{8}", "tẽ"), // never restored: `tẽ` is valid
+    ("thuowr", "thưở"),  // stopgap: `ươ` accepted with no final until roadmap 007 (not `thuowr`)
+    ("huow", "hươ"),
+    ("VIEETJ\u{8}", "VIEEJ"), // `VIỆ` is incomplete; the rebuilt tone key follows the word's case
+];
+
+#[test]
+fn restore_table_has_at_least_40_cases() {
+    assert!(RESTORE.len() >= 40);
+}
+
+#[test]
+fn restore_english_words() {
+    for &(input, expected) in RESTORE {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+#[test]
+fn preedit_shows_the_restore_as_soon_as_the_word_is_hopeless() {
+    let mut engine = Engine::new();
+    let shown: Vec<String> = "fix"
+        .chars()
+        .map(|key| {
+            engine.process_key(key);
+            engine.preedit()
+        })
+        .collect();
+    // `fi` can't start a Vietnamese syllable, so `x` arrives in a literal word.
+    assert_eq!(shown, ["f", "fi", "fix"]);
+}
+
+/// 004 SC-003: common Vietnamese words in Telex are never restored (FR-006). Covers every initial
+/// family, the nuclei of data-model.md, every final, all tones, uppercase and tone-early orders.
+const VIETNAMESE_WORDS: &[(&str, &str)] = &[
+    ("tooi", "tôi"),
+    ("banj", "bạn"),
+    ("laf", "là"),
+    ("cos", "có"),
+    ("khoong", "không"),
+    ("nguowif", "người"),
+    ("vieetj", "việt"),
+    ("nam", "nam"),
+    ("tieengs", "tiếng"),
+    ("nois", "nói"),
+    ("ddi", "đi"),
+    ("hocj", "học"),
+    ("nhaf", "nhà"),
+    ("truwowngf", "trường"),
+    ("lafm", "làm"),
+    ("vieecj", "việc"),
+    ("ngayf", "ngày"),
+    ("thangs", "tháng"),
+    ("nawm", "năm"),
+    ("giowf", "giờ"),
+    ("phuts", "phút"),
+    ("ddaau", "đâu"),
+    ("ddaay", "đây"),
+    ("ddos", "đó"),
+    ("nafy", "này"),
+    ("kia", "kia"),
+    ("nhieeuf", "nhiều"),
+    ("ist", "ít"),
+    ("lowns", "lớn"),
+    ("nhor", "nhỏ"),
+    ("ddepj", "đẹp"),
+    ("xaaus", "xấu"),
+    ("toots", "tốt"),
+    ("mowis", "mới"),
+    ("cux", "cũ"),
+    ("nhanh", "nhanh"),
+    ("chaamj", "chậm"),
+    ("cao", "cao"),
+    ("thaaps", "thấp"),
+    ("dafi", "dài"),
+    ("ngawns", "ngắn"),
+    ("mauf", "màu"),
+    ("ddor", "đỏ"),
+    ("xanh", "xanh"),
+    ("vafng", "vàng"),
+    ("trawngs", "trắng"),
+    ("dden", "đen"),
+    ("nuwowcs", "nước"),
+    ("luwar", "lửa"),
+    ("ddaats", "đất"),
+    ("trowif", "trời"),
+    ("gios", "gió"),
+    ("muwa", "mưa"),
+    ("nawngs", "nắng"),
+    ("hoa", "hoa"),
+    ("caay", "cây"),
+    ("las", "lá"),
+    ("quar", "quả"),
+    ("reex", "rễ"),
+    ("con", "con"),
+    ("mej", "mẹ"),
+    ("boos", "bố"),
+    ("cha", "cha"),
+    ("anh", "anh"),
+    ("chij", "chị"),
+    ("em", "em"),
+    ("oong", "ông"),
+    ("baf", "bà"),
+    ("chaus", "cháu"),
+    ("ddinhf", "đình"),
+    ("yeeu", "yêu"),
+    ("thuwowng", "thương"),
+    ("nhows", "nhớ"),
+    ("queen", "quên"),
+    ("bieets", "biết"),
+    ("hieeur", "hiểu"),
+    ("nghix", "nghĩ"),
+    ("nghe", "nghe"),
+    ("nhinf", "nhìn"),
+    ("thaays", "thấy"),
+    ("ddocj", "đọc"),
+    ("vieets", "viết"),
+    ("chuwx", "chữ"),
+    ("soos", "số"),
+    ("ddeems", "đếm"),
+    ("mootj", "một"),
+    ("hai", "hai"),
+    ("ba", "ba"),
+    ("boons", "bốn"),
+    ("saus", "sáu"),
+    ("bayr", "bảy"),
+    ("tams", "tám"),
+    ("chins", "chín"),
+    ("muwowif", "mười"),
+    ("trawm", "trăm"),
+    ("nghinf", "nghìn"),
+    ("trieeuj", "triệu"),
+    ("tieenf", "tiền"),
+    ("mua", "mua"),
+    ("bans", "bán"),
+    ("chowj", "chợ"),
+    ("cuwar", "cửa"),
+    ("hangf", "hàng"),
+    ("quans", "quán"),
+    ("awn", "ăn"),
+    ("uoongs", "uống"),
+    ("ngur", "ngủ"),
+    ("daayj", "dậy"),
+    ("chayj", "chạy"),
+    ("nhayr", "nhảy"),
+    ("bowi", "bơi"),
+    ("leo", "leo"),
+    ("xe", "xe"),
+    ("ddapj", "đạp"),
+    ("mays", "máy"),
+    ("bay", "bay"),
+    ("tafu", "tàu"),
+    ("thuyeenf", "thuyền"),
+    ("dduwowngf", "đường"),
+    ("phoos", "phố"),
+    ("langf", "làng"),
+    ("thanhf", "thành"),
+    ("tinhr", "tỉnh"),
+    ("huyeenj", "huyện"),
+    ("xax", "xã"),
+    ("quoocs", "quốc"),
+    ("gia", "gia"),
+    ("dduwcs", "đức"),
+    ("phaps", "pháp"),
+    ("myx", "mỹ"),
+    ("nhaatj", "nhật"),
+    ("hanf", "hàn"),
+    ("trung", "trung"),
+    ("khoa", "khoa"),
+    ("sinh", "sinh"),
+    ("giaos", "giáo"),
+    ("vieen", "viên"),
+    ("thaafy", "thầy"),
+    ("coo", "cô"),
+    ("baif", "bài"),
+    ("taapj", "tập"),
+    ("sachs", "sách"),
+    ("vowr", "vở"),
+    ("buts", "bút"),
+    ("bangr", "bảng"),
+    ("phongf", "phòng"),
+    ("bafn", "bàn"),
+    ("ghees", "ghế"),
+    ("giuwowngf", "giường"),
+    ("tur", "tủ"),
+    ("ddenf", "đèn"),
+    ("quatj", "quạt"),
+    ("nooif", "nồi"),
+    ("chaor", "chảo"),
+    ("bats", "bát"),
+    ("dduax", "đũa"),
+    ("thiaf", "thìa"),
+    ("coocs", "cốc"),
+    ("cowm", "cơm"),
+    ("phowr", "phở"),
+    ("buns", "bún"),
+    ("banhs", "bánh"),
+    ("mif", "mì"),
+    ("thitj", "thịt"),
+    ("cas", "cá"),
+    ("toom", "tôm"),
+    ("gaf", "gà"),
+    ("vitj", "vịt"),
+    ("heo", "heo"),
+    ("bof", "bò"),
+    ("chos", "chó"),
+    ("meof", "mèo"),
+    ("chim", "chim"),
+    ("nguwaj", "ngựa"),
+    ("khir", "khỉ"),
+    ("hoor", "hổ"),
+    ("voi", "voi"),
+    ("rawns", "rắn"),
+    ("eechs", "ếch"),
+    ("oocs", "ốc"),
+    ("cua", "cua"),
+    ("sowj", "sợ"),
+    ("vui", "vui"),
+    ("buoonf", "buồn"),
+    ("giaanj", "giận"),
+    ("yeen", "yên"),
+    ("lawngj", "lặng"),
+    ("khoer", "khoẻ"),
+    ("ooms", "ốm"),
+    ("ddau", "đau"),
+    ("thuoocs", "thuốc"),
+    ("beenhj", "bệnh"),
+    ("vieenj", "viện"),
+    ("bacs", "bác"),
+    ("six", "sĩ"),
+    ("luaatj", "luật"),
+    ("suw", "sư"),
+    ("kyx", "kỹ"),
+    ("thuaatj", "thuật"),
+    ("tinhs", "tính"),
+    ("ddieenj", "điện"),
+    ("thoaij", "thoại"),
+    ("mangj", "mạng"),
+    ("guwir", "gửi"),
+    ("thuw", "thư"),
+    ("tin", "tin"),
+    ("nhawns", "nhắn"),
+    ("goij", "gọi"),
+    ("hoir", "hỏi"),
+    ("trar", "trả"),
+    ("lowif", "lời"),
+    ("ddungs", "đúng"),
+    ("sai", "sai"),
+    ("vaang", "vâng"),
+    ("daj", "dạ"),
+    ("cuar", "của"),
+    ("vowis", "với"),
+    ("vaf", "và"),
+    ("nhuwng", "nhưng"),
+    ("neeus", "nếu"),
+    ("thif", "thì"),
+    ("vif", "vì"),
+    ("ddeer", "để"),
+    ("cungx", "cũng"),
+    ("ddax", "đã"),
+    ("ddang", "đang"),
+    ("sex", "sẽ"),
+    ("chuwa", "chưa"),
+    ("roofi", "rồi"),
+    ("laij", "lại"),
+    ("nuwax", "nữa"),
+    ("raats", "rất"),
+    ("quas", "quá"),
+    ("hown", "hơn"),
+    ("nhaats", "nhất"),
+    ("khi", "khi"),
+    ("naof", "nào"),
+    ("sao", "sao"),
+    ("gif", "gì"),
+    ("ai", "ai"),
+    ("hoawcj", "hoặc"),
+    ("tuaafn", "tuần"),
+    ("thuees", "thuế"),
+    ("thuys", "thuý"),
+    ("khuya", "khuya"),
+    ("chuyeenj", "chuyện"),
+    ("khuyur", "khuỷu"),
+    ("tuwowi", "tươi"),
+    ("ruwowuj", "rượu"),
+    ("tuooir", "tuổi"),
+    ("khuaays", "khuấy"),
+    ("ngoaif", "ngoài"),
+    ("xoays", "xoáy"),
+    ("ngoeo", "ngoeo"),
+    ("huwu", "hưu"),
+    ("chiuj", "chịu"),
+    ("chowi", "chơi"),
+    ("sau", "sau"),
+    ("pin", "pin"),
+    ("gin", "gin"),
+    ("Quynhf", "Quỳnh"),
+    ("quyts", "quýt"),
+    ("quyjt", "quỵt"),
+    ("quow", "quơ"),
+    ("quowr", "quở"),
+    ("quowf", "quờ"),
+    ("VIEETJ", "VIỆT"),
+    ("Nguowif", "Người"),
+    ("DDUOWCJ", "ĐƯỢC"),
+    ("Haf", "Hà"),
+    ("Nooij", "Nội"),
+    ("Saif", "Sài"),
+    ("Gonf", "Gòn"),
+    ("tieseng", "tiếng"),
+    ("musa", "múa"),
+    ("hosa", "hoá"),
+];
+
+#[test]
+fn vietnamese_words_table_has_at_least_200_words() {
+    assert!(VIETNAMESE_WORDS.len() >= 200);
+}
+
+#[test]
+fn vietnamese_words_are_never_restored() {
+    // Collect every mismatch, so one run shows them all.
+    let failures: Vec<String> = VIETNAMESE_WORDS
+        .iter()
+        .filter_map(|&(input, expected)| {
+            let got = transform_text(input);
+            (got != expected).then(|| format!("{input:?}: got {got:?}, expected {expected:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+/// 004 FR-006: rows of the 001–003 tables whose Telex output is a valid Vietnamese syllable give
+/// the same output with restore on.
+const VALID_EARLIER_ROWS: &[&str] = &[
+    "dd", "bowi", "chaan", "teen", "cawn", "tuw", "ddi", "ddaau", "dduowng", "nguowi", "quawn",
+    "tieengs", "vieetj", "dduowcj", "nguowif", "quas", "quys", "quoocs", "giaf", "giuwax", "giowf",
+    "gif", "ginf", "ruwowuj", "hoawcj", "tuaafn", "muoons", "tys", "hoaf", "hoef", "thuys",
+    "toanf", "hoangf", "ngoaif", "xoays", "khuyur", "huynhf", "muaf", "cuar", "kiaf", "mais",
+    "caos", "keos", "tuis", "mays", "musa", "hosa", "tieseng", "VIEETJ", "Hoaf", "DDUOWCJ",
+    "NGUOWIF", "TIEENGS", "QUAS", "GIAF",
+];
+
+#[test]
+fn valid_rows_of_earlier_tables_are_unchanged_with_restore_on() {
+    for &input in VALID_EARLIER_ROWS {
+        assert_eq!(transform_text(input), telex_only(input), "input: {input:?}");
+    }
 }

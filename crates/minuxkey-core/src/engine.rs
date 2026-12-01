@@ -6,6 +6,7 @@
 
 use crate::letter::Letter;
 use crate::placement;
+use crate::spelling;
 use crate::telex::{self, MarkOutcome, ToneKey};
 use crate::tone::Tone;
 
@@ -27,6 +28,32 @@ pub enum KeyOutcome {
         /// The key that ended the word, to be emitted unchanged after `word`.
         key: char,
     },
+}
+
+/// Engine settings, passed in as plain data (constitution principle I).
+///
+/// Set one field and take the rest from the defaults with *struct update syntax*; this keeps
+/// compiling when later features add fields:
+///
+/// ```
+/// use minuxkey_core::Config;
+///
+/// let telex_only = Config { restore: false, ..Config::default() };
+/// assert!(!telex_only.restore);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Config {
+    /// Give back the typed keys for words that can't be Vietnamese (feature 004), so `text`
+    /// stays `text`. Default: `true`.
+    pub restore: bool,
+}
+
+// `Default` is the standard trait for "a sensible starting value". We write it by hand because
+// `#[derive(Default)]` would pick `false` for the `bool`.
+impl Default for Config {
+    fn default() -> Self {
+        Config { restore: true }
+    }
 }
 
 /// Telex input engine for one text field. It holds only the current word.
@@ -52,13 +79,45 @@ pub struct Engine {
     tone: Tone,
     // Feature 003, clarification Q1: after any cancel the word is *literal*. Every further letter
     // key is added as typed, so English words like `class` can be finished (`classs` → `class`).
-    literal: bool,
+    // Feature 004 needs to know *why* a word is literal, so this is an enum, not a `bool`.
+    mode: Mode,
+    // Settings for this engine, fixed for its lifetime. `reset()` keeps them.
+    config: Config,
+    // Feature 004: the keys of the word in progress, as typed (FR-001). Cleared with the word.
+    keys: Vec<char>,
+}
+
+/// How letter keys are handled in the word in progress.
+///
+/// "Make illegal states unrepresentable": two `bool`s (`literal`, `restored`) would allow four
+/// combinations, one meaningless. An enum allows exactly the real states, and every `match` on
+/// it must handle each one.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    /// Telex rules apply (001–003).
+    #[default]
+    Normal,
+    /// A mark or tone was cancelled (003): letter keys are added as typed, and the word is
+    /// never restored (004 clarification Q1).
+    Cancelled,
+    /// The word could not be Vietnamese and now shows the typed keys (004): letter keys are
+    /// added as typed.
+    Restored,
 }
 
 impl Engine {
-    /// Creates an engine with an empty word.
+    /// Creates an engine with an empty word and the default [`Config`].
     pub fn new() -> Self {
-        Self::default()
+        Self::with_config(Config::default())
+    }
+
+    /// Creates an engine with an empty word and the given settings.
+    pub fn with_config(config: Config) -> Self {
+        // Struct update syntax again: `config` from the argument, every other field default.
+        Engine {
+            config,
+            ..Engine::default()
+        }
     }
 
     /// Feeds one key to the engine. Never panics, whatever the `char`.
@@ -71,53 +130,120 @@ impl Engine {
             return self.backspace();
         }
         if key.is_ascii_alphabetic() {
-            // First try the key as a Telex mark on the existing letters. `&mut self.letters`
-            // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
-            // function asks for automatically ("deref coercion").
-            // A literal word (after a cancel) takes every letter as typed.
-            if self.literal {
-                self.letters.push(Letter::new(key));
-                return KeyOutcome::Composing;
-            }
-            // `match` on the enum: the compiler makes us handle every outcome.
-            match telex::mark_key(&mut self.letters, key) {
-                MarkOutcome::Applied => return KeyOutcome::Composing,
-                // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter
-                // and the word becomes literal.
-                MarkOutcome::Cancelled => {
-                    self.letters.push(Letter::new(key));
-                    self.literal = true;
-                    return KeyOutcome::Composing;
+            // Feature 004: remember every letter key as typed (FR-001). This lives only as long
+            // as the word and is never logged or stored (FR-011, constitution IV).
+            self.keys.push(key);
+            // `match` on `Mode`: the compiler makes us say what each state does.
+            match self.mode {
+                Mode::Normal => {
+                    self.apply_telex(key);
+                    self.restore_if_hopeless();
                 }
-                MarkOutcome::NotMark => {}
-            }
-            // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
-            // Each arm is one row of the tone-key table in specs/003-…/data-model.md.
-            let has_vowel = placement::tone_position(&self.letters).is_some();
-            match telex::tone_key(key) {
-                // A new or different tone replaces the current one (002 FR-001, FR-004).
-                Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
-                // Feature 003: the same tone key again cancels the tone and types the key
-                // (`ass` → `as`). This replaces 002's "plain letter, tone kept".
-                Some(ToneKey::Set(_)) if has_vowel => {
-                    self.tone = Tone::None;
-                    self.letters.push(Letter::new(key));
-                    self.literal = true;
-                }
-                // `z` removes an existing tone (002 FR-005).
-                Some(ToneKey::Remove) if has_vowel && self.tone != Tone::None => {
-                    self.tone = Tone::None;
-                }
-                // Everything else is a plain letter: `z` without a tone, tone keys without a
-                // vowel, other letters.
-                _ => self.letters.push(Letter::new(key)),
+                // A literal word (after a cancel or a restore) takes every letter as typed.
+                Mode::Cancelled | Mode::Restored => self.letters.push(Letter::new(key)),
             }
             KeyOutcome::Composing
         } else {
-            let word = self.preedit();
+            let word = self.finished_word();
             self.reset();
             KeyOutcome::WordEnded { word, key }
         }
+    }
+
+    /// The 001–003 Telex rules for one letter key in a `Normal` word.
+    fn apply_telex(&mut self, key: char) {
+        // First try the key as a Telex mark on the existing letters. `&mut self.letters`
+        // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
+        // function asks for automatically ("deref coercion").
+        match telex::mark_key(&mut self.letters, key) {
+            MarkOutcome::Applied => return,
+            // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter
+            // and the word becomes literal.
+            MarkOutcome::Cancelled => {
+                self.letters.push(Letter::new(key));
+                self.mode = Mode::Cancelled;
+                return;
+            }
+            MarkOutcome::NotMark => {}
+        }
+        // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
+        // Each arm is one row of the tone-key table in specs/003-…/data-model.md.
+        let has_vowel = placement::tone_position(&self.letters).is_some();
+        match telex::tone_key(key) {
+            // A new or different tone replaces the current one (002 FR-001, FR-004).
+            Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
+            // Feature 003: the same tone key again cancels the tone and types the key
+            // (`ass` → `as`). This replaces 002's "plain letter, tone kept".
+            Some(ToneKey::Set(_)) if has_vowel => {
+                self.tone = Tone::None;
+                self.letters.push(Letter::new(key));
+                self.mode = Mode::Cancelled;
+            }
+            // `z` removes an existing tone (002 FR-005).
+            Some(ToneKey::Remove) if has_vowel && self.tone != Tone::None => {
+                self.tone = Tone::None;
+            }
+            // Everything else is a plain letter: `z` without a tone, tone keys without a
+            // vowel, other letters.
+            _ => self.letters.push(Letter::new(key)),
+        }
+    }
+
+    /// Feature 004, FR-002: if no further key can make this a Vietnamese syllable, show the
+    /// typed keys instead and make the word literal (`cla` in `class`, `fi` in `fix`).
+    fn restore_if_hopeless(&mut self) {
+        // Only `Normal` words: a cancel means "keep what I see" (clarification Q1, FR-010).
+        // Words without a vowel are never restored (FR-005).
+        if self.config.restore
+            && self.mode == Mode::Normal
+            && self.has_vowel()
+            && !spelling::could_become_valid(&self.letters)
+        {
+            // `iter().copied()` yields `char`s (not `&char`); `map(Letter::new)` passes each one
+            // to the function, and `collect()` builds the new `Vec<Letter>`.
+            self.letters = self.keys.iter().copied().map(Letter::new).collect();
+            self.tone = Tone::None;
+            self.mode = Mode::Restored;
+        }
+    }
+
+    /// The text to commit when the word ends: the typed keys if the word is not a complete
+    /// Vietnamese syllable (FR-003), otherwise the word as shown.
+    fn finished_word(&self) -> String {
+        let restore = self.config.restore
+            && self.mode == Mode::Normal
+            && self.has_vowel()
+            // One-letter words (`â`, `ă`) are kept, so letter names can be typed (FR-005).
+            && self.letters.len() > 1
+            && !spelling::is_valid_syllable(&self.letters, self.tone);
+        if restore {
+            // `String` implements `FromIterator<char>`, so `collect()` can build one.
+            self.keys.iter().collect()
+        } else {
+            self.preedit()
+        }
+    }
+
+    /// Whether the word has a vowel (and so could carry a tone).
+    fn has_vowel(&self) -> bool {
+        placement::tone_position(&self.letters).is_some()
+    }
+
+    /// Keys that would type the word shown, in the usual order: each letter's keys, then the
+    /// tone key. Used after Backspace, when the typed keys no longer match the word (FR-007).
+    fn canonical_keys(&self) -> Vec<char> {
+        // The tone key takes the case of the letter that shows the tone, so an all-caps word
+        // stays all caps (`VIỆ` → `VIEEJ`). The typed key's own case is not recorded.
+        let upper = placement::tone_position(&self.letters)
+            .and_then(|index| self.letters.get(index))
+            .is_some_and(|letter| letter.upper);
+        let tone_key = telex::key_for_tone(self.tone)
+            .map(|key| if upper { key.to_ascii_uppercase() } else { key });
+        self.letters
+            .iter()
+            .flat_map(|letter| letter.keys())
+            .chain(tone_key)
+            .collect()
     }
 
     /// Feature 003: Backspace removes the last character shown (clarification Q2).
@@ -135,9 +261,14 @@ impl Engine {
         if self.letters.is_empty() {
             // The word is gone: start fresh, with no tone and not literal (FR-008).
             self.reset();
-        } else if placement::tone_position(&self.letters).is_none() {
-            // No vowel left to carry the tone (FR-006): `bá` ⌫ → `b`.
-            self.tone = Tone::None;
+        } else {
+            if !self.has_vowel() {
+                // No vowel left to carry the tone (FR-006): `bá` ⌫ → `b`.
+                self.tone = Tone::None;
+            }
+            // Feature 004: which keys made which letter is unknown after Backspace (`tiễ` ⌫),
+            // so remember keys that would type what is left (`tĩ` → `tix`).
+            self.keys = self.canonical_keys();
         }
         KeyOutcome::Composing
     }
@@ -163,11 +294,37 @@ impl Engine {
             .collect()
     }
 
-    /// Discards the word in progress, e.g. when the text field loses focus.
+    /// Ends the word in progress and returns the text to commit, as a word-ending key would:
+    /// with restore on, a word that isn't a complete Vietnamese syllable gives back its typed
+    /// keys (`kêp` → `keep`).
+    ///
+    /// Frontends call this when the word must be committed without a key, e.g. when the user
+    /// clicks elsewhere. Use it instead of [`Engine::preedit`], which shows the word but skips
+    /// the end-of-word check.
+    ///
+    /// ```
+    /// use minuxkey_core::Engine;
+    ///
+    /// let mut engine = Engine::new();
+    /// for key in "keep".chars() {
+    ///     engine.process_key(key);
+    /// }
+    /// assert_eq!(engine.preedit(), "kêp");
+    /// assert_eq!(engine.commit(), "keep");
+    /// assert_eq!(engine.preedit(), "");
+    /// ```
+    pub fn commit(&mut self) -> String {
+        let word = self.finished_word();
+        self.reset();
+        word
+    }
+
+    /// Discards the word in progress without committing it.
     pub fn reset(&mut self) {
         self.letters.clear();
         self.tone = Tone::None;
-        self.literal = false;
+        self.mode = Mode::Normal;
+        self.keys.clear();
     }
 }
 
@@ -181,7 +338,18 @@ impl Engine {
 /// assert_eq!(transform_text("vieetj nam"), "việt nam");
 /// ```
 pub fn transform_text(keys: &str) -> String {
-    let mut engine = Engine::new();
+    transform_text_with(keys, Config::default())
+}
+
+/// Like [`transform_text`], with the given settings.
+///
+/// ```
+/// use minuxkey_core::{Config, transform_text_with};
+/// let telex_only = Config { restore: false };
+/// assert_eq!(transform_text_with("vieetj", telex_only), "việt");
+/// ```
+pub fn transform_text_with(keys: &str, config: Config) -> String {
+    let mut engine = Engine::with_config(config);
     // `keys.len()` is the byte length: a good first guess for the output size.
     let mut out = String::with_capacity(keys.len());
 
@@ -193,8 +361,9 @@ pub fn transform_text(keys: &str) -> String {
             out.push(key);
         }
     }
-    // The text may end in the middle of a word: commit it too.
-    out.push_str(&engine.preedit());
+    // The text may end in the middle of a word: commit it too, as a word end would
+    // (so restore applies to it, feature 004).
+    out.push_str(&engine.commit());
     out
 }
 

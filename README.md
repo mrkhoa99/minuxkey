@@ -39,16 +39,27 @@ Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
 Type the tone key anywhere after the vowel, usually at the end of the word. The tone is placed
 on the correct vowel automatically and moves if needed as you keep typing.
 
+**English words come out as typed.** As soon as a word can't be Vietnamese, you get back the
+keys you typed, so you don't need to switch Telex off for English:
+
+| Keys | `text` | `class` | `fix` | `address` | `keep` |
+|---|---|---|---|---|---|
+| Result | text | class | fix | address | keep |
+
+This uses Vietnamese spelling rules, not a dictionary, so English words that are also valid
+Vietnamese spelling stay Vietnamese (`mix` → `mĩ`). Run the demo with `--no-restore` to see the
+Telex rules alone (`text` → `tẽt`).
+
 **Changed your mind?** Press the same key again to cancel a mark or tone and type the letter.
-After a cancel, the rest of the word is typed as-is, so English words work:
+After a cancel, the word is kept exactly as you see it:
 
-| Keys | `ass` | `aaa` | `ddd` | `classs` | `adddress` | `cofffee` |
+| Keys | `ass` | `aaa` | `ddd` | `hass` | `bosss` | `cofffee` |
 |---|---|---|---|---|---|---|
-| Result | as | aa | dd | class | address | coffee |
+| Result | as | aa | dd | has | boss | coffee |
 
-**Backspace** removes the last character of the word you're typing (`việt` → `việ`). The demo runs
+**Backspace** removes the last character of the word you're typing (`hoà` → `hò`). The demo runs
 in a terminal, which handles the real Backspace key itself, so type `\b` instead:
-`vieetj\b` → `việ`.
+`hoaf\b` → `hò`.
 
 Run the tests: `cargo test --workspace`.
 

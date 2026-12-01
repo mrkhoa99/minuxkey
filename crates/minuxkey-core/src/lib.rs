@@ -13,8 +13,10 @@
 //! assert_eq!(transform_text("ddaau"), "đâu");
 //! // Tones: `s f r x j` (sắc, huyền, hỏi, ngã, nặng), placed on the right vowel.
 //! assert_eq!(transform_text("tieengs vieetj!"), "tiếng việt!");
-//! // Cancel: the same key again removes the mark or tone (`ass` → `as`, `classs` → `class`).
-//! assert_eq!(transform_text("classs"), "class");
+//! // Restore: words that can't be Vietnamese come back as typed (feature 004).
+//! assert_eq!(transform_text("text class"), "text class");
+//! // Cancel: the same key again removes the mark or tone, and keeps what you see (`hass` → `has`).
+//! assert_eq!(transform_text("hass"), "has");
 //! ```
 //!
 //! ## Privacy
@@ -30,7 +32,8 @@
 mod engine;
 mod letter;
 mod placement;
+mod spelling;
 mod telex;
 mod tone;
 
-pub use engine::{BACKSPACE, Engine, KeyOutcome, transform_text};
+pub use engine::{BACKSPACE, Config, Engine, KeyOutcome, transform_text, transform_text_with};

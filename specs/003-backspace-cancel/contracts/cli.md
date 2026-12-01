@@ -20,3 +20,8 @@ ba
 class boss
 address coffee
 ```
+
+> **004 note**: restore is on by default since feature 004. With the default config this example
+> prints `vieej` (`việ` is not a complete syllable), `classs boss` and `adddress coffee`. Run
+> `minuxkey-cli --no-restore` to get the output above. See
+> [004's CLI contract](../../004-restore-english-words/contracts/cli.md).
