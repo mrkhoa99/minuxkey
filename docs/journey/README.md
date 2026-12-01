@@ -8,4 +8,4 @@ and the Rust concepts encountered.
 |---|---|---|
 | 000 | [Project setup & constitution](000-project-setup.md) | `specify init`, `/speckit-constitution` |
 | 001 | [Telex letter marks](001-telex-letter-marks.md) | full cycle: specify → plan → tasks → analyze → implement ✅ |
-| 002 | [Telex tone marks](002-telex-tone-marks.md) | `/speckit-specify`, `/speckit-clarify`, `/speckit-plan` |
+| 002 | [Telex tone marks](002-telex-tone-marks.md) | `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks` |

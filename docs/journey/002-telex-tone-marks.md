@@ -77,3 +77,25 @@ Caught while checking the quickstart examples by hand: clarification Q2 used `ca
 `c a e` and the vowels are adjacent. The output `cáe` was right; the reasoning was wrong. The spec
 and data model now use `bans` + `a` → `bána`, which really is split. **Walk every example
 through the rules before it becomes a test.**
+
+## Step 4 — `/speckit-tasks` (2026-12-01)
+
+[tasks.md](../../specs/002-telex-tone-marks/tasks.md): **14 tasks**, with no Setup phase because
+001 built the workspace.
+
+| Phase | Tasks |
+|---|---|
+| Foundational (tone render table, Letter helpers, placement rules) | T001–T003 |
+| US1 + US2 tones placed correctly 🎯 MVP | T004–T006 |
+| US3 change/remove | T007–T008 |
+| US4 uppercase + CLI | T009–T010 |
+| Polish (property, bench, docs, gates) | T011–T014 |
+
+Found while generating tasks:
+- **A 001 test would break.** The property "output chars come from input or the 14 marked
+  letters" becomes false the moment tones exist, so T006 must widen it. When a feature
+  legitimately changes an invariant, the task that changes the code also changes the test.
+- **Rule 5 almost never applies to real words.** An unmarked two-vowel group before a final
+  consonant is nearly always `oa`/`oe`/`uy`, which rule 4 handles first. So rule 5's test cases
+  are synthetic (`cuinf → cuìn`). The rule still matters for junk input.
+- Every example in the tables was walked through the rules by hand before it was written down.
