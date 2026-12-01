@@ -16,5 +16,5 @@ Small, independently demonstrable features, delivered in order (see the constitu
 | 007 | macOS frontend (InputMethodKit), Telex only, on/off toggle | Type Vietnamese in TextEdit | |
 | 008 | Windows frontend (TSF) | Type in Notepad | |
 | 009 | Linux frontend (IBus or Fcitx5) | Type in gedit | |
-| 010 | Settings: method, tone style, shortcut | Settings UI / config file | |
+| 010 | Settings: method, tone style, shortcut, tone target when vowels are split by consonants (first group / last group / plain letter; default first, from 002 clarification) | Settings UI / config file | |
 | — | CI on 3 OSes, packaging & installers | Release artifacts | |

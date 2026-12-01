@@ -51,7 +51,9 @@ Placement is as essential as the tone itself, so it shares priority P1.
 **Independent Test**: For each placement rule below, typed words produce the correct spelling,
 e.g. `hoaf` → `hoà`, `muaf` → `mùa`, `toanf` → `toàn`, `quas` → `quá`, `gif` → `gì`, `giaf` → `già`.
 
-**Placement rules** (applied in order; "vowels" are `a ă â e ê i o ô ơ u ư y`):
+**Placement rules** (applied in order; "vowels" are `a ă â e ê i o ô ơ u ư y`). The rules look
+only at the word's **first vowel group** (consecutive vowels); vowels after a consonant that
+follows that group never carry the tone:
 
 1. `qu` and `gi` at the start of a word: the `u` / `i` belongs to the consonant and is not a
    vowel candidate, **unless** it is the only vowel (`gì`, `gí`).
@@ -113,18 +115,33 @@ this story makes sure nothing regresses.
 ### Edge Cases
 
 - **Tone key with no vowel yet** stays a plain letter: `s` → `s`, `fl` → `fl`, `str` → `str`.
-- **The same tone key again** (`ass`, `baff`) is added as a plain letter: `ás`, `bàf`.
-  Cancelling a tone by repeating its key is out of scope (feature 003).
+- **The same tone key again** (`ass`, `baff`) is added as a plain letter and the tone is kept:
+  `ás`, `bàf`. Cancelling a tone by repeating its key (Unikey's `ass` → `as`) is feature 003,
+  together with letter-mark cancel (`aaa` → `aa`).
 - **Letters typed after the tone** keep it, and it is re-placed if needed: `mus` + `a` → `múa`,
   `hos` + `a` → `hoá`.
 - **Letter marks typed after the tone** still apply, and the tone moves onto the marked vowel:
   `ties` + `e` → `tiế`. So both the usual order `tieengs` and the tone-early order `tieseng`
   give `tiếng`.
+- **Vowels split by consonants**: only the first vowel group counts (FR-008a), so the tone
+  never jumps to a later group: `cas` + `e` → `cáe`.
 - **Tone keys inside English words** may add tones (`case` → `cáe`, `fix` → `fĩ`); restoring
   English words is out of scope (feature 004).
 - **Uppercase tone keys** (`S`, `F`, …) work like lowercase ones and never change the case of
   the word: `BAS` → `BÁ`, `baS` → `bá`.
 - **Consonant-only "words"** (`nh`, `ng`) followed by a tone key: the key is a plain letter.
+
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: What happens when the user presses the current tone's key again (`ass`)? → A: Option A — the key is
+  added as a plain letter and the tone is kept (`ass` → `ás`), consistent with 001's `aaa` → `âa`.
+  Double-key cancel for both letter marks and tones is designed together in feature 003.
+- Q: When a word's vowels are split by consonants (`case`), which vowel group can carry the tone?
+  → A: Option A — only the **first** vowel group (`case` → `cáe`). The maintainer wants this to
+  become a user setting later (first / last group / plain letter); recorded on the roadmap
+  under feature 010 (settings).
 
 ## Requirements *(mandatory)*
 
@@ -140,6 +157,8 @@ this story makes sure nothing regresses.
 - **FR-006**: Typing the same tone key as the current tone MUST add the key as a plain letter.
 - **FR-007**: A tone key typed when the word has no vowel MUST be added as a plain letter.
 - **FR-008**: A word MUST carry at most one tone.
+- **FR-008a**: Only the word's first vowel group may carry the tone; vowels separated from it by a
+  consonant are never tone candidates (`case` → `cáe`, `banana` + `s` → `bánana`).
 - **FR-009**: Tones MUST combine with all letter marks from feature 001 (`ấ ầ ẩ ẫ ậ`, `ướ`, `đ` words, …),
   and feature 001's behavior MUST be unchanged for words without tone keys.
 - **FR-010**: The case of every letter MUST follow feature 001 (first key's case wins); tone keys

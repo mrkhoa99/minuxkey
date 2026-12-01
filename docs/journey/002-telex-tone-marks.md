@@ -33,3 +33,19 @@ Lessons:
   pass. Examples in a spec become test cases, so they must be right.
 - **The key modeling decision appears already in the spec:** the tone belongs to the *word*, and
   the placement rules decide which vowel shows it. That is why the tone can move as you type.
+
+## Step 2 — `/speckit-clarify` (2026-12-01)
+
+Ran the optional clarify step to challenge the defaults `/speckit-specify` had chosen.
+2 questions were asked, one at a time, each with a recommended option:
+
+| Question | Answer |
+|---|---|
+| Same tone key twice (`ass`)? | **A**: plain letter, tone kept (`ás`). Unikey-style cancel (`as`) comes in 003 together with `aaa` → `aa` |
+| Vowels split by consonants (`case`)? | **A**: only the first vowel group can carry the tone (`cáe`). **Should become a setting later**, added to roadmap item 010 |
+
+Lessons:
+- `/speckit-specify` makes reasonable guesses and writes them down. `/speckit-clarify` is where you
+  argue with them. Q2 found a real gap: the placement rules never said what a "vowel group" is.
+- "Decide now, make it configurable later" is a valid answer. Record the deferred option on the
+  roadmap so it isn't lost, and keep the code shaped so the choice lives in one place.
