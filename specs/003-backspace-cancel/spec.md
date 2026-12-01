@@ -50,8 +50,9 @@ users correct mistakes.
 
 ### User Story 2 - A cancelled mark or tone stays cancelled (Priority: P1)
 
-After cancelling, typing the same key again in the same word does not bring the mark or tone back.
-It is just another letter. This lets the user finish words like `class`, `assess` or `coffee`.
+After a cancel, the rest of the word is typed literally: no mark or tone is applied any more,
+including the one just cancelled. This lets the user finish English words like `class`, `address`
+or `coffee` (clarification Q1).
 
 **Why this priority**: Without this, `class` would become `clas` + `s` → `clás` again and
 flip on every key. Cancelling is only useful if it sticks.
@@ -65,7 +66,8 @@ repeat cancels, the second is the letter.)
 1. **Given** the word `as` after cancelling the tone, **When** the user types `s`, **Then** the word is `ass`.
 2. **Given** the word `aa` after cancelling the circumflex, **When** the user types `a`, **Then** the word is `aaa`.
 3. **Given** the user typed `c`, `l`, `a`, `s`, `s`, **When** they type a final `s`, **Then** the word is `class`.
-4. [NEEDS CLARIFICATION: After a cancel, do **other** marks and tones still work in that word? E.g. `assf`: is it `às` (a different tone still applies), or `asf` (the word is now treated as literal text)? This decides words like `address` and `coffee`: with tones and marks still active, `adddress` → `ảdd…` and `coffee` needs `cofffeee`; with the word treated as literal, `adddress` → `address` and `cofffee` → `coffee`.]
+4. **Given** the word `as` after cancelling the tone, **When** the user types `f`, **Then** the word is `asf`: after a cancel, the word is literal and no other mark or tone applies (clarification Q1).
+5. **Given** the user typed `a`, `d`, `d`, `d` (`đ` cancelled → `add`), **When** they type `r`, `e`, `s`, `s`, **Then** the word is `address`.
 
 ---
 
@@ -84,7 +86,7 @@ broken immediately, which blocks the macOS release (roadmap 005).
 
 **Acceptance Scenarios**:
 
-1. **Given** the word `việt`, **When** the user presses Backspace, **Then** the word is [NEEDS CLARIFICATION: `việ` (the last *character shown* is removed, like Unikey and most IMEs) or `viêt` (the last *keystroke*, `j`, is undone)?].
+1. **Given** the word `việt`, **When** the user presses Backspace, **Then** the word is `việ`: the last character shown is removed (clarification Q2).
 2. **Given** the word `hoà`, **When** the user presses Backspace, **Then** the `a` is removed and the tone moves to the remaining vowel: `hò`.
 3. **Given** the word `bá`, **When** the user presses Backspace, **Then** the word is `b`, and the tone is gone because no vowel remains to carry it. Typing `a` then gives `ba`.
 4. **Given** the word `đ`, **When** the user presses Backspace, **Then** the word is empty.
@@ -118,10 +120,10 @@ Backspace control character gives the same result.
   pair) is unaffected.
 - **Cancelled tone, mark kept**: `tieengss` → `tiêngs`; the `ê` is a mark, not a tone, so it stays.
 - **Cancelled mark, tone kept**: `aasa` → `ấ` + `a`: the circumflex is cancelled (`aa`), and the
-  tone sắc stays on the first vowel → `áa`.
+  tone sắc, applied before the cancel, stays on the first vowel → `áa`. The word is now literal.
 - **`z` is unchanged**: it removes a tone as in 002; `zz` types `z` (there is nothing to cancel).
-- **Backspace after a cancel**: `ass⌫` → `as`. The cancel stays in effect for the word until the word ends
-  or Backspace empties it (an empty word starts fresh).
+- **Backspace after a cancel**: `ass⌫` → `a`, and the word stays literal (`ass⌫s` → `as`) until the word
+  ends or Backspace empties it (an empty word starts fresh: `ass⌫⌫as` → `á`).
 - **Backspace removes a marked letter**: `dduowc⌫⌫` → `đư`; the horn on `ư` is kept.
 - **Backspace and the tone**: if after Backspace the word still has a vowel, the tone stays and is
   re-placed by the 002 rules (`hoaf⌫` → `hò`, `tuaafn⌫` → `tuầ`); if no vowel remains, the tone is removed.
@@ -129,6 +131,17 @@ Backspace control character gives the same result.
   `DDD` → `DD`, `VIEETJ⌫` → `VIỆ`.
 - **Previous words**: Backspace never re-opens a word that was already committed; once the word has
   ended, Backspace goes to the application.
+
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: After a cancel, do other marks and tones still work in that word? → A: Option B: **after any
+  cancel the word is literal**. No further marks or tones are applied until the word ends or
+  Backspace empties it (`assf` → `asf`, `adddress` → `address`, `cofffee` → `coffee`). Marks and
+  tones applied *before* the cancel stay (`tieengss` → `tiêngs`).
+- Q: What does Backspace remove? → A: Option A: **the last character shown** (`việt` → `việ`), like
+  Unikey and most IMEs.
 
 ## Requirements *(mandatory)*
 
@@ -139,16 +152,17 @@ Backspace control character gives the same result.
   `oww` → `ow`, `uww` → `uw`, `uoww` → `uow`.
 - **FR-002**: Typing the key of the word's current tone MUST remove the tone and add the key as a plain
   letter: `ass` → `as` (and likewise for `f`, `r`, `x`, `j`).
-- **FR-003**: A cancelled mark or tone MUST stay cancelled for the rest of the word: further presses of
-  the same key are plain letters (`asss` → `ass`, `aaaa` → `aaa`).
-- **FR-004**: [Behavior of *other* mark and tone keys after a cancel. See User Story 2, scenario 4.]
-- **FR-005**: Backspace with a word in progress MUST remove [one character as clarified in User Story 3,
-  scenario 1] and keep the rest of the word correctly formed under the 001 and 002 rules.
+- **FR-003**: After any cancel, the word MUST be literal: every further key, including the cancelled
+  key, is added as a plain letter (`asss` → `ass`, `aaaa` → `aaa`, `assf` → `asf`) until the word
+  ends or Backspace empties it.
+- **FR-004**: Marks and tones applied before the cancel, other than the cancelled one, MUST be kept
+  (`tieengss` → `tiêngs`, `aasa` → `áa`).
+- **FR-005**: Backspace with a word in progress MUST remove the last character shown and keep the
+  rest of the word correctly formed under the 001 and 002 rules.
 - **FR-006**: After Backspace, the word's tone MUST be kept if a vowel remains (re-placed by the 002
   rules), and removed if no vowel remains.
 - **FR-007**: Backspace with no word in progress MUST be passed through to the application unchanged.
-- **FR-008**: When Backspace leaves the word empty, the word MUST start fresh: no tone, and no cancelled
-  marks or tones carried over.
+- **FR-008**: When Backspace leaves the word empty, the word MUST start fresh: no tone, and not literal.
 - **FR-009**: Case MUST follow features 001/002 (the first key's case wins; tone keys and Backspace never change case).
 - **FR-010**: The demo MUST accept `\b` (backslash followed by `b`) and the Backspace control character
   as Backspace, interactively and when piped.
@@ -172,8 +186,8 @@ tone key again is a plain letter, tone kept") is superseded by FR-002.
 
 ### Key Entities
 
-- **Word in progress** (001/002): letters plus the word's tone. It now also remembers which marks or
-  tones were **cancelled**, so they stay cancelled (FR-003).
+- **Word in progress** (001/002): letters plus the word's tone. It now also remembers whether it has
+  become **literal** after a cancel (FR-003).
 - **Backspace**: a key that edits the word in progress, or is passed through when there is none.
 
 ## Success Criteria *(mandatory)*
@@ -185,8 +199,7 @@ tone key again is a plain letter, tone kept") is superseded by FR-002.
 - **SC-002**: These English words can be typed exactly as spelled with Telex enabled, using only
   cancels (no `z`, no Backspace): `classs` → `class`, `bosss` → `boss`, `passs` → `pass`,
   `offf` → `off`, `boook` → `book`, `asssess` → `assess`,
-  `successs` → `success`. (Words whose letters would still form marks or tones *after* a cancel,
-  like `address`, depend on the User Story 2 clarification.)
+  `successs` → `success`, `adddress` → `address`, `cofffee` → `coffee`.
 - **SC-003**: All 001 and 002 tests pass, except the expectations listed under "Expectations replaced on
   purpose", which are updated with comments.
 - **SC-004**: 10,000 random key sequences including Backspace produce no failure; every output is valid

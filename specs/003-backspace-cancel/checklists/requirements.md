@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain — 2 open (scope of a cancel; what Backspace removes)
+- [x] No [NEEDS CLARIFICATION] markers remain (Q1: B literal after cancel, Q2: A last character)
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
