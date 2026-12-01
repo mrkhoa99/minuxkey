@@ -157,7 +157,7 @@ impl Engine {
         // First try the key as a Telex mark on the existing letters. `&mut self.letters`
         // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
         // function asks for automatically ("deref coercion").
-        match telex::mark_key(&mut self.letters, key) {
+        match telex::mark_key_with_tone(&mut self.letters, key, self.tone) {
             MarkOutcome::Applied => return,
             // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter
             // and the word becomes literal.

@@ -67,8 +67,8 @@ None.
 
 **Independent Test**: The spec's US3 table.
 
-- [ ] T006 [US3] Add to `FREE_PLACEMENT` in `crates/minuxkey-core/tests/telex_table.rs`: every US3 row, the acceptance scenarios, `didd` → `did` (cancel), `Did` → `Đi`, `add` → `add` and `odd` → `odd` (still restored: `d` only marks the first letter), and the 004 `ENGLISH_NATURAL` words must still pass (they run in their own test). Add unit tests in `crates/minuxkey-core/src/telex.rs` for the `d` and circumflex candidates. Confirm they fail; then check `FREE_PLACEMENT.len() >= 40` (SC-002)
-- [ ] T007 [US3] Implement the `d` candidate (the word's first letter if `d`) and the circumflex candidates (the same vowel in the vowel group, last to first) in `crates/minuxkey-core/src/telex.rs`, with the same validity choice, fallback and cancel as T003. T006 MUST pass; all earlier tables still pass
+- [X] T006 [US3] Add to `FREE_PLACEMENT` in `crates/minuxkey-core/tests/telex_table.rs`: every US3 row, the acceptance scenarios, `didd` → `did` (cancel), `Did` → `Đi`, `add` → `add` and `odd` → `odd` (still restored: `d` only marks the first letter), and the 004 `ENGLISH_NATURAL` words must still pass (they run in their own test). Add unit tests in `crates/minuxkey-core/src/telex.rs` for the `d` and circumflex candidates. Confirm they fail; then check `FREE_PLACEMENT.len() >= 40` (SC-002)
+- [X] T007 [US3] Implement the `d` candidate (the word's first letter if `d`) and the circumflex candidates (the same vowel in the vowel group, last to first) in `crates/minuxkey-core/src/telex.rs`, with the same validity choice, fallback and cancel as T003. T006 MUST pass; all earlier tables still pass
 
 **Checkpoint**: All three stories work.
 

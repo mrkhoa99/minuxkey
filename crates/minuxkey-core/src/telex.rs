@@ -113,7 +113,11 @@ fn adjacent_target(letters: &[Letter], key: char) -> Option<Target> {
 /// Free placement (feature 007): the other letters of the word's vowel group that `key` could
 /// mark, from last to first. The vowel group (002) already skips the `u` of `qu…` and the `i` of
 /// `gi…`, so `qua` + `w` never horns that `u`.
-fn free_targets(letters: &[Letter], key: char) -> Vec<Target> {
+///
+/// `free_circumflex`: whether a repeated vowel may reach back over consonants. The engine allows
+/// it only before a tone key was typed (maintainer's decision in 007: `express`, `sense` and
+/// `bansa` stay English or split; `tienes` → `tiến` still works).
+fn free_targets(letters: &[Letter], key: char, free_circumflex: bool) -> Vec<Target> {
     let mut targets = Vec::new();
     let Some(group) = placement::first_vowel_group(letters) else {
         return targets;
@@ -132,18 +136,32 @@ fn free_targets(letters: &[Letter], key: char) -> Vec<Target> {
         let mark = match (base(index), key) {
             (Some('a'), 'w') => Mark::Breve,
             (Some('o' | 'u'), 'w') => Mark::Horn,
+            // A repeated vowel puts a circumflex on the same vowel (`tiene` → `tiên`).
+            (Some(vowel), 'a' | 'e' | 'o') if vowel == key && free_circumflex => Mark::Circumflex,
             _ => continue,
         };
         targets.push(Target::Single(index, mark));
     }
+    // `d` only ever marks the word's first letter: `đ` only starts a syllable (research R5).
+    if key == 'd' && base(0) == Some('d') {
+        targets.push(Target::Single(0, Mark::Stroke));
+    }
     targets
 }
 
-/// Tries to use `key` as a Telex mark on the word.
+// Used by unit tests (here and in `placement`/`spelling`) to build words; the engine passes
+// the word's tone through `mark_key_with_tone`.
+#[cfg(test)]
+/// Tries to use `key` as a Telex mark on a word that has no tone yet.
 ///
 /// `letters: &mut [Letter]` is a *mutable borrow of a slice*: a view into the engine's
 /// `Vec<Letter>` that lets us change existing letters but not add or remove any.
 pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
+    mark_key_with_tone(letters, key, Tone::None)
+}
+
+/// Tries to use `key` as a Telex mark on the word, whose current tone is `tone`.
+pub(crate) fn mark_key_with_tone(letters: &mut [Letter], key: char, tone: Tone) -> MarkOutcome {
     // Case-insensitive matching: `Letter::base` is always lowercase, so we lowercase the key too
     // (shadowing). The case of the result comes from each letter's own `upper` field.
     let key = key.to_ascii_lowercase();
@@ -152,7 +170,7 @@ pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
     // The candidates in order: the letter before the key (001), then free targets (007).
     // `Option::into_iter` yields zero or one item, so it can start a `Vec`.
     let mut candidates: Vec<Target> = adjacent.into_iter().collect();
-    for target in free_targets(letters, key) {
+    for target in free_targets(letters, key, tone == Tone::None) {
         if !candidates.contains(&target) {
             candidates.push(target);
         }
@@ -279,6 +297,27 @@ mod tests {
     }
 
     // ---- Feature 007: free placement ----
+
+    #[test]
+    fn d_marks_the_first_letter_from_anywhere() {
+        let mut letters = word("di");
+        assert_eq!(mark_key(&mut letters, 'd'), MarkOutcome::Applied);
+        assert_eq!(letters[0].mark, Mark::Stroke);
+        // A `d` that isn't first is never a target (`ad` + `d` uses the adjacent rule only).
+        let mut letters = word("od");
+        assert_eq!(mark_key(&mut letters, 'd'), MarkOutcome::Applied);
+        assert_eq!(
+            (letters[0].mark, letters[1].mark),
+            (Mark::None, Mark::Stroke)
+        );
+    }
+
+    #[test]
+    fn a_repeated_vowel_reaches_back_over_consonants() {
+        let mut letters = word("tien");
+        assert_eq!(mark_key(&mut letters, 'e'), MarkOutcome::Applied);
+        assert_eq!(letters[2].mark, Mark::Circumflex);
+    }
 
     #[test]
     fn w_goes_to_the_vowel_that_keeps_the_word_vietnamese() {

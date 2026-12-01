@@ -52,6 +52,16 @@
   `did` → `đi` and `dad` → `đa` become valid Vietnamese and are not restored: the same known limit
   as `mix` → `mĩ` (spec edge case).
 
+## R7 — Free circumflex only before a tone (decided during implementation)
+
+- **Finding**: with free circumflex placement, `express` → `êps`: `e x p r` keeps the word
+  possibly Vietnamese (`ẻp`), the second `e` reaches back (`ếp`), and `ss` cancels into a literal
+  word that restore never touches. `sense` → `sến` and the 002 row `bansa` → `bấn` the same way.
+  A comparison over 353 common English words found only these besides `did`.
+- **Decision (maintainer)**: the circumflex reaches back only while the word has no tone
+  (`mark_key_with_tone`); after a tone, only the adjacent letter (001). Vietnamese is normally
+  typed with the tone last, so `tienes` → `tiến` keeps working.
+
 ## R6 — Testing
 
 - `FREE_PLACEMENT` (≥ 40): every row of the spec's three tables, the acceptance scenarios, and the

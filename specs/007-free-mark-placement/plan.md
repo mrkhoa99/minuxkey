@@ -105,6 +105,7 @@ docs/journey/007-free-mark-placement.md, ROADMAP.md
 | RESTORE (004 review fixes) | `thuowr`, `huow` | `thưở`, `hươ` (stopgap) | `thuở`, `huơ` | FR-003, FR-008 |
 | preedit test (001) | `dduowng` after `w` | `đươ` | `đuơ` (then `đươn` after `n`) | FR-003 |
 | BACKSPACE_CASES (003) | `dduowc⌫⌫` | `đư` | `đu` | the `u`'s horn exists only while something follows the `o` |
+| PLACEMENT (002, restore off) | `bananas` | `bánana` | `bannas` | the second `a` reaches back (`bân`), the third toggles it off and the word turns literal; with restore on `banana` is still restored |
 
 The implementation task re-runs every earlier table and adds any further change here, with a
 reason, before changing code (test-first).

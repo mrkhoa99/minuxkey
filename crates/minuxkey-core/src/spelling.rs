@@ -265,10 +265,12 @@ mod tests {
 
     #[test]
     fn hopeless_words() {
-        for keys in [
-            "cla", "fi", "add", "cae", "epr", "good", "succ", "bana", "wi", "ab",
-        ] {
+        for keys in ["cla", "fi", "add", "cae", "epr", "good", "succ", "wi", "ab"] {
             assert!(!could_become_valid(&word(keys)), "{keys}");
         }
+        // Plain letters b-a-n-a (vowels split by a consonant). Typed through Telex since 007,
+        // `bana` would become `bân` (free circumflex), so build the letters directly.
+        let plain: Vec<Letter> = "bana".chars().map(Letter::new).collect();
+        assert!(!could_become_valid(&plain));
     }
 }

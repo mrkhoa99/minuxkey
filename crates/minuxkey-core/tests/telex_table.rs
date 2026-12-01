@@ -254,7 +254,9 @@ const PLACEMENT: &[(&str, &str)] = &[
     ("tieseng", "tiếng"),
     // Only the first vowel group counts (FR-008a)
     ("bansa", "bána"),
-    ("bananas", "bánana"),
+    // 007: was "bánana". The second `a` now reaches back (`bân`), the third toggles it off and
+    // the word turns literal. Restore off only; with restore on, `banana` is still restored.
+    ("bananas", "bannas"),
     // Not split: the `s` is absorbed, so `a e` are adjacent → rule 6
     ("case", "cáe"),
 ];
@@ -903,7 +905,38 @@ const FREE_PLACEMENT: &[(&str, &str)] = &[
     ("huowu", "hươu"),     // a vowel after the `o`: both horns
     ("huowu\u{8}", "huơ"), // Backspace removes it: back to `uơ`
     ("THUOWR", "THUỞ"),
+    // US3: `d` and the circumflex placed later
+    ("did", "đi"),
+    ("dongd", "đong"),
+    ("tiene", "tiên"),
+    ("tienes", "tiến"),
+    ("toon", "tôn"),       // adjacent still works
+    ("dduongd", "duongd"), // `d` again on `đ`: cancel (003), the word becomes literal
+    ("didd", "did"),       // cancel a free `đ`
+    ("Did", "Đi"),
+    ("add", "add"), // `d` only marks the first letter: not Vietnamese, restored
+    ("odd", "odd"),
+    ("baana", "bana"), // `baan` shows `bân`; the next `a` finds the `â` and toggles it off (003)
+    ("banana", "banana"), // English still restored
+    ("ddeen", "đên"),
+    ("ddenf", "đèn"),
+    ("vieetj", "việt"),
+    ("vietej", "việt"), // circumflex after the `t`
+    ("canaf", "cần"),
+    ("toio", "tôi"),
+    ("ddongof", "đồng"),
+    ("hoangf", "hoàng"), // no mark key: unchanged
+    // After a tone key, a repeated vowel only marks the letter before it (maintainer's choice)
+    ("express", "express"),
+    ("sense", "sense"),
+    ("bansa", "bansa"),
+    ("tiesne", "tiesne"), // tone first, then `e` after a consonant: not placed, restored
 ];
+
+#[test]
+fn free_placement_table_has_at_least_40_cases() {
+    assert!(FREE_PLACEMENT.len() >= 40, "{}", FREE_PLACEMENT.len());
+}
 
 #[test]
 fn free_mark_placement() {

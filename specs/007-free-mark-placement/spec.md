@@ -114,6 +114,16 @@ The other mark keys work the same way: `d` makes the word's initial `d` into `đ
 - **The 004 stopgap is removed**: open `ươ` (no final, no vowel after) is not a valid syllable
   again; nothing produces it any more.
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: Free circumflex placement turned `express` into `êps` (and `sense` into `sến`, `bansa` into
+  `bấn`), always after a tone key typed before the later vowel. How to handle it? → A: **a
+  repeated `a`/`e`/`o` reaches back only while no tone has been typed in the word** (FR-005).
+  `tienes` → `tiến` and `vietej` → `việt` still work; free `w` and `d` are unaffected. Measured
+  on 353 common English words: only `did` (intended) changed besides these.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
@@ -125,7 +135,8 @@ The other mark keys work the same way: `d` makes the word's initial `d` into `đ
   as soon as a final consonant or another vowel follows (`thuở`, `huơ`; `đương`, `người`, `rượu`).
 - **FR-004**: The `d` key MUST turn the word's first letter `d` into `đ`, wherever the key is typed in the word.
 - **FR-005**: A repeated `a`, `e` or `o` MUST put a circumflex on the matching vowel of the
-  word's vowel group, even when consonants were typed after it.
+  word's vowel group, even when consonants were typed after it, **as long as no tone has been
+  typed in the word** (clarification); after a tone, only the letter right before it (001).
 - **FR-006**: When no letter can take the mark, the key MUST be a plain letter (today's behavior).
 - **FR-007**: Pressing the same mark key again right after it took effect MUST cancel that mark
   and make the word literal (003), wherever the mark was placed.
