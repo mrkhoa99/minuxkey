@@ -1,0 +1,38 @@
+[package]
+name = "minuxkey-macos"
+description = "MinuxKey Vietnamese input method for macOS (InputMethodKit)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "minuxkey-macos"
+path = "src/main.rs"
+
+[dependencies]
+minuxkey-core = { path = "../minuxkey-core" }
+
+# Only compiled on macOS: on other systems the crate builds a stub (research.md R7).
+# `objc2` is the bridge to Objective-C; the `objc2-*` crates are generated bindings to Apple's
+# frameworks. Each framework's types are behind Cargo features, so only what we use is built.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+objc2-input-method-kit = "0.3"
+
+# The workspace forbids `unsafe` (`[workspace.lints]`), and `forbid` can't be relaxed inside a
+# crate. This crate is the macOS FFI frontend, where the constitution (principle IV) allows
+# `unsafe`, so it lists the workspace lints itself with `deny` instead: `unsafe` is an error
+# everywhere in the crate except the `imk` module, which opts in with `#![allow(unsafe_code)]`.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
