@@ -1,0 +1,35 @@
+# 002 — Telex tone marks
+
+**Branch:** `002-telex-tone-marks` · **Spec:** [specs/002-telex-tone-marks/spec.md](../../specs/002-telex-tone-marks/spec.md)
+
+## Step 1 — `/speckit-specify` (2026-12-01)
+
+Started from `main` after PR #1 (feature 001) was merged.
+
+Prompt used:
+
+> Telex tone marks: as a user typing a single Vietnamese word with Telex, I can add one of the
+> five tones with the keys s (sắc), f (huyền), r (hỏi), x (ngã), j (nặng), and remove the tone
+> with z. The tone is placed on the correct vowel of the syllable using the new-style placement
+> rules (e.g. tieengs → tiếng, hoaf → hoà, quaas → quấn style). Tones combine with the letter
+> marks from feature 001 (dduowcj → được) and keep the case behavior of 001. Typing a tone key
+> when the word has no vowel leaves it as a plain letter. Old-style placement, backspace/undo,
+> repeated-key cancel (ss → s), and English-word restore are out of scope. Try it with the
+> existing command-line demo.
+
+What Spec Kit produced:
+- 4 user stories: P1 add a tone, P1 correct placement, P2 change/remove a tone, P3 uppercase + demo.
+- **Six ordered placement rules** (`qu`/`gi`, marked vowel, single vowel, new-style `oa oe uy`,
+  final consonant → last vowel, open syllable → first or middle vowel), each with real words.
+- 12 functional requirements and 5 success criteria. SC-003 requires every 001 test to still pass.
+- **No clarification questions**: the prompt already fixed the key decisions.
+
+Lessons:
+- **A detailed prompt means fewer questions.** Compared with 001, this prompt stated the scope
+  boundaries (old style, backspace, restore) up front, so Spec Kit had nothing critical left to ask.
+- **Check the examples in a spec by hand.** The first draft had an edge-case example (`tois` + `n`
+  → `tón`) that the spec's own rules contradict (they give `toín`), and a "tone-early" example
+  that would actually type a plain extra `s`. Both were caught during the quality checklist
+  pass. Examples in a spec become test cases, so they must be right.
+- **The key modeling decision appears already in the spec:** the tone belongs to the *word*, and
+  the placement rules decide which vowel shows it. That is why the tone can move as you type.
