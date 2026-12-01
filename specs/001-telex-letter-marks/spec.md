@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft
+**Status**: Implemented (2026-12-01)
 
 **Input**: User description: "Telex letter transformation: as a user typing a single Vietnamese word, when I type aa, aw, ee, oo, ow, uw, or dd, the letters become â, ă, ê, ô, ơ, ư, đ. Uppercase works (AA → Â, Dd → Đ). Tone marks are out of scope. The result can be tried with a small command-line demo that reads keystrokes and prints the word."
 

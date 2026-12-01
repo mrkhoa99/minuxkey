@@ -12,8 +12,14 @@ authors.workspace = true
 
 # Test-only crates; never shipped in the library.
 [dev-dependencies]
+criterion = "0.7.0"
 proptest = "1.11.0"
 unicode-normalization = "0.1.26"
 
 [lints]
 workspace = true
+
+# `harness = false`: criterion provides its own `main` instead of the built-in test runner.
+[[bench]]
+name = "process_key"
+harness = false

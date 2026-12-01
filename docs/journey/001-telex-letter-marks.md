@@ -190,3 +190,43 @@ Things worth noticing:
 Rust concepts: `fn main() -> ExitCode`, `io::Result` and the `?` operator, `match` guards
 (`Err(e) if e.kind() == …`), `BufRead::lines()`, `writeln!` to any `Write`,
 `Option::take()` to close a child's stdin, `env!` (a compile-time environment variable).
+
+## Step 9 — `/speckit-implement` T013–T015: benchmark, docs, final gates (2026-12-01)
+
+**Benchmark (SC-004):** `cargo bench -p minuxkey-core` takes **≈ 306 ns for 34 keys, about 9 ns
+per key** (≈ 108 million keys/s, optimized build, Apple Silicon). The budget is 1 ms, so
+we're about 100,000× under it.
+
+**Final gates (quickstart.md):**
+
+| Gate | Result |
+|---|---|
+| `cargo fmt --all --check` | ✅ |
+| `cargo clippy --workspace --all-targets -- -D warnings` | ✅ |
+| `cargo deny check` | ✅ |
+| `cargo test --workspace` | ✅ 30 tests: 15 unit, 4 table (85 cases), 4 property, 4 CLI, 3 doc |
+| `PROPTEST_CASES=10000 … --test properties` | ✅ |
+| Manual demo + README pipe example | ✅ |
+
+**Success criteria:** SC-001 (85 ≥ 50 cases) ✅ · SC-002 (README "Try it") ✅ ·
+SC-003 (10,000 random inputs) ✅ · SC-004 (9 ns ≪ 1 ms) ✅
+
+Things worth noticing:
+- **MSRV-aware resolution again:** `cargo add criterion` chose 0.7.0 because 0.8.2 needs Rust 1.86.
+- **The analyze finding C2 was close but not exact.** We predicted the bench crate would need
+  a `//!` doc. The real failure was `criterion_group!` generating an undocumented `pub fn`.
+  You can't document macro output, so the bench file has
+  `#![allow(missing_docs, reason = "...")]`. Analysis lowers risk but doesn't remove it.
+  The final gate is what proves the work.
+
+## Retrospective: feature 001
+
+| | |
+|---|---|
+| Spec Kit steps | constitution → specify (1 clarification) → plan → tasks (15) → analyze (6 fixes) → implement (×5 batches) |
+| Code | `minuxkey-core` (letter, telex, engine) + `minuxkey-cli` |
+| Commits | one per task batch, all on `001-telex-letter-marks` |
+| Surprises | wrong NFC property (caught by reasoning, not by the 256 default cases); clippy's test allowance not covering helpers; macro-generated items vs `missing_docs` |
+| What made it easy | storing letters as structure (`base`, `upper`, `mark`): case handling was one line |
+
+Next: feature 002, Telex tone marks (`tieengs → tiếng`). Start with `/speckit-specify`.

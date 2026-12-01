@@ -6,6 +6,32 @@ A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**,
 > [GitHub Spec Kit](https://github.com/github/spec-kit) (spec-driven development), and it is
 > also a Rust learning journey. Every step is recorded so you can follow along.
 
+## Try it
+
+Feature 001 (Telex letter marks) works as a command-line demo. No OS integration yet.
+
+```bash
+# 1. Install Rust (once): https://rustup.rs
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# 2. Clone and run the demo. Type words, press Enter, Ctrl-D to quit
+cargo run -q -p minuxkey-cli
+```
+
+```text
+dduowng      →  đương
+CHAAN        →  CHÂN
+ddi hocj     →  đi hocj      (tone marks come in feature 002)
+```
+
+Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
+
+| Telex keys | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
+|---|---|---|---|---|---|---|---|---|
+| Result | â | ă | ê | ô | ơ | ư | ươ | đ |
+
+Run the tests: `cargo test --workspace`.
+
 ## Goals
 
 - Telex and VNI typing, Unicode (NFC) output, old/new tone placement styles

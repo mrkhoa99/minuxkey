@@ -92,9 +92,9 @@ Cargo workspace (see plan.md → Project Structure): `crates/minuxkey-core/`, `c
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T013 [P] Add the criterion benchmark `crates/minuxkey-core/benches/process_key.rs`. Start with a `//!` crate doc comment, since the workspace `missing_docs` lint applies to bench crates. Then feed each key of a set of words (`dduowng`, `nguowif`, `chaan`, `CHAAN`, `book`) plus a trailing space through `Engine::process_key`, using `std::hint::black_box`. Record the measured per-key time in the journey entry (SC-004: < 1 ms)
-- [ ] T014 [P] Update the docs: add a "Try it" section to `README.md` (install Rust, `cargo run -p minuxkey-cli`, example), set 001 to ✅ in `ROADMAP.md`, and add a "Step 3/4 — tasks & implement" section to `docs/journey/001-telex-letter-marks.md` listing the Rust concepts actually used and anything surprising
-- [ ] T015 Run every gate in [quickstart.md](quickstart.md) and fix all findings: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check`, `cargo test --workspace`, `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties`, and the manual demo session. Check off each task in this file
+- [X] T013 [P] Add the criterion benchmark `crates/minuxkey-core/benches/process_key.rs`. Start with a `//!` crate doc comment, since the workspace `missing_docs` lint applies to bench crates. Then feed each key of a set of words (`dduowng`, `nguowif`, `chaan`, `CHAAN`, `book`) plus a trailing space through `Engine::process_key`, using `std::hint::black_box`. Record the measured per-key time in the journey entry (SC-004: < 1 ms)
+- [X] T014 [P] Update the docs: add a "Try it" section to `README.md` (install Rust, `cargo run -p minuxkey-cli`, example), set 001 to ✅ in `ROADMAP.md`, and add a "Step 3/4 — tasks & implement" section to `docs/journey/001-telex-letter-marks.md` listing the Rust concepts actually used and anything surprising
+- [X] T015 Run every gate in [quickstart.md](quickstart.md) and fix all findings: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check`, `cargo test --workspace`, `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties`, and the manual demo session. Check off each task in this file
 
 ---
 
