@@ -61,21 +61,34 @@ impl Engine {
             // First try the key as a Telex mark on the existing letters. `&mut self.letters`
             // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
             // function asks for automatically ("deref coercion").
-            if telex::mark_key(&mut self.letters, key) == MarkOutcome::Applied {
-                return KeyOutcome::Composing;
+            // `match` on the enum: the compiler makes us handle every outcome.
+            match telex::mark_key(&mut self.letters, key) {
+                MarkOutcome::Applied => return KeyOutcome::Composing,
+                // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter.
+                MarkOutcome::Cancelled => {
+                    self.letters.push(Letter::new(key));
+                    return KeyOutcome::Composing;
+                }
+                MarkOutcome::NotMark => {}
             }
             // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
-            // Each arm is one row of the tone-key table in specs/002-…/data-model.md.
+            // Each arm is one row of the tone-key table in specs/003-…/data-model.md.
             let has_vowel = placement::tone_position(&self.letters).is_some();
             match telex::tone_key(key) {
-                // A new or different tone replaces the current one (FR-001, FR-004).
+                // A new or different tone replaces the current one (002 FR-001, FR-004).
                 Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
-                // `z` removes an existing tone (FR-005).
+                // Feature 003: the same tone key again cancels the tone and types the key
+                // (`ass` → `as`). This replaces 002's "plain letter, tone kept".
+                Some(ToneKey::Set(_)) if has_vowel => {
+                    self.tone = Tone::None;
+                    self.letters.push(Letter::new(key));
+                }
+                // `z` removes an existing tone (002 FR-005).
                 Some(ToneKey::Remove) if has_vowel && self.tone != Tone::None => {
                     self.tone = Tone::None;
                 }
-                // Everything else is a plain letter: the same tone key again (FR-006,
-                // clarification Q1), `z` without a tone, tone keys without a vowel, other letters.
+                // Everything else is a plain letter: `z` without a tone, tone keys without a
+                // vowel, other letters.
                 _ => self.letters.push(Letter::new(key)),
             }
             KeyOutcome::Composing

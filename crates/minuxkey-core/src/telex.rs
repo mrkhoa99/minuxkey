@@ -17,6 +17,9 @@ use crate::tone::Tone;
 pub(crate) enum MarkOutcome {
     /// The key added a letter mark (`a` + `a` → `â`).
     Applied,
+    /// The key's mark was already there and has been removed (feature 003: `aaa` → `aa`).
+    /// The caller adds the key as a plain letter.
+    Cancelled,
     /// The key is not a mark for the end of this word; the caller decides what to do with it.
     NotMark,
 }
@@ -39,10 +42,22 @@ pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
         // A *slice pattern*: `[.., u, o]` matches when the slice has at least two elements
         // and binds the last two (as `&mut Letter`, because the slice is `&mut`).
         if let [.., u, o] = letters {
-            if u.base == 'u' && o.base == 'o' && u.mark == Mark::None && o.mark == Mark::None {
-                u.mark = Mark::Horn;
-                o.mark = Mark::Horn;
-                return MarkOutcome::Applied;
+            if u.base == 'u' && o.base == 'o' {
+                // Same rule, read in both directions: unmarked → add horns; horned → cancel.
+                // (`uwoww` also lands here: the word doesn't record which key made each horn.)
+                match (u.mark, o.mark) {
+                    (Mark::None, Mark::None) => {
+                        u.mark = Mark::Horn;
+                        o.mark = Mark::Horn;
+                        return MarkOutcome::Applied;
+                    }
+                    (Mark::Horn, Mark::Horn) => {
+                        u.mark = Mark::None;
+                        o.mark = Mark::None;
+                        return MarkOutcome::Cancelled;
+                    }
+                    _ => {}
+                }
             }
         }
     }
@@ -64,12 +79,17 @@ pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
         _ => return MarkOutcome::NotMark,
     };
 
-    // A letter is marked at most once: `aaa` → `âa`, `ddd` → `đd` (spec edge cases).
-    if prev.mark != Mark::None {
-        return MarkOutcome::NotMark;
+    // The same rule in both directions (feature 003): no mark yet → apply it; exactly this
+    // mark already → cancel it (`aaa` → `aa`); some other mark → not a mark key here.
+    if prev.mark == Mark::None {
+        prev.mark = mark;
+        MarkOutcome::Applied
+    } else if prev.mark == mark {
+        prev.mark = Mark::None;
+        MarkOutcome::Cancelled
+    } else {
+        MarkOutcome::NotMark
     }
-    prev.mark = mark;
-    MarkOutcome::Applied
 }
 
 /// What a Telex tone key asks for (feature 002).
@@ -120,10 +140,28 @@ mod tests {
         assert_eq!(letters[3].mark, Mark::Horn);
     }
 
+    // 003: replaces `already_marked_letter_is_not_marked_again` (the same key now cancels).
     #[test]
-    fn already_marked_letter_is_not_marked_again() {
+    fn same_mark_key_again_cancels_the_mark() {
         let mut letters = word("a");
         assert_eq!(mark_key(&mut letters, 'a'), MarkOutcome::Applied);
-        assert_eq!(mark_key(&mut letters, 'a'), MarkOutcome::NotMark);
+        assert_eq!(mark_key(&mut letters, 'a'), MarkOutcome::Cancelled);
+        assert_eq!(letters[0].mark, Mark::None);
+    }
+
+    #[test]
+    fn uo_horn_is_cancelled_on_both_vowels() {
+        let mut letters = word("uo");
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Applied);
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Cancelled);
+        assert_eq!((letters[0].mark, letters[1].mark), (Mark::None, Mark::None));
+    }
+
+    #[test]
+    fn a_different_existing_mark_is_not_a_cancel() {
+        let mut letters = word("a");
+        assert_eq!(mark_key(&mut letters, 'a'), MarkOutcome::Applied); // â
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::NotMark); // â + w: Breve ≠ Circumflex
+        assert_eq!(letters[0].mark, Mark::Circumflex);
     }
 }

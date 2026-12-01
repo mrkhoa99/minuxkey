@@ -55,12 +55,12 @@ const LOWERCASE: &[(&str, &str)] = &[
     ("ew", "ew"),
     ("iw", "iw"),
     ("w", "w"),
-    // Edge cases: an already-marked letter is not marked again
-    ("aaa", "âa"),
-    ("eee", "êe"),
-    ("ooo", "ôo"),
-    ("ddd", "đd"),
-    ("aww", "ăw"),
+    // Edge cases: the same mark key again cancels the mark (feature 003)
+    ("aaa", "aa"), // 003: was "âa" (interim behavior until cancel existed)
+    ("eee", "ee"), // 003: was "êe"
+    ("ooo", "oo"), // 003: was "ôo"
+    ("ddd", "dd"), // 003: was "đd"
+    ("aww", "aw"), // 003: was "ăw"
     // Edge case: non-Vietnamese words are altered (restore is roadmap feature 004)
     ("book", "bôk"),
     // 001 expected `hocj` (001 FR-010: tone keys were plain letters); feature 002 adds tones.
@@ -109,8 +109,8 @@ const MIXED_CASE: &[(&str, &str)] = &[
     ("Bowi", "Bơi"),
     ("Ddi Hocj", "Đi Học"), // 001 expected `Đi Hocj`; tones arrived in 002
     ("BOOK", "BÔK"),
-    ("AAA", "ÂA"),
-    ("DDD", "ĐD"),
+    ("AAA", "AA"), // 003: was "ÂA"
+    ("DDD", "DD"), // 003: was "ĐD"
 ];
 
 #[test]
@@ -276,10 +276,10 @@ const CHANGE_REMOVE: &[(&str, &str)] = &[
     // `z` without a tone is a plain letter
     ("baz", "baz"),
     ("z", "z"),
-    // The same tone key again: plain letter, tone kept
-    ("ass", "ás"),
-    ("baff", "bàf"),
-    ("vieetjj", "việtj"),
+    // The same tone key again cancels the tone (feature 003; was "plain letter, tone kept")
+    ("ass", "as"),        // 003: was "ás" (002 clarification Q1, superseded)
+    ("baff", "baf"),      // 003: was "bàf"
+    ("vieetjj", "viêtj"), // 003: was "việtj"
 ];
 
 #[test]
@@ -303,13 +303,56 @@ const TONE_CASE: &[(&str, &str)] = &[
     ("QUAS", "QUÁ"),
     ("GIAF", "GIÀ"),
     ("HOAFZ", "HOA"),
-    ("ASS", "ÁS"),
+    ("ASS", "AS"), // 003: was "ÁS"
     ("Vieetj Nam", "Việt Nam"),
 ];
 
 #[test]
 fn tone_case() {
     for &(input, expected) in TONE_CASE {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Feature 003: Backspace & cancel
+// ---------------------------------------------------------------------------------------------
+
+/// 003 User Story 1: pressing a mark or tone key again cancels it and types the key (FR-001, FR-002).
+const CANCEL: &[(&str, &str)] = &[
+    // Every row of the spec's US1 table
+    ("aaa", "aa"),
+    ("eee", "ee"),
+    ("ooo", "oo"),
+    ("ddd", "dd"),
+    ("aww", "aw"),
+    ("oww", "ow"),
+    ("uww", "uw"),
+    ("uoww", "uow"),
+    ("ass", "as"),
+    ("aff", "af"),
+    ("arr", "ar"),
+    ("axx", "ax"),
+    ("ajj", "aj"),
+    // US1 acceptance: only the tone is cancelled, the mark stays
+    ("tieengss", "tiêngs"),
+    // Spec edge case: `ươ` typed in two steps is cancelled as a whole
+    ("uwoww", "uow"),
+    // Uppercase
+    ("AAA", "AA"),
+    ("DDD", "DD"),
+    ("ASS", "AS"),
+    ("Ass", "As"),
+    // Not cancels
+    ("aba", "aba"),   // not adjacent: no mark to cancel
+    ("baz", "baz"),   // `z` without a tone is a plain letter
+    ("bazz", "bazz"), // `z` is not a cancel key
+    ("aaw", "âw"),    // a different mark: NotMark, unchanged from 001
+];
+
+#[test]
+fn cancel_mark_or_tone() {
+    for &(input, expected) in CANCEL {
         assert_eq!(transform_text(input), expected, "input: {input:?}");
     }
 }
