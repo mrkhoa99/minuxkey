@@ -53,6 +53,12 @@ where noted), **Terminal** (at the shell prompt; press ⌃C after each row to cl
 
 Also, once per release: log out and in with mode **EN**; it must still be **EN** (FR-008).
 
+## Known macOS behavior (not bugs)
+
+- **Spotlight shows an empty floating box** under its search field while typing. macOS shows this
+  "input window" for any input method that composes text (the underlined word) in fields that
+  don't draw it themselves; Apple's own Simple Telex shows the same box (checked 2026-12-01).
+
 ## Results
 
 | Date | Version | Tester | TextEdit | Safari | Terminal | Notes |
