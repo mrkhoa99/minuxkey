@@ -51,3 +51,15 @@ Key decisions:
   the existing pass-through path. The only API addition is `pub const BACKSPACE`.
 - **Mapping lives at the edges.** The core knows one Backspace character, and the CLI maps `\b`,
   U+0008 and U+007F to it. The macOS frontend (005) will map its own key code the same way.
+
+## Step 3 — `/speckit-tasks` (2026-12-01)
+
+[tasks.md](../../specs/003-backspace-cancel/tasks.md): **13 tasks**. T001 is a pure refactor
+(`apply_mark_key -> bool` becomes `mark_key -> MarkOutcome`), then one test task and one code task per story.
+
+New pattern: the **11 overturned 001/002 expectations are updated inside the story's test task**
+(T002), with `// 003:` comments, so they go red together with the new table. In 002 they were
+discovered broken *after* the code changed.
+
+Hand-checking the tables caught one wrong expectation in my own draft: `assaa` is `asaa`, not
+`assaa`, because the keys `a s s` produce only `as`.
