@@ -90,10 +90,10 @@ None. The workspace and tools exist.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T010 [P] Update `crates/minuxkey-core/tests/properties.rs` (SC-004): add `\x08` to the alphabet of `output_chars_come_from_input_or_marked_letters` and `at_most_one_tone_per_word` (proptest regex `"[a-zA-Z .\\x08]{0,32}"`); keep `text_without_telex_keys_is_unchanged` without it, since Backspace changes text by design. Add the guard property `backspace_per_character_empties_the_word`: for letter-only input `"[a-zA-Z]{1,16}"`, feed it to an `Engine`, then press `BACKSPACE` once per `char` in `preedit()`; `preedit()` must be empty, and one more `BACKSPACE` must return `WordEnded { word: "", .. }`
-- [ ] T011 [P] Extend `crates/minuxkey-core/benches/process_key.rs` with cancel and Backspace sequences (`classs adddress vieetj\u{8}\u{8} `) and record the per-key time in the journey (SC-005)
-- [ ] T012 [P] Update docs: `README.md` "Try it" (cancel examples `ass → as`, `classs → class`; Backspace via `\b` in the demo), `specs/001-telex-letter-marks/quickstart.md` (`aaa → âa` becomes `aaa → aa`, with a `003:` note), `ROADMAP.md` (003 ✅, 004 ⏳), and `docs/journey/003-backspace-cancel.md` (implementation steps, Rust concepts, surprises)
-- [ ] T013 Run every gate in [quickstart.md](quickstart.md) and fix all findings: fmt, clippy `-D warnings`, deny, `cargo test --workspace`, `PROPTEST_CASES=10000`, the quickstart demo (byte-for-byte), and the benchmark. Check off every task and set the spec status to Implemented
+- [X] T010 [P] Update `crates/minuxkey-core/tests/properties.rs` (SC-004): add `\x08` to the alphabet of `output_chars_come_from_input_or_marked_letters` and `at_most_one_tone_per_word` (proptest regex `"[a-zA-Z .\\x08]{0,32}"`); keep `text_without_telex_keys_is_unchanged` without it, since Backspace changes text by design. Add the guard property `backspace_per_character_empties_the_word`: for letter-only input `"[a-zA-Z]{1,16}"`, feed it to an `Engine`, then press `BACKSPACE` once per `char` in `preedit()`; `preedit()` must be empty, and one more `BACKSPACE` must return `WordEnded { word: "", .. }`
+- [X] T011 [P] Extend `crates/minuxkey-core/benches/process_key.rs` with cancel and Backspace sequences (`classs adddress vieetj\u{8}\u{8} `) and record the per-key time in the journey (SC-005)
+- [X] T012 [P] Update docs: `README.md` "Try it" (cancel examples `ass → as`, `classs → class`; Backspace via `\b` in the demo), `specs/001-telex-letter-marks/quickstart.md` (`aaa → âa` becomes `aaa → aa`, with a `003:` note), `ROADMAP.md` (003 ✅, 004 ⏳), and `docs/journey/003-backspace-cancel.md` (implementation steps, Rust concepts, surprises)
+- [X] T013 Run every gate in [quickstart.md](quickstart.md) and fix all findings: fmt, clippy `-D warnings`, deny, `cargo test --workspace`, `PROPTEST_CASES=10000`, the quickstart demo (byte-for-byte), and the benchmark. Check off every task and set the spec status to Implemented
 
 ---
 

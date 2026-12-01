@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Draft
+**Status**: Implemented (2026-12-01)
 
 **Input**: User description: "Backspace & cancel: while typing a Vietnamese word with Telex, pressing Backspace edits the word in progress correctly instead of breaking it, and pressing a mark or tone key a second time cancels it and types the key as a letter, like Unikey: ass → as, aaa → aa, ddd → dd, aww → aw, uww → uw, and the tone/mark that was cancelled stays cancelled for that word. Backspace on an empty word passes through to the application. The command-line demo needs a way to send Backspace so it can be tried. Restoring English words, free mark placement and OS integration are out of scope."
 

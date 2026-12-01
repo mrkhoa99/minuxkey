@@ -83,3 +83,56 @@ Fixed all three:
 
 Lesson: the remaining findings are design *edges* (U1) and naming drift, not missing requirements.
 Hand-checking examples and listing overturned tests up front have removed the earlier categories of error.
+
+## Step 5 — `/speckit-implement`, all 13 tasks (2026-12-01)
+
+| Tasks | Red | Green |
+|---|---|---|
+| T001 refactor `bool` → `MarkOutcome` | (none; must stay green) | 53 tests unchanged |
+| T002–T003 cancel (US1) | `CANCEL` + **11 updated 001/002 expectations** fail together | `MarkOutcome::Cancelled`, tone-cancel arm |
+| T004–T005 literal (US2) | `asss` → `ás`, `classs` → `clás` | one `literal: bool` |
+| T006–T007 Backspace (US3) | compile error: `BACKSPACE` missing | `Vec::pop` + 3 rules |
+| T008–T009 CLI (US4) | 4 of 5 fail (`\b`, DEL, …) | `map_backspace` |
+| T010–T013 polish | | below |
+
+```text
+$ printf 'vieetj\\b\nclasss bosss offf boook\nadddress cofffee successs\n' | cargo run -q -p minuxkey-cli
+việ
+class boss off book
+address coffee success
+```
+
+Benchmark: **≈ 11.6 ns per key** including cancel and Backspace (002: ≈ 12 ns). Unchanged.
+
+Things worth noticing:
+- **Listing overturned tests up front worked.** The 11 changed expectations went red *with* the new
+  table in T002, by design. In 002, five 001 tests broke unexpectedly after the code changed.
+- **The refactor-first task paid off.** T001 changed the shape (`bool` → enum) with all tests green,
+  so T003 only *added* a variant. The compiler then showed every `match` that needed a `Cancelled` arm.
+- **"Apply" and "cancel" are one rule read in two directions**: unmarked → apply, same mark → cancel,
+  other mark → not a mark. That's three lines at the end of `mark_key`.
+- **A guard test showed up unplanned.** The CLI test for U+0008 passed before T009, because U+0008
+  *is* `BACKSPACE`, so the engine already handled it. The CLI only maps `\b` and DEL.
+- **Backspace needed no new API shape.** Empty word → the existing `WordEnded { word: "", key }`.
+  The macOS frontend will get Backspace pass-through for free.
+
+Rust concepts: enum results instead of `bool`, `Vec::pop() -> Option<T>` (no panic on empty),
+`pub const`, `'\u{8}'` char escapes, `str::replace` (borrows, returns a new `String`), and
+`concat!` for long constants.
+
+**Final gates (T013):** fmt ✅ · clippy `-D warnings` ✅ · deny ✅ · 66 tests ✅ · 10,000 property cases ✅ ·
+quickstart demo byte-for-byte ✅. Tables: `CANCEL` 23 + `LITERAL` 10 + `BACKSPACE_CASES` 13 = 46 ≥ 40 (SC-001), `ENGLISH` 9 (SC-002).
+The 001 and 002 quickstarts were updated where 003 changes their examples (`aaa`, `ass`).
+
+## Retrospective: feature 003
+
+| | 001 | 002 | 003 |
+|---|---|---|---|
+| Clarifications | 1 | 2 | 2 |
+| Analyze CRITICAL / HIGH | 1 / 2 | 0 / 1 | 0 / 0 |
+| Tasks | 15 | 14 | 13 |
+| Unplanned test breakage | — | 5 tests | **0** (11 changes planned in the spec) |
+| ns per key | ≈ 9 | ≈ 12 | ≈ 11.6 |
+
+The engine is now ready for daily typing except for English words typed *without* cancels
+(`fix` → `fĩ`). That's feature 004 (restore), the last step before the macOS release (005).
