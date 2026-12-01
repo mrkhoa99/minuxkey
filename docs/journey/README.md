@@ -14,6 +14,7 @@ and the Rust concepts encountered.
 | 005 | [macOS input method](005-macos-input-method.md) | specify (2 clarifications) → plan → tasks → implement (dogfooding) |
 | 006 | [CI on three OSes](006-ci-three-os.md) | specify (2 clarifications, from the shelved draft) → plan → tasks → implement ✅ |
 | 007 | [Free mark placement](007-free-mark-placement.md) | specify → plan → tasks → implement (1 decision) ✅ |
+| 008 | [VNI input method](008-vni-input-method.md) | specify → plan → tasks → implement ✅ |
 
 ## Roadmap decisions
 

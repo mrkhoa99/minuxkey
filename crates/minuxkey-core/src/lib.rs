@@ -19,6 +19,17 @@
 //! assert_eq!(transform_text("hass"), "has");
 //! ```
 //!
+//! VNI (feature 008) uses digits instead: `1`–`5` tones, `0` no tone, `6 7 8 9` → `â ơ ă đ`.
+//!
+//! ```
+//! use minuxkey_core::{Config, InputMethod, transform_text_with};
+//!
+//! let vni = Config { method: InputMethod::Vni, ..Config::default() };
+//! assert_eq!(transform_text_with("tieng61 vie65t", vni), "tiếng việt");
+//! // Digits that can't apply stay digits.
+//! assert_eq!(transform_text_with("2024 mp3", vni), "2024 mp3");
+//! ```
+//!
 //! ## Privacy
 //!
 //! This crate performs no I/O, keeps no history beyond the current word, and never logs

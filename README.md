@@ -15,7 +15,7 @@ A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**,
 ## Try it
 
 Telex typing (letter marks, tones, Backspace & cancel, English words restored) works as a
-command-line demo, and on macOS as a real input method (see "Use it on macOS" below).
+command-line demo, VNI too (`--method vni`), and on macOS as a real input method (see "Use it on macOS" below).
 
 ```bash
 # 1. Install Rust (once): https://rustup.rs
@@ -48,6 +48,19 @@ on the correct vowel automatically and moves if needed as you keep typing.
 Marks can be typed later too, like Unikey's free typing: `xuaw` → `xưa`, `nguoiwf` → `người`,
 `dongd` → `đong`, `tienes` → `tiến`. A repeated vowel reaches back only before the tone key, so
 type the tone last (`tienes`, not `tiesne`).
+
+**VNI** works in the demo with `--method vni` (the macOS input method stays Telex for now):
+digits are the tone and mark keys, anywhere after the letter, and digits that can't apply stay
+digits (`2024`, `mp3`; `a11` → `a1` types a digit after a vowel).
+
+```bash
+printf 'tieng61 vie65t nguoi72 d9uong7 2024\n' | cargo run -q -p minuxkey-cli -- --method vni
+# tiếng việt người đương 2024
+```
+
+| VNI keys | `1` | `2` | `3` | `4` | `5` | `0` | `6` | `7` | `8` | `9` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Result | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove | `â ê ô` | `ơ ư` | `ă` | `đ` |
 
 **English words come out as typed.** As soon as a word can't be Vietnamese, you get back the
 keys you typed, so you don't need to switch Telex off for English:
