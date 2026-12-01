@@ -5,10 +5,11 @@
 //! ([`KeyOutcome::WordEnded`]). See research.md, R4, and contracts/core-api.md.
 
 use crate::letter::Letter;
+use crate::marks::{self, MarkOutcome};
+use crate::method::InputMethod;
 use crate::placement;
 use crate::spelling;
-use crate::telex::{self, MarkOutcome, ToneKey};
-use crate::tone::Tone;
+use crate::tone::{Tone, ToneKey};
 
 /// The key frontends pass to [`Engine::process_key`] for Backspace (ASCII BS, U+0008).
 ///
@@ -46,13 +47,18 @@ pub struct Config {
     /// Give back the typed keys for words that can't be Vietnamese (feature 004), so `text`
     /// stays `text`. Default: `true`.
     pub restore: bool,
+    /// The typing method (feature 008). Default: [`InputMethod::Telex`].
+    pub method: InputMethod,
 }
 
 // `Default` is the standard trait for "a sensible starting value". We write it by hand because
 // `#[derive(Default)]` would pick `false` for the `bool`.
 impl Default for Config {
     fn default() -> Self {
-        Config { restore: true }
+        Config {
+            restore: true,
+            method: InputMethod::Telex,
+        }
     }
 }
 
@@ -129,14 +135,14 @@ impl Engine {
         if key == BACKSPACE {
             return self.backspace();
         }
-        if key.is_ascii_alphabetic() {
+        if self.config.method.is_word_key(key) {
             // Feature 004: remember every letter key as typed (FR-001). This lives only as long
             // as the word and is never logged or stored (FR-011, constitution IV).
             self.keys.push(key);
             // `match` on `Mode`: the compiler makes us say what each state does.
             match self.mode {
                 Mode::Normal => {
-                    self.apply_telex(key);
+                    self.apply_key(key);
                     // Feature 007: `uơ` or `ươ`, depending on what follows the `o` now.
                     placement::normalize_uo_horn(&mut self.letters);
                     self.restore_if_hopeless();
@@ -152,12 +158,20 @@ impl Engine {
         }
     }
 
-    /// The 001–003 Telex rules for one letter key in a `Normal` word.
-    fn apply_telex(&mut self, key: char) {
+    /// The 001–003 rules for one word key in a `Normal` word, with the method's key meanings.
+    fn apply_key(&mut self, key: char) {
+        let method = self.config.method;
         // First try the key as a Telex mark on the existing letters. `&mut self.letters`
         // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
         // function asks for automatically ("deref coercion").
-        match telex::mark_key_with_tone(&mut self.letters, key, self.tone) {
+        let outcome = match method.mark_action(key) {
+            Some(action) => {
+                let free_circumflex = method.free_circumflex(self.tone);
+                marks::apply(&mut self.letters, action, free_circumflex)
+            }
+            None => MarkOutcome::NotMark,
+        };
+        match outcome {
             MarkOutcome::Applied => return,
             // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter
             // and the word becomes literal.
@@ -171,7 +185,7 @@ impl Engine {
         // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
         // Each arm is one row of the tone-key table in specs/003-…/data-model.md.
         let has_vowel = placement::tone_position(&self.letters).is_some();
-        match telex::tone_key(key) {
+        match method.tone_key(key) {
             // A new or different tone replaces the current one (002 FR-001, FR-004).
             Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
             // Feature 003: the same tone key again cancels the tone and types the key
@@ -239,11 +253,13 @@ impl Engine {
         let upper = placement::tone_position(&self.letters)
             .and_then(|index| self.letters.get(index))
             .is_some_and(|letter| letter.upper);
-        let tone_key = telex::key_for_tone(self.tone)
+        let method = self.config.method;
+        let tone_key = method
+            .key_for_tone(self.tone)
             .map(|key| if upper { key.to_ascii_uppercase() } else { key });
         self.letters
             .iter()
-            .flat_map(|letter| letter.keys())
+            .flat_map(|&letter| method.letter_keys(letter))
             .chain(tone_key)
             .collect()
     }
@@ -351,7 +367,7 @@ pub fn transform_text(keys: &str) -> String {
 ///
 /// ```
 /// use minuxkey_core::{Config, transform_text_with};
-/// let telex_only = Config { restore: false };
+/// let telex_only = Config { restore: false, ..Config::default() };
 /// assert_eq!(transform_text_with("vieetj", telex_only), "việt");
 /// ```
 pub fn transform_text_with(keys: &str, config: Config) -> String {

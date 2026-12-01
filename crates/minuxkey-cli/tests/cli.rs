@@ -193,3 +193,51 @@ fn non_utf8_argument_is_a_usage_error_not_a_crash() {
     assert_eq!(output.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&output.stderr).contains("--no-restore"));
 }
+
+// ---- Feature 008: --method ----
+
+#[test]
+fn method_vni_types_with_digits() {
+    for args in [&["--method", "vni"][..], &["--method=vni"][..]] {
+        let output = run_with(args, b"tieng61 vie65t\n");
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "tiếng việt\n");
+        assert!(output.status.success(), "exit status: {}", output.status);
+    }
+}
+
+#[test]
+fn method_telex_is_the_default_and_can_be_named() {
+    for args in [&[][..], &["--method", "telex"][..], &["--method=telex"][..]] {
+        let output = run_with(args, b"tieesng 2024\n");
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "tiếng 2024\n");
+    }
+}
+
+#[test]
+fn method_combines_with_no_restore() {
+    let output = run_with(&["--no-restore", "--method", "vni"], b"abc1\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "ábc\n");
+}
+
+#[test]
+fn bad_or_missing_method_is_a_usage_error() {
+    for args in [
+        &["--method", "foo"][..],
+        &["--method"][..],
+        &["--method="][..],
+    ] {
+        let output = run_with(args, b"a1\n");
+        assert_eq!(output.status.code(), Some(2), "args: {args:?}");
+        assert!(output.stdout.is_empty(), "stdin must not be read: {args:?}");
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains("--method"),
+            "usage on stderr: {args:?}"
+        );
+    }
+}
+
+#[test]
+fn help_lists_method() {
+    let output = run_with(&["--help"], b"");
+    assert!(String::from_utf8_lossy(&output.stdout).contains("--method telex|vni"));
+}

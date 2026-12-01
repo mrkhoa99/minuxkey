@@ -31,9 +31,13 @@
 // (see specs/001-telex-letter-marks/contracts/core-api.md).
 mod engine;
 mod letter;
+mod marks;
+mod method;
 mod placement;
 mod spelling;
 mod telex;
 mod tone;
+mod vni;
 
 pub use engine::{BACKSPACE, Config, Engine, KeyOutcome, transform_text, transform_text_with};
+pub use method::InputMethod;

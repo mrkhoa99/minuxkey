@@ -34,7 +34,10 @@ fn bench_process_key(c: &mut Criterion) {
     for (name, restore) in [("process_key", true), ("process_key_no_restore", false)] {
         group.bench_function(name, |b| {
             b.iter(|| {
-                let mut engine = Engine::with_config(Config { restore });
+                let mut engine = Engine::with_config(Config {
+                    restore,
+                    ..Config::default()
+                });
                 for key in INPUT.chars() {
                     // `black_box` stops the optimizer from deleting work whose result is unused.
                     black_box(engine.process_key(black_box(key)));

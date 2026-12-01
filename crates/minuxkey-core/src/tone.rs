@@ -21,6 +21,15 @@ pub(crate) enum Tone {
     DotBelow,
 }
 
+/// What a tone key asks for (feature 002; Telex `s f r x j z`, VNI `1`–`5`, `0`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ToneKey {
+    /// Put this tone on the word.
+    Set(Tone),
+    /// Remove the word's tone.
+    Remove,
+}
+
 impl Tone {
     /// Position of this tone in the rows of [`apply`]'s table (0 = no tone).
     pub(crate) fn index(self) -> usize {

@@ -105,7 +105,7 @@ mod tests {
     fn word(keys: &str) -> Vec<Letter> {
         let mut letters = Vec::new();
         for key in keys.chars() {
-            if telex::mark_key(&mut letters, key) == telex::MarkOutcome::NotMark {
+            if telex::mark_key(&mut letters, key) == crate::marks::MarkOutcome::NotMark {
                 letters.push(Letter::new(key));
             }
         }

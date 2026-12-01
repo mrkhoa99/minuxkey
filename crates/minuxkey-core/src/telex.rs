@@ -1,212 +1,51 @@
-//! Telex rules: which key turns which letter(s) into a Vietnamese letter.
+//! Telex keys: which letter keys are mark keys and tone keys.
 //!
-//! A mark key (`w`, a repeated `a`/`e`/`o`, `d`) changes one target letter (or the `uo` pair).
-//! 001 used only the letter right before the key; feature 007 adds *free placement*: the mark can
-//! go to a matching letter anywhere in the word's vowel group (specs/007-…/research.md, R1).
+//! A mark key (`w`, a repeated `a`/`e`/`o`, `d`) asks for a [`MarkAction`]; *where* the mark goes
+//! (free placement, 007) is decided in [`crate::marks`], shared with VNI (feature 008).
 
 use crate::letter::{Letter, Mark};
-use crate::placement;
-use crate::spelling;
-use crate::tone::Tone;
+use crate::marks::MarkAction;
+#[cfg(test)]
+use crate::marks::{self, MarkOutcome};
+use crate::tone::{Tone, ToneKey};
 
-/// What happened when a key was tried as a Telex letter mark.
+/// The mark a Telex key asks for, or `None` if the key is not a mark key.
 ///
-/// Why an enum and not a `bool`? A `bool` can only say yes/no, and a reader has to remember
-/// what `true` means at each call site. Named variants say it in the code, and when feature 003
-/// adds a third outcome (`Cancelled`), the compiler points at every `match` that must handle it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum MarkOutcome {
-    /// The key added a letter mark (`a` + `a` → `â`).
-    Applied,
-    /// The key's mark was already there and has been removed (feature 003: `aaa` → `aa`).
-    /// The caller adds the key as a plain letter.
-    Cancelled,
-    /// The key is not a mark for the end of this word; the caller decides what to do with it.
-    NotMark,
-}
-
-/// Where a mark key could put its mark: one letter, or the `u o` pair (`ươ`).
-///
-/// `mark_key` builds an ordered list of these *candidates* and picks one (research R1). Indices
-/// point into the word's letters.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Target {
-    /// The letter at this index gets this mark.
-    Single(usize, Mark),
-    /// The `u` at this index and the `o` right after it both get a horn.
-    UoPair(usize),
-}
-
-impl Target {
-    /// Applies the mark to `letters`, or removes it if it is already there (003's toggle).
-    fn try_apply(self, letters: &mut [Letter]) -> MarkOutcome {
-        match self {
-            Target::Single(index, mark) => {
-                // `get_mut` returns `None` instead of panicking for an index out of range.
-                let Some(letter) = letters.get_mut(index) else {
-                    return MarkOutcome::NotMark;
-                };
-                if letter.mark == Mark::None {
-                    letter.mark = mark;
-                    MarkOutcome::Applied
-                } else if letter.mark == mark {
-                    letter.mark = Mark::None;
-                    MarkOutcome::Cancelled
-                } else {
-                    // Some other mark (`â` + `w`): not this key's letter.
-                    MarkOutcome::NotMark
-                }
-            }
-            Target::UoPair(index) => {
-                // A slice pattern on the two letters: `[u, o]` binds both as `&mut Letter`.
-                let Some([u, o]) = letters.get_mut(index..index + 2) else {
-                    return MarkOutcome::NotMark;
-                };
-                match (u.mark, o.mark) {
-                    (Mark::None, Mark::None) => {
-                        u.mark = Mark::Horn;
-                        o.mark = Mark::Horn;
-                        MarkOutcome::Applied
-                    }
-                    // `ư` typed first (`uwo` + `w`): the `o` completes `ươ`.
-                    (Mark::Horn, Mark::None) => {
-                        o.mark = Mark::Horn;
-                        MarkOutcome::Applied
-                    }
-                    // `ươ` or `uơ` already: remove both horns (`uoww` → `uow`, `uwoww` → `uow`).
-                    (_, Mark::Horn) => {
-                        u.mark = Mark::None;
-                        o.mark = Mark::None;
-                        MarkOutcome::Cancelled
-                    }
-                    _ => MarkOutcome::NotMark,
-                }
-            }
-        }
+/// Case-insensitive: `W` works like `w`. The case of the result comes from each letter's own
+/// `upper` field.
+pub(crate) fn mark_action(key: char) -> Option<MarkAction> {
+    // Shadowing: a new `key` (lowercased) hides the parameter for the rest of the function.
+    let key = key.to_ascii_lowercase();
+    match key {
+        // A repeated vowel: only that vowel takes the circumflex (`aa` → `â`, never `ê`).
+        'a' | 'e' | 'o' => Some(MarkAction::Circumflex(Some(key))),
+        'w' => Some(MarkAction::HornOrBreve),
+        'd' => Some(MarkAction::Stroke),
+        _ => None,
     }
 }
 
-/// The mark key's candidate right before it: the 001 rules (the letter before the key, or the
-/// `u o` pair ending there). `None` if the key can't mark that letter.
-fn adjacent_target(letters: &[Letter], key: char) -> Option<Target> {
-    let last = letters.len().checked_sub(1)?;
-    let prev = letters.get(last)?;
-    // `u o` + `w` → the pair, except after `q`, where the `u` belongs to `qu` and only the `o`
-    // takes the horn (`quow` → `quơ`). `matches!` with a guard tests a shape and a condition.
-    if key == 'w' && prev.base == 'o' && last >= 1 {
-        let before = letters.get(last - 1).map(|letter| letter.base);
-        let after_q = matches!(letters, [.., q, _, _] if q.base == 'q');
-        if before == Some('u') && !after_q {
-            return Some(Target::UoPair(last - 1));
-        }
-    }
-    let mark = match (prev.base, key) {
-        ('a', 'a') | ('e', 'e') | ('o', 'o') => Mark::Circumflex,
-        ('d', 'd') => Mark::Stroke,
-        ('a', 'w') => Mark::Breve,
-        ('o', 'w') | ('u', 'w') => Mark::Horn,
-        _ => return None,
-    };
-    Some(Target::Single(last, mark))
-}
-
-/// Free placement (feature 007): the other letters of the word's vowel group that `key` could
-/// mark, from last to first. The vowel group (002) already skips the `u` of `qu…` and the `i` of
-/// `gi…`, so `qua` + `w` never horns that `u`.
-///
-/// `free_circumflex`: whether a repeated vowel may reach back over consonants. The engine allows
-/// it only before a tone key was typed (maintainer's decision in 007: `express`, `sense` and
-/// `bansa` stay English or split; `tienes` → `tiến` still works).
-fn free_targets(letters: &[Letter], key: char, free_circumflex: bool) -> Vec<Target> {
-    let mut targets = Vec::new();
-    let Some(group) = placement::first_vowel_group(letters) else {
-        return targets;
-    };
-    let base = |index: usize| letters.get(index).map(|letter| letter.base);
-    if key == 'w' {
-        // A `u o` pair inside the group (`duong` + `w` → `đương`).
-        for index in group.clone() {
-            if base(index) == Some('u') && base(index + 1) == Some('o') && index + 1 < group.end {
-                targets.push(Target::UoPair(index));
-            }
-        }
-    }
-    // `.rev()` walks the range backwards: the vowel nearest the key first.
-    for index in group.rev() {
-        let mark = match (base(index), key) {
-            (Some('a'), 'w') => Mark::Breve,
-            (Some('o' | 'u'), 'w') => Mark::Horn,
-            // A repeated vowel puts a circumflex on the same vowel (`tiene` → `tiên`).
-            (Some(vowel), 'a' | 'e' | 'o') if vowel == key && free_circumflex => Mark::Circumflex,
-            _ => continue,
-        };
-        targets.push(Target::Single(index, mark));
-    }
-    // `d` only ever marks the word's first letter: `đ` only starts a syllable (research R5).
-    if key == 'd' && base(0) == Some('d') {
-        targets.push(Target::Single(0, Mark::Stroke));
-    }
-    targets
-}
-
-// Used by unit tests (here and in `placement`/`spelling`) to build words; the engine passes
-// the word's tone through `mark_key_with_tone`.
+// Used by unit tests (here and in `placement`/`spelling`) to build words the Telex way.
 #[cfg(test)]
 /// Tries to use `key` as a Telex mark on a word that has no tone yet.
 ///
-/// `letters: &mut [Letter]` is a *mutable borrow of a slice*: a view into the engine's
-/// `Vec<Letter>` that lets us change existing letters but not add or remove any.
+/// `letters: &mut [Letter]` is a *mutable borrow of a slice*: a view into a `Vec<Letter>` that
+/// lets us change existing letters but not add or remove any.
 pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
-    mark_key_with_tone(letters, key, Tone::None)
-}
-
-/// Tries to use `key` as a Telex mark on the word, whose current tone is `tone`.
-pub(crate) fn mark_key_with_tone(letters: &mut [Letter], key: char, tone: Tone) -> MarkOutcome {
-    // Case-insensitive matching: `Letter::base` is always lowercase, so we lowercase the key too
-    // (shadowing). The case of the result comes from each letter's own `upper` field.
-    let key = key.to_ascii_lowercase();
-    let adjacent = adjacent_target(letters, key);
-
-    // The candidates in order: the letter before the key (001), then free targets (007).
-    // `Option::into_iter` yields zero or one item, so it can start a `Vec`.
-    let mut candidates: Vec<Target> = adjacent.into_iter().collect();
-    for target in free_targets(letters, key, tone == Tone::None) {
-        if !candidates.contains(&target) {
-            candidates.push(target);
-        }
-    }
-
-    // Try each on a copy: a cancel (the mark is already there) wins at once; an applied mark is
-    // kept only if the word could still be Vietnamese (`xua` + `w`: `xuă` no, `xưa` yes).
-    for target in &candidates {
-        let mut copy = letters.to_vec();
-        match target.try_apply(&mut copy) {
-            MarkOutcome::Cancelled => {
-                letters.copy_from_slice(&copy);
-                return MarkOutcome::Cancelled;
-            }
-            MarkOutcome::Applied if spelling::could_become_valid(&copy) => {
-                letters.copy_from_slice(&copy);
-                return MarkOutcome::Applied;
-            }
-            _ => {}
-        }
-    }
-    // Nothing keeps the word Vietnamese: fall back to the letter before the key, exactly as in
-    // 001–006 (`bao` + `w` → `baơ`), so non-words typed with restore off behave as before.
-    match adjacent {
-        Some(target) => target.try_apply(letters),
+    match mark_action(key) {
+        Some(action) => marks::apply(letters, action, true),
         None => MarkOutcome::NotMark,
     }
 }
 
-/// What a Telex tone key asks for (feature 002).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum ToneKey {
-    /// `s f r x j`: put this tone on the word.
-    Set(Tone),
-    /// `z`: remove the word's tone.
-    Remove,
+/// The Telex key that adds `letter`'s mark after its base key: `ơ` → `w`, `â` → `a`, `đ` → `d`.
+pub(crate) fn key_for_mark(letter: Letter) -> Option<char> {
+    match letter.mark {
+        Mark::None => None,
+        // `aa`, `ee`, `oo`, `dd`: the letter's own key again.
+        Mark::Circumflex | Mark::Stroke => Some(letter.base),
+        Mark::Breve | Mark::Horn => Some('w'),
+    }
 }
 
 /// Maps a key to its tone meaning, or `None` if it is not a tone key.
