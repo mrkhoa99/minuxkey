@@ -1,0 +1,8 @@
+# Keep every text file LF in the working tree on every system, including Windows checkouts,
+# so formatting checks and text comparisons see the same bytes everywhere (spec 006, R6).
+* text=auto eol=lf
+
+# Binary files: never convert.
+*.tiff binary
+*.png binary
+*.pdf binary
