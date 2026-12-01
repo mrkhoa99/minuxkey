@@ -99,3 +99,20 @@ Found while generating tasks:
   consonant is nearly always `oa`/`oe`/`uy`, which rule 4 handles first. So rule 5's test cases
   are synthetic (`cuinf → cuìn`). The rule still matters for junk input.
 - Every example in the tables was walked through the rules by hand before it was written down.
+
+## Step 5 — `/speckit-analyze` (2026-12-01)
+
+Result: **0 CRITICAL**, 1 HIGH, 2 MEDIUM, 3 LOW, with 100% coverage (18 requirements, 14 tasks).
+That's fewer findings than 001 (1 CRITICAL, 2 HIGH), largely because the examples were checked
+by hand during planning. We fixed the top 5:
+
+| ID | Issue | Fix |
+|---|---|---|
+| C1 (HIGH) | `expect(dead_code)` on `Letter::to_char_with` would itself fail clippy: T002 makes it live via `to_char` | Dead-code note now lists exactly which items get `expect` |
+| I1 | Spec named the wrong rule for `toàn`, `hoàng`, `quyết`, `ngoài`, `xoáy`, `khuỷu` (outputs right, labels wrong) | Rules 4–6 rewritten; rules 5 and 6 (3 vowels) say that only non-words reach them |
+| I2 | SC-002 demanded "real words" for every rule, but rule 5 has none | SC-002 allows synthetic entries for rules that only non-words reach |
+| I3 | Plan/quickstart named one `TONES` table; tasks use four | Names aligned |
+| I4 | T004/T005 marked parallel `[P]` but edit the same file | `[P]` removed |
+
+Lesson: **the C1-style lint trap appeared again** (001 had C1/C2 for `unwrap` and `missing_docs`).
+Lint suppressions that *expect* a warning are precise but strict. Analysis now checks them as a habit.

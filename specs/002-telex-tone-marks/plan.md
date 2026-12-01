@@ -23,8 +23,8 @@ used to count tone marks via NFD), `criterion`. No new crates.
 
 **Storage**: N/A.
 
-**Testing**: `cargo test --workspace`. New table `TONES` in `tests/telex_table.rs` (≥ 60 words,
-SC-002), a 120-entry render test (SC-001), placement unit tests per rule, a new property
+**Testing**: `cargo test --workspace`. Four new tables in `tests/telex_table.rs`:
+`TONE_KEYS`, `PLACEMENT`, `CHANGE_REMOVE`, `TONE_CASE` (≥ 60 entries together, SC-002), a 120-entry render test (SC-001), placement unit tests per rule, a new property
 "≤ 1 tone mark per word" (SC-004). All 001 tests unchanged (SC-003).
 
 **Target Platform**: any (no OS APIs).
@@ -86,7 +86,7 @@ crates/minuxkey-core/
 │   ├── telex.rs          # + tone_key(char) -> Option<ToneKey>
 │   └── engine.rs         # + tone: Tone field; tone keys in process_key; render with tone
 ├── tests/
-│   ├── telex_table.rs    # + TONES table (≥ 60 words), CHANGE_REMOVE, TONE_CASE tables
+│   ├── telex_table.rs    # + TONE_KEYS, PLACEMENT, CHANGE_REMOVE, TONE_CASE (≥ 60 total)
 │   └── properties.rs     # + at most one tone mark per word
 └── benches/process_key.rs  # + toned words
 ```

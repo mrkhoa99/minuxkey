@@ -60,7 +60,7 @@ Each decision has a **Rust concept** note, as in 001.
 | Rule 5 vs 6 | "Final consonant" = any letter after the group | `toàn` (5), `mùa` (6) |
 | Groups of 4+ vowels (junk) | Rule 6's "middle" means index 1 of the group | No real word; just must not panic |
 
-All examples go into the `TONES` table.
+All examples go into the `PLACEMENT` table (T005).
 
 ## R5 — Tone keys in the engine
 

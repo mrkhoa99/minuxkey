@@ -21,7 +21,8 @@ PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties
 Expected:
 - All 001 tests pass unchanged (SC-003).
 - The tone render test covers all 120 toned vowels (SC-001).
-- The `TONES` table has ≥ 60 words covering every row in
+- The four tone tables (`TONE_KEYS`, `PLACEMENT`, `CHANGE_REMOVE`, `TONE_CASE`) have ≥ 60
+  entries together, covering every row in
   [data-model.md → Rule walkthrough](data-model.md#rule-walkthrough-examples) and every spec edge case (SC-002).
 - The property "≤ 1 tone mark per word" holds for 10,000 inputs (SC-004).
 

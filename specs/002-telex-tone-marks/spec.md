@@ -59,17 +59,22 @@ follows that group never carry the tone:
    vowel candidate, **unless** it is the only vowel (`gì`, `gí`).
 2. If a vowel carries a letter mark (`ă â ê ô ơ ư`), the tone goes on it. In `ươ` it goes on `ơ`.
 3. If only one vowel remains, the tone goes on it.
-4. New-style pairs `oa`, `oe`, `uy`: the tone goes on the **second** vowel (`hoà`, `hoè`, `thuý`).
-5. If the vowels are followed by a final consonant, the tone goes on the **last** vowel
-   (`toàn`, `hoàng`, `quyết`).
+4. New-style pairs `oa`, `oe`, `uy` (the group's first two vowels): the tone goes on the
+   **second** vowel, with or without a final consonant (`hoà`, `hoè`, `thuý`, `toàn`, `hoàng`,
+   and three-vowel groups `ngoài`, `xoáy`, `khuỷu`).
+5. If the vowels are followed by a final consonant, the tone goes on the **last** vowel.
+   Real words almost never reach this rule: unmarked vowel pairs before a final consonant are
+   `oa`/`oe`/`uy` (rule 4) or carry a mark (rule 2, e.g. `quyết`). It exists so that any typed
+   letters get a predictable result (`cuinf` → `cuìn`).
 6. Otherwise (no final consonant): with two vowels the tone goes on the **first** (`mùa`, `mái`,
-   `kìa`); with three vowels it goes on the **middle** one (`ngoài`, `xoáy`, `khuỷu`).
+   `kìa`); with three or more it goes on the **middle** one (again only reached by non-words;
+   real three-vowel groups are handled by rules 2 and 4).
 
 **Acceptance Scenarios**:
 
 1. **Given** an empty word, **When** the user types `h`, `o`, `a`, `f`, **Then** the word is `hoà` (rule 4).
 2. **Given** an empty word, **When** the user types `m`, `u`, `a`, `f`, **Then** the word is `mùa` (rule 6).
-3. **Given** an empty word, **When** the user types `t`, `o`, `a`, `n`, `f`, **Then** the word is `toàn` (rule 5).
+3. **Given** an empty word, **When** the user types `t`, `o`, `a`, `n`, `f`, **Then** the word is `toàn` (rule 4, even with a final consonant).
 4. **Given** an empty word, **When** the user types `q`, `u`, `a`, `s`, **Then** the word is `quá` (rule 1).
 5. **Given** an empty word, **When** the user types `g`, `i`, `a`, `f`, **Then** the word is `già` (rule 1); and `g`, `i`, `f` gives `gì`.
 6. **Given** the word `mú` (typed `m`, `u`, `s`), **When** the user types `a`, **Then** the word becomes `múa`; **and given** `hó` (typed `h`, `o`, `s`), **When** the user types `a`, **Then** it becomes `hoá`, because the tone moves to follow rule 4.
@@ -181,8 +186,10 @@ this story makes sure nothing regresses.
 ### Measurable Outcomes
 
 - **SC-001**: All 120 toned vowels (12 vowels × 5 tones × lower/upper case) render correctly.
-- **SC-002**: A published table of at least 60 real Vietnamese words, covering every placement rule
-  and every edge case above, produces the expected spelling for 100% of entries.
+- **SC-002**: A published table of at least 60 entries, covering every placement rule and every
+  edge case above, produces the expected spelling for 100% of entries. Entries are real
+  Vietnamese words wherever a rule is reachable by real words; rules that only non-words reach
+  (rule 5, rule 6 with three vowels) use synthetic entries.
 - **SC-003**: Every feature 001 test case still passes unchanged.
 - **SC-004**: 10,000 random key sequences produce no failure, and every output is valid standard
   Unicode text that never contains more than one tone mark per word.
