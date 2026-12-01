@@ -63,6 +63,36 @@ in a terminal, which handles the real Backspace key itself, so type `\b` instead
 
 Run the tests: `cargo test --workspace`.
 
+## Use it on macOS
+
+MinuxKey runs as a real macOS input method (macOS 13+). It is built from source for now; a signed
+download comes with the "Packaging & installers" roadmap item.
+
+**Install** (needs Rust and the Xcode Command Line Tools, `xcode-select --install`):
+
+```bash
+scripts/macos/install.sh
+```
+
+Then, once: System Settings → Keyboard → Text Input → Input Sources → Edit… → **+** →
+Vietnamese → **MinuxKey** → Add. Pick **MinuxKey** in the input menu in the menu bar.
+MinuxKey adds its own **VI**/**EN** icon to the menu bar.
+
+**Use**: type Telex in any app. The word you're typing is underlined until it's finished.
+Press and release **⌃⇧** (Control+Shift, no other key), or choose "Turn Vietnamese Off" in the
+VI/EN icon's menu, to switch to English (icon **EN**) and back. The choice is remembered across
+apps and restarts.
+
+**Update**: pull, run `scripts/macos/install.sh` again, then switch to another input source and
+back. If the input menu still shows old names, run `killall TextInputMenuAgent` (it restarts
+by itself) or log out and in.
+
+**Uninstall**: `scripts/macos/uninstall.sh`, then remove the two MinuxKey entries from Input Sources.
+
+**Privacy**: MinuxKey never logs, stores or sends what you type. It stores one setting, the
+on/off mode. macOS turns third-party input methods off in password fields, so passwords never
+reach it.
+
 ## Goals
 
 - Telex and VNI typing, Unicode (NFC) output, old/new tone placement styles
