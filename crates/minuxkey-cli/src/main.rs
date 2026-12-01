@@ -49,12 +49,15 @@ fn main() -> ExitCode {
         match arg.to_str() {
             Some("--no-restore") => config.restore = false,
             Some("-h" | "--help") => {
-                println!("{USAGE}");
+                // `println!` would panic if stdout is closed (`--help | true`); `writeln!`
+                // returns the error instead, and a closed reader is not our problem.
+                let _ = writeln!(io::stdout().lock(), "{USAGE}");
                 return ExitCode::SUCCESS;
             }
             _ => {
-                // Exit code 2 is the Unix convention for "wrong usage".
-                eprintln!("{USAGE}");
+                // Exit code 2 is the Unix convention for "wrong usage". `let _ =` ignores a
+                // failed write: we exit with the usage error either way.
+                let _ = writeln!(io::stderr().lock(), "{USAGE}");
                 return ExitCode::from(2);
             }
         }

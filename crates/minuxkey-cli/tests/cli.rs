@@ -174,12 +174,16 @@ fn help_prints_usage_and_exits_0() {
 
 #[test]
 fn unknown_argument_is_a_usage_error() {
-    let output = run_with(&["--bogus"], b"text\n");
+    // Empty input: the program exits without reading stdin, so writing to it could race
+    // with the pipe closing (EPIPE) and fail the test helper.
+    let output = run_with(&["--bogus"], b"");
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8_lossy(&output.stderr).contains("--no-restore"));
 }
 
+// `#[cfg(unix)]` compiles this test only on Unix-like systems (macOS, Linux): the raw-bytes
+// `OsStr` it needs doesn't exist on Windows, where arguments are UTF-16.
 #[cfg(unix)]
 #[test]
 fn non_utf8_argument_is_a_usage_error_not_a_crash() {

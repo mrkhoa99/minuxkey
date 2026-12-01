@@ -519,7 +519,9 @@ const RESTORE: &[(&str, &str)] = &[
     ("tieex\u{8}t", "tixt"), // `tĩ` is remembered as `tix`; `tĩt` is invalid
     ("fix\u{8}", "fi"),      // still literal after Backspace
     ("fix\u{8}s", "fis"),
-    ("text\u{8}", "tẽ"),      // never restored: `tẽ` is valid
+    ("text\u{8}", "tẽ"), // never restored: `tẽ` is valid
+    ("thuowr", "thưở"),  // stopgap: `ươ` accepted with no final until roadmap 007 (not `thuowr`)
+    ("huow", "hươ"),
     ("VIEETJ\u{8}", "VIEEJ"), // `VIỆ` is incomplete; the rebuilt tone key follows the word's case
 ];
 
@@ -815,6 +817,9 @@ const VIETNAMESE_WORDS: &[(&str, &str)] = &[
     ("Quynhf", "Quỳnh"),
     ("quyts", "quýt"),
     ("quyjt", "quỵt"),
+    ("quow", "quơ"),
+    ("quowr", "quở"),
+    ("quowf", "quờ"),
     ("VIEETJ", "VIỆT"),
     ("Nguowif", "Người"),
     ("DDUOWCJ", "ĐƯỢC"),

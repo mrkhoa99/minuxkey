@@ -37,8 +37,13 @@ pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
     // never changes: the FIRST key's case wins (FR-003): `Aa` → `Â`, `aA` → `â`.
     let key = key.to_ascii_lowercase();
 
+    // After `q`, the `u` belongs to the consonant `qu`, so rule 1 doesn't apply and the last-letter
+    // rule horns only the `o`: `quow` → `quơ`, `quowr` → `quở` (UniKey does the same; found in
+    // the 004 review). `matches!` with a guard (`if ...`) tests the shape and a condition at once.
+    let after_q = matches!(&*letters, [.., q, _, _] if q.base == 'q');
+
     // Rule 1: `u` `o` + `w` → `ươ` (both vowels get a horn).
-    if key == 'w' {
+    if key == 'w' && !after_q {
         // A *slice pattern*: `[.., u, o]` matches when the slice has at least two elements
         // and binds the last two (as `&mut Letter`, because the slice is `&mut`).
         if let [.., u, o] = letters {
@@ -176,6 +181,16 @@ mod tests {
         assert_eq!(mark_key(&mut letters, 'a'), MarkOutcome::Applied); // â
         assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::NotMark); // â + w: Breve ≠ Circumflex
         assert_eq!(letters[0].mark, Mark::Circumflex);
+    }
+
+    #[test]
+    fn after_q_uo_w_horns_only_the_o() {
+        let mut letters = word("quo");
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Applied);
+        assert_eq!((letters[1].mark, letters[2].mark), (Mark::None, Mark::Horn));
+        // The same key again cancels it, as for any last-letter mark.
+        assert_eq!(mark_key(&mut letters, 'w'), MarkOutcome::Cancelled);
+        assert_eq!(letters[2].mark, Mark::None);
     }
 
     #[test]

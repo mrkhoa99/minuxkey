@@ -8,7 +8,8 @@
 //! The checks work on the word rendered **lowercase and without tone** (`"tiêng"`), so the
 //! tables can be written as plain text.
 
-use crate::letter::{Letter, Mark};
+use crate::letter::Letter;
+use crate::telex::{self, MarkOutcome};
 use crate::tone::Tone;
 
 // `&'static [&'static str]`: a slice of string slices, all compiled into the program.
@@ -37,12 +38,18 @@ struct Nucleus {
     closed: bool,
 }
 
-/// Shorthand constructor so the table below stays one entry per line.
+/// Shorthand constructor so the table below stays short.
+///
+/// `const fn` means the compiler can run this function while compiling, so it can be used to
+/// build the `const NUCLEI` table (a plain `fn` can't be called in a `const`).
 const fn n(text: &'static str, open: bool, closed: bool) -> Nucleus {
     Nucleus { text, open, closed }
 }
 
-/// Vowel combinations (data-model.md, "Nuclei"). `O` = open, `C` = closed.
+/// Vowel combinations (data-model.md, "Nuclei").
+///
+/// `#[rustfmt::skip]` tells `cargo fmt` to leave this item alone: it would otherwise put each
+/// entry on its own line (60 lines instead of 20).
 #[rustfmt::skip]
 const NUCLEI: &[Nucleus] = &[
     // One vowel. `ă`, `â` need a final. `y` takes one after `qu` (`quýt`, `Quỳnh`).
@@ -57,7 +64,10 @@ const NUCLEI: &[Nucleus] = &[
     n("ôi", true, false), n("ơi", true, false), n("oo", false, true), n("ua", true, false),
     n("uâ", false, true), n("uê", true, true), n("ui", true, false), n("uô", false, true),
     n("uơ", true, false), n("uy", true, true), n("ưa", true, false), n("ưi", true, false),
-    n("ươ", false, true), n("ưu", true, false),
+    // `ươ` is open only as a stopgap: Telex always makes `uo` + `w` into `ươ`, so `thuở` and `huơ`
+    // can only be typed as `thưở`, `hươ`. Without this they would be restored to the raw keys.
+    // Remove when free placement (roadmap 007) can horn only the `o`.
+    n("ươ", true, true), n("ưu", true, false),
     // Three vowels.
     n("iêu", true, false), n("yêu", true, false), n("oai", true, false), n("oao", true, false),
     n("oay", true, false), n("oeo", true, false), n("uây", true, false), n("uôi", true, false),
@@ -142,39 +152,16 @@ fn render(letters: &[Letter]) -> String {
 }
 
 /// The word as it is, plus each form the *next* key could give it with a letter mark.
+///
+/// Each mark key is tried with the real Telex rule (`telex::mark_key`) on a copy, so this can
+/// never disagree with what typing would do (`uo` + `w` → `ươ`, but `quo` + `w` → `quơ`).
 fn variants(letters: &[Letter]) -> Vec<String> {
     let mut out = vec![render(letters)];
-    let mut with_mark = |index: usize, marks: &[Mark]| {
-        for &mark in marks {
-            let mut copy = letters.to_vec();
-            if let Some(letter) = copy.get_mut(index) {
-                letter.mark = mark;
-            }
-            // `uo` + `w` marks both letters (001 rule 1).
-            if index > 0 && mark == Mark::Horn && copy.get(index).is_some_and(|l| l.base == 'o') {
-                if let Some(u) = copy.get_mut(index - 1).filter(|u| u.base == 'u') {
-                    u.mark = Mark::Horn;
-                    out.push(render(&copy));
-                    if let Some(u) = copy.get_mut(index - 1) {
-                        u.mark = Mark::None;
-                    }
-                }
-            }
+    for key in ['a', 'e', 'o', 'w', 'd'] {
+        // `to_vec` copies the letters (`Letter` is `Copy`), so the engine's word is untouched.
+        let mut copy = letters.to_vec();
+        if telex::mark_key(&mut copy, key) == MarkOutcome::Applied {
             out.push(render(&copy));
-        }
-    };
-    // `split_last` gives the last letter and the rest, or `None` for an empty word.
-    if let Some((last, rest)) = letters.split_last() {
-        let index = rest.len();
-        if last.mark == Mark::None {
-            match last.base {
-                'a' => with_mark(index, &[Mark::Circumflex, Mark::Breve]),
-                'e' => with_mark(index, &[Mark::Circumflex]),
-                'o' => with_mark(index, &[Mark::Circumflex, Mark::Horn]),
-                'u' => with_mark(index, &[Mark::Horn]),
-                'd' => with_mark(index, &[Mark::Stroke]),
-                _ => {}
-            }
         }
     }
     out
@@ -183,7 +170,6 @@ fn variants(letters: &[Letter]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::telex::{self, MarkOutcome};
 
     /// Builds letters the way the engine does (Telex marks, then plain letters).
     fn word(keys: &str) -> Vec<Letter> {

@@ -148,3 +148,31 @@ More Rust concepts (missed in step 4, flagged by the review):
   rejects.
 - **`OsString` vs `String`.** Command-line arguments are raw OS strings and may not be UTF-8.
   `args()` converts each one and panics if it can't; `args_os()` hands them over as they are.
+
+## Step 6 — second code review (2026-12-01)
+
+6 findings. Fixed:
+- **`quở`, `quờ`, `quơ` now type correctly.** After `q`, `uo` + `w` horns only the `o`, as in
+  UniKey (the `u` belongs to `qu`). `thuở`/`huơ` still give `thưở`/`hươ`. Restore had made these
+  worse (raw keys), so open `ươ` is accepted as a **stopgap** until roadmap 007.
+- **Spelling variants now come from the real Telex rule.** `variants()` used to copy the mark
+  rules by hand and got `ưo` + `w` wrong. Now it runs `telex::mark_key` on a copy for each mark
+  key, so the spelling check can never disagree with typing.
+- **`--help | true` panicked** (`println!` panics on a closed stdout). Usage is now written with
+  `writeln!`, and a failed write is ignored.
+- **A test could race**: `--bogus` exits without reading stdin, so writing input to it could hit a
+  closed pipe. It now sends no input.
+
+Not fixed: `Config` literals in tests and the bench list every field and will need `..` or a new
+field when roadmap 012 adds settings. The compiler will point at each one.
+
+More Rust concepts:
+- **`const fn`**: a function the compiler can run at compile time, so it can build a `const`
+  table (`n(...)` in `NUCLEI`).
+- **`#[rustfmt::skip]`**: tells `cargo fmt` not to reformat one item (the compact vowel table).
+- **`#[cfg(unix)]`**: compile an item only on some platforms (the non-UTF-8 argument test).
+- **`matches!` with a guard**: `matches!(&*letters, [.., q, _, _] if q.base == 'q')` checks a
+  slice shape and a condition in one expression. `&*letters` re-borrows the `&mut` slice as a
+  shared one just for the check.
+- **`println!` vs `writeln!`**: the macros that print to the terminal panic on write errors; `writeln!`
+  to a handle returns an `io::Result` the caller can decide about.
