@@ -1,0 +1,26 @@
+[package]
+name = "minuxkey-core"
+description = "Platform-independent Vietnamese input engine (Telex) for MinuxKey"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+# No runtime dependencies on purpose (constitution, principle I).
+[dependencies]
+
+# Test-only crates; never shipped in the library.
+[dev-dependencies]
+criterion = "0.7.0"
+proptest = "1.11.0"
+unicode-normalization = "0.1.26"
+
+[lints]
+workspace = true
+
+# `harness = false`: criterion provides its own `main` instead of the built-in test runner.
+[[bench]]
+name = "process_key"
+harness = false

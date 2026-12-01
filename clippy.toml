@@ -1,0 +1,3 @@
+# Tests may use unwrap/expect; production code may not (constitution, principle V).
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

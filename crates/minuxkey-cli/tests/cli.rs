@@ -1,0 +1,69 @@
+//! End-to-end tests: run the real `minuxkey-cli` binary with piped input
+//! (specs/001-telex-letter-marks/contracts/cli.md).
+
+// clippy.toml's `allow-expect-in-tests` covers `#[test]` functions, but not helpers like
+// `run` below. In test code, failing to start the binary should abort the test, so `expect`
+// is the right tool here. A `reason` documents why the lint is allowed.
+#![allow(
+    clippy::expect_used,
+    reason = "test helper: setup failures should abort the test"
+)]
+
+use std::io::Write;
+use std::process::{Command, Output, Stdio};
+
+/// Runs the binary, writes `input` to its stdin, closes stdin (end of input), and waits.
+fn run(input: &[u8]) -> Output {
+    // Cargo sets `CARGO_BIN_EXE_<name>` for integration tests: the path of the built binary.
+    let mut child = Command::new(env!("CARGO_BIN_EXE_minuxkey-cli"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("failed to start minuxkey-cli");
+
+    // `take()` moves the stdin handle out of `child`; when it is dropped at the end of this
+    // statement the pipe closes, which the program sees as end of input.
+    child
+        .stdin
+        .take()
+        .expect("stdin is piped")
+        .write_all(input)
+        .expect("failed to write stdin");
+
+    child
+        .wait_with_output()
+        .expect("failed to wait for minuxkey-cli")
+}
+
+#[test]
+fn transforms_each_line_as_in_the_contract() {
+    let output = run(b"ddaau\nCHAAN\nddi hocj\nnguowif\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "đâu\nCHÂN\nđi hocj\nngươif\n"
+    );
+    assert!(output.status.success(), "exit status: {}", output.status);
+    assert!(output.stderr.is_empty(), "stderr: {:?}", output.stderr);
+}
+
+#[test]
+fn last_line_without_newline_is_still_transformed() {
+    let output = run(b"dduowng");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "đương\n");
+    assert!(output.status.success());
+}
+
+#[test]
+fn empty_input_exits_cleanly_with_no_output() {
+    let output = run(b"");
+    assert!(output.stdout.is_empty());
+    assert!(output.status.success());
+}
+
+#[test]
+fn invalid_utf8_input_fails_with_message_on_stderr() {
+    let output = run(&[0xff, b'\n']);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(!output.stderr.is_empty());
+}

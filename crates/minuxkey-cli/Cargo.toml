@@ -1,0 +1,21 @@
+[package]
+name = "minuxkey-cli"
+description = "Command-line demo of the MinuxKey Vietnamese input engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "minuxkey-cli"
+path = "src/main.rs"
+
+[dependencies]
+# A path dependency on the workspace's own engine crate.
+minuxkey-core = { path = "../minuxkey-core" }
+
+[lints]
+workspace = true

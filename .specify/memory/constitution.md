@@ -1,5 +1,12 @@
 <!--
-Sync Impact Report
+Sync Impact Report (1.0.1, 2026-12-01)
+==================
+Version change: 1.0.0 → 1.0.1 (PATCH: clarification)
+Modified: Technology Constraints — MSRV is declared via `rust-version` in Cargo.toml;
+  `rust-toolchain.toml` tracks the stable channel (idiomatic Rust; found by /speckit-analyze D2).
+Templates: no changes required.
+
+Sync Impact Report (1.0.0)
 ==================
 Version change: (template) → 1.0.0
 Modified principles: n/a (initial ratification)
@@ -119,7 +126,8 @@ Rationale: the project is also a reference for using Spec Kit on a real Rust cod
 
 ## Technology Constraints
 
-- Language: Rust, stable channel, edition 2024; MSRV pinned in `rust-toolchain.toml`.
+- Language: Rust, stable channel, edition 2024. `rust-toolchain.toml` MUST select the stable
+  channel; the MSRV MUST be declared as `rust-version` in the workspace `Cargo.toml`.
 - Layout: a Cargo workspace. `crates/minuxkey-core` (engine), plus one crate per platform
   frontend (e.g. `crates/minuxkey-macos`, `crates/minuxkey-windows`, `crates/minuxkey-linux`)
   and optional shared crates (config, settings UI) added only when a spec requires them.
@@ -154,4 +162,4 @@ Rationale: the project is also a reference for using Spec Kit on a real Rust cod
 - Reviewers MUST check principles II (tests), IV (privacy/unsafe), and V (lint/idioms) on
   every pull request.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.0.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01

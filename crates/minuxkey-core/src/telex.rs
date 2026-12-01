@@ -1,0 +1,90 @@
+//! Telex rules: which key turns which letter(s) into a Vietnamese letter.
+//!
+//! Scope of feature 001 (clarification Q1 = B): a mark key only affects the letter
+//! *immediately before it*, plus one special case, `u` `o` + `w` → `ươ`.
+//! Free placement anywhere in the word is roadmap feature 004b.
+//! The rule table is in specs/001-telex-letter-marks/data-model.md ("Rule").
+
+use crate::letter::{Letter, Mark};
+
+/// Tries to use `key` as a Telex mark on the end of the word.
+///
+/// Returns `true` if the key was absorbed (a letter got a mark), or `false` if the caller
+/// should add the key as a plain letter.
+///
+/// `letters: &mut [Letter]` is a *mutable borrow of a slice*: a view into the engine's
+/// `Vec<Letter>` that lets us change existing letters but not add or remove any. Taking a
+/// slice instead of `&mut Vec<Letter>` documents exactly what this function may do.
+pub(crate) fn apply_mark_key(letters: &mut [Letter], key: char) -> bool {
+    // Case-insensitive matching (user story 2): `Letter::base` is always lowercase, so we
+    // lowercase the key too. Variable *shadowing*: this new `key` hides the parameter.
+    //
+    // The case of the result comes from the letter's `upper` field, which this function
+    // never changes: the FIRST key's case wins (FR-003): `Aa` → `Â`, `aA` → `â`.
+    let key = key.to_ascii_lowercase();
+
+    // Rule 1: `u` `o` + `w` → `ươ` (both vowels get a horn).
+    if key == 'w' {
+        // A *slice pattern*: `[.., u, o]` matches when the slice has at least two elements
+        // and binds the last two (as `&mut Letter`, because the slice is `&mut`).
+        if let [.., u, o] = letters {
+            if u.base == 'u' && o.base == 'o' && u.mark == Mark::None && o.mark == Mark::None {
+                u.mark = Mark::Horn;
+                o.mark = Mark::Horn;
+                return true;
+            }
+        }
+    }
+
+    // All other rules look only at the last letter. `let ... else` handles the empty word:
+    // if there is no last letter, there is nothing to mark.
+    let Some(prev) = letters.last_mut() else {
+        return false;
+    };
+
+    // A letter is marked at most once: `aaa` → `âa`, `ddd` → `đd` (spec edge cases).
+    if prev.mark != Mark::None {
+        return false;
+    }
+
+    // Rules 2–5 as one `match` on (previous letter, key). Arms can combine patterns with `|`.
+    let mark = match (prev.base, key) {
+        ('a', 'a') | ('e', 'e') | ('o', 'o') => Mark::Circumflex,
+        ('d', 'd') => Mark::Stroke,
+        ('a', 'w') => Mark::Breve,
+        ('o', 'w') | ('u', 'w') => Mark::Horn,
+        // `return` inside a match arm leaves the whole function.
+        _ => return false,
+    };
+    prev.mark = mark;
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn word(s: &str) -> Vec<Letter> {
+        s.chars().map(Letter::new).collect()
+    }
+
+    #[test]
+    fn empty_word_absorbs_nothing() {
+        assert!(!apply_mark_key(&mut [], 'w'));
+    }
+
+    #[test]
+    fn horn_on_uo_marks_both_vowels() {
+        let mut letters = word("nguo");
+        assert!(apply_mark_key(&mut letters, 'w'));
+        assert_eq!(letters[2].mark, Mark::Horn);
+        assert_eq!(letters[3].mark, Mark::Horn);
+    }
+
+    #[test]
+    fn already_marked_letter_is_not_marked_again() {
+        let mut letters = word("a");
+        assert!(apply_mark_key(&mut letters, 'a'));
+        assert!(!apply_mark_key(&mut letters, 'a'));
+    }
+}
