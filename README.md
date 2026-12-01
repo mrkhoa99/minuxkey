@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/minuxkey-leaf.svg" width="112" alt="MinuxKey logo: a bamboo leaf">
+</p>
+
 # MinuxKey
 
 A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**, written in **Rust**.

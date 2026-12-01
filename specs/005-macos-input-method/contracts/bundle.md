@@ -9,8 +9,9 @@ MinuxKey.app/
     ├── MacOS/
     │   └── minuxkey-macos  # release binary
     └── Resources/
-        ├── vi.tiff         # Vietnamese mode / input-source icon (from scripts/macos/make-icons.py)
-        ├── en.tiff         # English mode icon
+        ├── leaf.tiff       # input-source icon: a bamboo leaf (from scripts/macos/make-icons.py)
+        ├── vi.tiff         # status icon: Vietnamese on
+        ├── en.tiff         # status icon: Vietnamese off
         └── en.lproj/InfoPlist.strings   # mode names
 ```
 
@@ -30,7 +31,7 @@ Both are idempotent and never touch anything outside `target/` and
 
 | Where | Text |
 |---|---|
-| System Settings → Input Sources → + → Vietnamese | "MinuxKey" (one input mode) |
+| System Settings → Input Sources → + → Vietnamese | "MinuxKey" with a **bamboo leaf** icon (one input mode) |
 | Menu bar | MinuxKey's own icon: **VI** (on) / **EN** (off) |
 | Its menu | "Turn Vietnamese Off  (⌃⇧)" / "Turn Vietnamese On  (⌃⇧)"; "MinuxKey 0.1.0" (disabled, the version) |
 
