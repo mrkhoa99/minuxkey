@@ -4,7 +4,7 @@
 //! Files in `tests/` are *integration tests*: each is compiled as a separate crate that can
 //! only use the public API of `minuxkey_core`, exactly like a real user of the library.
 
-use minuxkey_core::{Engine, transform_text};
+use minuxkey_core::{BACKSPACE, Engine, KeyOutcome, transform_text};
 
 /// User Story 1: lowercase Telex letter marks (FR-001, FR-001a, FR-004, FR-005, FR-010).
 const LOWERCASE: &[(&str, &str)] = &[
@@ -396,4 +396,41 @@ fn english_words_with_cancels() {
     for &(input, expected) in ENGLISH {
         assert_eq!(transform_text(input), expected, "input: {input:?}");
     }
+}
+
+/// 003 User Story 3: Backspace (`\u{8}`) edits the word in progress (FR-005 to FR-008).
+/// Named `BACKSPACE_CASES` because `BACKSPACE` is the imported constant.
+const BACKSPACE_CASES: &[(&str, &str)] = &[
+    ("vieetj\u{8}", "việ"), // the last character shown is removed (Q2)
+    ("hoaf\u{8}", "hò"),    // the tone moves to the remaining vowel
+    ("tuaafn\u{8}", "tuầ"),
+    ("bas\u{8}", "b"), // no vowel left: the tone is removed
+    ("bas\u{8}a", "ba"),
+    ("dd\u{8}", ""),            // the word becomes empty
+    ("dduowc\u{8}\u{8}", "đư"), // marks on the remaining letters stay
+    ("ass\u{8}", "a"),
+    ("ass\u{8}s", "as"),      // still literal
+    ("ass\u{8}\u{8}as", "á"), // emptied: starts fresh
+    ("VIEETJ\u{8}", "VIỆ"),
+    ("ab\u{8}\u{8}\u{8}", "\u{8}"), // Backspace on an empty word passes through
+    ("ba \u{8}", "ba \u{8}"),       // after a committed word: passes through
+];
+
+#[test]
+fn backspace_edits_the_word() {
+    for &(input, expected) in BACKSPACE_CASES {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+#[test]
+fn backspace_on_empty_word_passes_through() {
+    let mut engine = Engine::new();
+    assert_eq!(
+        engine.process_key(BACKSPACE),
+        KeyOutcome::WordEnded {
+            word: String::new(),
+            key: BACKSPACE
+        }
+    );
 }

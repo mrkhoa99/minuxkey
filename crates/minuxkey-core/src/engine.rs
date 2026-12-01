@@ -9,6 +9,12 @@ use crate::placement;
 use crate::telex::{self, MarkOutcome, ToneKey};
 use crate::tone::Tone;
 
+/// The key frontends pass to [`Engine::process_key`] for Backspace (ASCII BS, U+0008).
+///
+/// Each platform maps its own Backspace key to this one character (the macOS frontend, the
+/// command-line demo's `\b`, …), so the engine has a single, platform-independent Backspace.
+pub const BACKSPACE: char = '\u{8}';
+
 /// Result of feeding one key to the [`Engine`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KeyOutcome {
@@ -60,6 +66,10 @@ impl Engine {
     /// `&mut self` means this method borrows the engine *mutably*: it may change the word,
     /// and while it runs nobody else can read or change the engine.
     pub fn process_key(&mut self, key: char) -> KeyOutcome {
+        // Backspace first: BS is not an ASCII letter, so it would otherwise end the word.
+        if key == BACKSPACE {
+            return self.backspace();
+        }
         if key.is_ascii_alphabetic() {
             // First try the key as a Telex mark on the existing letters. `&mut self.letters`
             // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
@@ -108,6 +118,28 @@ impl Engine {
             self.reset();
             KeyOutcome::WordEnded { word, key }
         }
+    }
+
+    /// Feature 003: Backspace removes the last character shown (clarification Q2).
+    ///
+    /// Every `Letter` renders as exactly one character, so "the last character shown" is simply
+    /// the last letter. `Vec::pop` returns an `Option`: `None` for an empty word, never a panic.
+    fn backspace(&mut self) -> KeyOutcome {
+        if self.letters.pop().is_none() {
+            // No word in progress: pass Backspace through to the application (FR-007).
+            return KeyOutcome::WordEnded {
+                word: String::new(),
+                key: BACKSPACE,
+            };
+        }
+        if self.letters.is_empty() {
+            // The word is gone: start fresh, with no tone and not literal (FR-008).
+            self.reset();
+        } else if placement::tone_position(&self.letters).is_none() {
+            // No vowel left to carry the tone (FR-006): `bá` ⌫ → `b`.
+            self.tone = Tone::None;
+        }
+        KeyOutcome::Composing
     }
 
     /// The word in progress, rendered as precomposed (NFC) Unicode text.
