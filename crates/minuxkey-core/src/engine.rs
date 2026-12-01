@@ -137,6 +137,8 @@ impl Engine {
             match self.mode {
                 Mode::Normal => {
                     self.apply_telex(key);
+                    // Feature 007: `uơ` or `ươ`, depending on what follows the `o` now.
+                    placement::normalize_uo_horn(&mut self.letters);
                     self.restore_if_hopeless();
                 }
                 // A literal word (after a cancel or a restore) takes every letter as typed.
@@ -265,6 +267,10 @@ impl Engine {
             if !self.has_vowel() {
                 // No vowel left to carry the tone (FR-006): `bá` ⌫ → `b`.
                 self.tone = Tone::None;
+            }
+            if self.mode == Mode::Normal {
+                // Feature 007: removing a letter can change what follows `uo` (`hươu` ⌫ → `huơ`).
+                placement::normalize_uo_horn(&mut self.letters);
             }
             // Feature 004: which keys made which letter is unknown after Backspace (`tiễ` ⌫),
             // so remember keys that would type what is left (`tĩ` → `tix`).

@@ -103,6 +103,8 @@ docs/journey/007-free-mark-placement.md, ROADMAP.md
 | LOWERCASE (001) | `uow` | `ươ` | `uơ` | nothing follows the `o` (FR-003) |
 | MIXED_CASE (001) | `UOW`, `Uow`, `uOW` | `ƯƠ`, `Ươ`, `ưƠ` | `UƠ`, `Uơ`, `uƠ` | same |
 | RESTORE (004 review fixes) | `thuowr`, `huow` | `thưở`, `hươ` (stopgap) | `thuở`, `huơ` | FR-003, FR-008 |
+| preedit test (001) | `dduowng` after `w` | `đươ` | `đuơ` (then `đươn` after `n`) | FR-003 |
+| BACKSPACE_CASES (003) | `dduowc⌫⌫` | `đư` | `đu` | the `u`'s horn exists only while something follows the `o` |
 
 The implementation task re-runs every earlier table and adds any further change here, with a
 reason, before changing code (test-first).

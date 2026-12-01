@@ -64,10 +64,8 @@ const NUCLEI: &[Nucleus] = &[
     n("ôi", true, false), n("ơi", true, false), n("oo", false, true), n("ua", true, false),
     n("uâ", false, true), n("uê", true, true), n("ui", true, false), n("uô", false, true),
     n("uơ", true, false), n("uy", true, true), n("ưa", true, false), n("ưi", true, false),
-    // `ươ` is open only as a stopgap: Telex always makes `uo` + `w` into `ươ`, so `thuở` and `huơ`
-    // can only be typed as `thưở`, `hươ`. Without this they would be restored to the raw keys.
-    // Remove when free placement (roadmap 007) can horn only the `o`.
-    n("ươ", true, true), n("ưu", true, false),
+    // `ươ` needs something after it; open syllables use `uơ` (`thuở`), see 007 FR-003.
+    n("ươ", false, true), n("ưu", true, false),
     // Three vowels.
     n("iêu", true, false), n("yêu", true, false), n("oai", true, false), n("oao", true, false),
     n("oay", true, false), n("oeo", true, false), n("uây", true, false), n("uôi", true, false),
