@@ -81,8 +81,8 @@ None. The workspace and tools exist.
 
 **Independent Test**: `printf 'vieetj\\b\n' | cargo run -q -p minuxkey-cli` prints `việ`.
 
-- [ ] T008 [US4] Add failing tests to `crates/minuxkey-cli/tests/cli.rs`: `vieetj\b` (backslash-b, as bytes `b"vieetj\\b\n"`) → `việ`; a line with U+0008 → `việ`; a line with U+007F (`b"vieetj\x7f\n"`) → `việ`; `\bba` → output `"\u{8}ba\n"` (Backspace at line start passes through); the contract example from [contracts/cli.md](contracts/cli.md#examples)
-- [ ] T009 [US4] In `crates/minuxkey-cli/src/main.rs`, map Backspace before transforming each line: replace `"\\b"`, `'\u{7f}'` and `'\u{8}'` with `minuxkey_core::BACKSPACE` (research R6). Update the `//!` usage docs (how to type `\b`, why the terminal eats the real key). T008 MUST pass
+- [X] T008 [US4] Add failing tests to `crates/minuxkey-cli/tests/cli.rs`: `vieetj\b` (backslash-b, as bytes `b"vieetj\\b\n"`) → `việ`; a line with U+0008 → `việ`; a line with U+007F (`b"vieetj\x7f\n"`) → `việ`; `\bba` → output `"\u{8}ba\n"` (Backspace at line start passes through); the contract example from [contracts/cli.md](contracts/cli.md#examples)
+- [X] T009 [US4] In `crates/minuxkey-cli/src/main.rs`, map Backspace before transforming each line: replace `"\\b"`, `'\u{7f}'` and `'\u{8}'` with `minuxkey_core::BACKSPACE` (research R6). *Done: U+0008 needs no mapping, because it already is `BACKSPACE`; only `\b` and U+007F are replaced.* Update the `//!` usage docs (how to type `\b`, why the terminal eats the real key). T008 MUST pass
 
 **Checkpoint**: All four stories work.
 

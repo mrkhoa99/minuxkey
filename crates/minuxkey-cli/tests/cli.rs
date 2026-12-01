@@ -79,3 +79,41 @@ fn shows_tones_feature_002() {
     );
     assert!(output.status.success());
 }
+
+// ---- Feature 003: Backspace in the demo ----
+
+#[test]
+fn backslash_b_is_backspace() {
+    // The terminal consumes the real Backspace key, so the demo accepts `\b` (two characters).
+    let output = run(b"vieetj\\b\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "việ\n");
+}
+
+#[test]
+fn bs_control_character_is_backspace() {
+    let output = run(b"vieetj\x08\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "việ\n");
+}
+
+#[test]
+fn del_control_character_is_backspace() {
+    // Many terminals send DEL (U+007F) for the Backspace key.
+    let output = run(b"vieetj\x7f\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "việ\n");
+}
+
+#[test]
+fn backspace_at_line_start_passes_through() {
+    let output = run(b"\\bba\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "\u{8}ba\n");
+}
+
+#[test]
+fn contract_example_feature_003() {
+    let output = run(b"vieetj\\b\nhoaf\\b\nbas\\ba\nclasss bosss\nadddress cofffee\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "việ\nhò\nba\nclass boss\naddress coffee\n"
+    );
+    assert!(output.status.success());
+}
