@@ -27,11 +27,15 @@ Prerequisites: Rust via `rustup` (the toolchain is pinned in `rust-toolchain.tom
 | `test (…)` | `cargo test --workspace` | macOS, Linux, Windows |
 | `test (…)`, second step | `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` | macOS, Linux, Windows |
 | `msrv (Rust 1.85)` | `rustup toolchain install 1.85 --profile minimal` then `cargo +1.85 test --workspace --locked` | Linux |
-| `ci` | passes only when all of the above passed | — |
+| `ci` | passes only when all of the above passed, **except** `lint (macOS)` and `test (macOS)` | — |
 
 The workflow is [.github/workflows/ci.yml](.github/workflows/ci.yml). A pull request shows one
 check per gate and system, e.g. `test (Windows)`: the name tells you what failed and where.
 Click it for the log.
+
+The macOS checks (`lint (macOS)`, `test (macOS)`) still run on every pull request but don't
+block merging: GitHub's hosted macOS runners are often unavailable. Run the commands above on a
+Mac before pushing changes to the macOS frontend.
 
 Not run in CI: the benchmark (`cargo bench -p minuxkey-core`; shared machines are too noisy to
 gate on) and the macOS input method's manual checklist ([docs/macos/manual-test.md](docs/macos/manual-test.md)).

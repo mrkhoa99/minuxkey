@@ -118,7 +118,10 @@ noticeably faster than the first.
   **Amended during implementation (2026-12-01)**: on the first two real runs GitHub cancelled
   macOS jobs for lack of hosted runners ("capacity constraints"). As agreed in advance with the
   maintainer, format and dependency checks moved to **Linux**; macOS keeps lint and tests, the
-  checks that actually exercise the macOS frontend.
+  checks that actually exercise the macOS frontend. When macOS runners kept stalling on the third
+  run, the maintainer asked to stop waiting for them: **macOS lint and tests still run on every
+  PR but are not part of the overall `ci` result** (the maintainer runs the same checks locally
+  on a Mac). FR-002 still holds: CI runs on all three systems.
 
 ## Requirements *(mandatory)*
 
@@ -136,7 +139,8 @@ noticeably faster than the first.
 - **FR-006**: A failure on one operating system MUST NOT stop the other systems from completing
   and reporting.
 - **FR-007**: The pull request MUST show one overall pass/fail result that a maintainer can mark as
-  required before merging.
+  required before merging. It covers every check except the macOS lint and tests, which are
+  reported separately and don't block (Q2, amended).
 - **FR-008**: Checks MUST NOT require any secret, token or paid service, and MUST work for pull
   requests from forks. They MUST only need read access to the repository.
 - **FR-009**: Checks MUST use the toolchain the repository declares (stable channel with format and

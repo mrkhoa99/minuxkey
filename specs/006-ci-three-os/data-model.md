@@ -26,9 +26,12 @@ There is no application data; these are the parts of the CI configuration and ho
 ```text
 format ─┐
 dependencies ─┤
-lint (×3) ─────┼──▶ ci: success only if every job above is `success`
-test (×3) ─────┤      (runs even if some failed: `if: always()`)
+lint (×2) ─────┼──▶ ci: success only if every job above is `success`
+test (×2) ─────┤      (runs even if some failed: `if: always()`)
 msrv ──────────┘
 ```
 
 `ci` is the one check a maintainer marks as required for merging (FR-007).
+
+`lint (macOS)` and `test (macOS)` run in a separate `macos` job that `ci` doesn't depend on:
+GitHub's hosted macOS runners were often unavailable (research R9).

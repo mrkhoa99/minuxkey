@@ -86,3 +86,8 @@
    Linux and Windows started at once. As agreed in advance with the maintainer, `format` and
    `dependencies` moved to Linux (clarification Q2 amended), halving the macOS jobs per run.
    macOS keeps `lint` and `test`, which compile and test the macOS frontend.
+3. **Stop waiting for macOS.** On the third run Linux and Windows finished in ~1 minute while both
+   macOS jobs sat in the queue again. The maintainer asked to ignore the macOS runner: macOS
+   lint and tests moved to a separate `macos` job that still runs on every PR but isn't in the
+   overall `ci` result. Dropping macOS from CI entirely would need a constitution amendment
+   (Development Workflow: "CI MUST run on Windows, macOS, and Linux"); this keeps the rule.

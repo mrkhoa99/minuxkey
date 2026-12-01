@@ -7,7 +7,8 @@ change for branch protection and must update this file.
 |---|---|
 | Workflow file | `.github/workflows/ci.yml` |
 | Workflow name (badge) | `CI` |
-| Required check (branch protection) | `ci` |
+| Required check (branch protection) | `ci` (covers everything except the macOS checks) |
+| Non-blocking checks | `lint (macOS)`, `test (macOS)`: reported on every PR, not part of `ci` |
 | Other checks | `format`, `dependencies`, `lint (macOS)`, `lint (Linux)`, `lint (Windows)`, `test (macOS)`, `test (Linux)`, `test (Windows)`, `msrv (Rust 1.85)` |
 | Triggers | PRs to `main`, pushes to `main`, manual (`workflow_dispatch`) |
 | Token permissions | `contents: read` only |
