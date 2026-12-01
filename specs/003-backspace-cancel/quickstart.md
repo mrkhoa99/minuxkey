@@ -18,7 +18,7 @@ PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties
 ```
 
 Expected:
-- `CANCEL` + `BACKSPACE` tables have ≥ 40 cases and cover every row of
+- `CANCEL` + `LITERAL` + `BACKSPACE_CASES` tables have ≥ 40 cases together and cover every row of
   [data-model.md → Walkthrough examples](data-model.md#walkthrough-examples) (SC-001).
 - The `ENGLISH` table passes for every SC-002 word.
 - All 001/002 tests pass; the 11 superseded expectations listed in the spec are updated with

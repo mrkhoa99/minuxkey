@@ -63,3 +63,23 @@ discovered broken *after* the code changed.
 
 Hand-checking the tables caught one wrong expectation in my own draft: `assaa` is `asaa`, not
 `assaa`, because the keys `a s s` produce only `as`.
+
+## Step 4 — `/speckit-analyze` (2026-12-01)
+
+Result: **0 CRITICAL, 0 HIGH**, 1 MEDIUM, 2 LOW, with 100% coverage (16 requirements, 13 tasks).
+
+| Feature | CRITICAL | HIGH |
+|---|---|---|
+| 001 | 1 | 2 |
+| 002 | 0 | 1 |
+| 003 | 0 | 0 |
+
+Fixed all three:
+- **U1** `uwoww` → `uow`: cancelling `ươ` clears both horns even when they were typed separately,
+  because the word doesn't record which key made which horn. Now a documented edge case with a pinned test.
+- **I1**: table names aligned across plan/quickstart/research (`CANCEL`, `LITERAL`, `BACKSPACE_CASES`,
+  `ENGLISH`). This is the same naming drift as 002's I3, so analyze keeps catching it.
+- **I2**: FR-010 now lists DEL (U+007F), which the plan had added on its own.
+
+Lesson: the remaining findings are design *edges* (U1) and naming drift, not missing requirements.
+Hand-checking examples and listing overturned tests up front have removed the earlier categories of error.

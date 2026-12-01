@@ -65,6 +65,7 @@ Empty ──Backspace──▶ Empty, returns WordEnded { word: "", key: BACKSPA
 | `asss` | … `as`, `ass` (literal) | `ass` |
 | `assf` | … `as`, `asf` (literal: `f` is plain) | `asf` |
 | `uoww` | `u`, `uo`, `ươ`, `uow` (cancel horns) | `uow` |
+| `uwoww` | `u`, `ư`, `ưo`, `ươ`, `uow` (both horns cancelled: no record of which key made which) | `uow` |
 | `aasa` | `a`, `â`, `ấ`, `áa` (cancel circumflex, tone kept, literal) | `áa` |
 | `tieengss` | … `tiếng`, `tiêngs` | `tiêngs` |
 | `adddress` | `a`, `ad`, `ađ`, `add` (literal), `addr`, `addre`, `addres`, `address` | `address` |

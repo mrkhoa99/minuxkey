@@ -118,6 +118,9 @@ Backspace control character gives the same result.
 - **Cancel only applies to the most recent mark or tone of that kind**: `aaa` cancels the `â`
   created by the previous `a`. A key that would not have produced a mark (e.g. `aba` → no `aa`
   pair) is unaffected.
+- **`ươ` typed in two steps**: `uwoww` (`ư` from `uw`, `ơ` from `ow`, then `w`) gives `uow`, the
+  same as `uoww`. Both horns are cancelled, because the word doesn't record which key created each
+  horn. Keystroke history arrives with restore (roadmap 004).
 - **Cancelled tone, mark kept**: `tieengss` → `tiêngs`; the `ê` is a mark, not a tone, so it stays.
 - **Cancelled mark, tone kept**: `aasa` → `ấ` + `a`: the circumflex is cancelled (`aa`), and the
   tone sắc, applied before the cancel, stays on the first vowel → `áa`. The word is now literal.
@@ -164,8 +167,9 @@ Backspace control character gives the same result.
 - **FR-007**: Backspace with no word in progress MUST be passed through to the application unchanged.
 - **FR-008**: When Backspace leaves the word empty, the word MUST start fresh: no tone, and not literal.
 - **FR-009**: Case MUST follow features 001/002 (the first key's case wins; tone keys and Backspace never change case).
-- **FR-010**: The demo MUST accept `\b` (backslash followed by `b`) and the Backspace control character
-  as Backspace, interactively and when piped.
+- **FR-010**: The demo MUST accept `\b` (backslash followed by `b`), the Backspace control character
+  (U+0008) and DEL (U+007F, which many terminals send for the Backspace key) as Backspace,
+  interactively and when piped.
 - **FR-011**: Everything else from features 001 and 002 MUST be unchanged, except the expectations this
   feature replaces on purpose (listed below).
 

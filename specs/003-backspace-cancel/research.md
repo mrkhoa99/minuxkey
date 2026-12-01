@@ -76,8 +76,9 @@ Backspace is checked first because BS is not an ASCII letter and would otherwise
 
 ## R7 — Testing
 
-- Tables: `CANCEL` (every row of spec US1/US2 + edge cases), `BACKSPACE` (US3 + edge cases, written
-  with `\u{8}` in Rust string literals), `ENGLISH` (SC-002 keystrokes). Together ≥ 40 (SC-001).
+- Tables: `CANCEL` (spec US1 + edge cases), `LITERAL` (US2), `BACKSPACE_CASES` (US3 + edge cases,
+  written with `\u{8}` in Rust string literals; not `BACKSPACE`, which would clash with the imported
+  constant), `ENGLISH` (SC-002 keystrokes). The first three together ≥ 40 (SC-001).
 - The 11 superseded 001/002 expectations are updated **in the test task, with a comment**, before the
   code changes. They fail red together with the new tables.
 - Property: key alphabet extended with `\u{8}`. Existing invariants (NFC, ≤ 1 tone/word, allowed

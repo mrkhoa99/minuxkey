@@ -32,8 +32,9 @@ The only public API addition is a constant, `minuxkey_core::BACKSPACE`.
 
 **Storage**: N/A.
 
-**Testing**: `cargo test --workspace`. New tables `CANCEL` and `BACKSPACE` in
-`tests/telex_table.rs` (≥ 40 cases together, SC-001), an `ENGLISH` table for SC-002, updated 001/002
+**Testing**: `cargo test --workspace`. New tables `CANCEL`, `LITERAL` and `BACKSPACE_CASES` in
+`tests/telex_table.rs` (≥ 40 cases together, SC-001; not named `BACKSPACE`, which would clash with
+the imported constant), an `ENGLISH` table for SC-002, updated 001/002
 expectations (spec: "Expectations replaced on purpose"), new property tests with Backspace in the
 key alphabet (SC-004), and CLI tests for `\b` and U+0008/U+007F.
 
@@ -93,7 +94,7 @@ crates/minuxkey-core/
 │   ├── telex.rs      # apply_mark_key → mark_key(...) -> MarkOutcome { Applied, Cancelled, NotMark }
 │   └── engine.rs     # + literal: bool; BACKSPACE const; cancel + literal + Backspace handling
 ├── tests/
-│   ├── telex_table.rs  # + CANCEL, BACKSPACE, ENGLISH tables; 11 superseded expectations updated
+│   ├── telex_table.rs  # + CANCEL, LITERAL, BACKSPACE_CASES, ENGLISH; 11 superseded expectations updated
 │   └── properties.rs   # + Backspace in key alphabet; "N backspaces empty the word" property
 └── benches/process_key.rs  # + cancel and Backspace sequences
 crates/minuxkey-cli/
