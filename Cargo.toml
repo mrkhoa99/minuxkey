@@ -8,7 +8,7 @@ edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 authors = ["MinuxKey contributors"]
-# `repository` is added once the GitHub repo exists.
+repository = "https://github.com/mrkhoa99/minuxkey"
 
 # Lints shared by every crate (each crate opts in with `[lints] workspace = true`).
 [workspace.lints.rust]
