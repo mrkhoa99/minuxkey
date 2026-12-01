@@ -71,6 +71,61 @@ const LOWERCASE: &[(&str, &str)] = &[
     ("a a", "a a"),
 ];
 
+/// User Story 2: uppercase and mixed case. The first key's case wins (FR-003);
+/// in `uo` + `w`, each vowel keeps its own case.
+const MIXED_CASE: &[(&str, &str)] = &[
+    // US2 acceptance scenarios
+    ("Dd", "Đ"),
+    ("AA", "Â"),
+    ("aA", "â"),
+    ("CHAAN", "CHÂN"),
+    // Every pair in upper, title and "lower + upper" case
+    ("DD", "Đ"),
+    ("dD", "đ"),
+    ("Aa", "Â"),
+    ("AW", "Ă"),
+    ("Aw", "Ă"),
+    ("aW", "ă"),
+    ("EE", "Ê"),
+    ("Ee", "Ê"),
+    ("eE", "ê"),
+    ("OO", "Ô"),
+    ("Oo", "Ô"),
+    ("oO", "ô"),
+    ("OW", "Ơ"),
+    ("Ow", "Ơ"),
+    ("oW", "ơ"),
+    ("UW", "Ư"),
+    ("Uw", "Ư"),
+    ("uW", "ư"),
+    // `uo` + `w`
+    ("UOW", "ƯƠ"),
+    ("Uow", "Ươ"),
+    ("uOW", "ưƠ"),
+    ("DDUOWNG", "ĐƯƠNG"),
+    ("NGUOWI", "NGƯƠI"),
+    // Words and edge cases
+    ("DDaau", "Đâu"),
+    ("Bowi", "Bơi"),
+    ("Ddi Hocj", "Đi Hocj"),
+    ("BOOK", "BÔK"),
+    ("AAA", "ÂA"),
+    ("DDD", "ĐD"),
+];
+
+#[test]
+fn mixed_case_telex_letter_marks() {
+    for &(input, expected) in MIXED_CASE {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+#[test]
+fn table_has_at_least_50_cases() {
+    // SC-001: the published table covers at least 50 examples.
+    assert!(LOWERCASE.len() + MIXED_CASE.len() >= 50);
+}
+
 #[test]
 fn lowercase_telex_letter_marks() {
     for &(input, expected) in LOWERCASE {

@@ -146,3 +146,18 @@ Things worth noticing:
 Rust concepts: slice patterns (`[.., u, o]`), `&mut [T]` vs `&mut Vec<T>`, deref coercion,
 `let … else`, `|` in match arms, `return` from inside a `match`, integration tests in
 `tests/` (separate crates that only see the public API), the `proptest!` macro.
+
+## Step 7 — `/speckit-implement` T009–T010: case handling (2026-12-01)
+
+1. 🔴 **T009**: added 33 mixed-case cases (`AA → Â`, `aA → â`, `UOW → ƯƠ`, `uOW → ưƠ`, …).
+   The table now has **85** cases, and a test asserts SC-001's minimum of 50. First failure: `"AA"` stayed `"AA"`.
+2. 🟢 **T010**: one line, `let key = key.to_ascii_lowercase();`.
+
+Why so small: the data model already separated *what was typed* (`base`, always lowercase)
+from *how to show it* (`upper`). Some mixed-case inputs (`Dd`, `Ow`) even worked before
+T010, since only an uppercase *mark key* failed to match. "Store structure, render at the
+end" (research R1) paid off on the first follow-up story.
+
+Rust concept: **shadowing**. `let key = …` declares a new variable that hides the parameter
+of the same name. This is idiomatic for "the same value, transformed", and unlike
+reassignment the parameter doesn't need to be `mut`.

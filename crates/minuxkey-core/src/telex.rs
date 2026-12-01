@@ -16,8 +16,12 @@ use crate::letter::{Letter, Mark};
 /// `Vec<Letter>` that lets us change existing letters but not add or remove any. Taking a
 /// slice instead of `&mut Vec<Letter>` documents exactly what this function may do.
 pub(crate) fn apply_mark_key(letters: &mut [Letter], key: char) -> bool {
-    // Note: `key` is compared as typed, so only lowercase mark keys work for now.
-    // Case handling (`AA`, `Dd`, `aW`, …) is user story 2, tasks T009–T010.
+    // Case-insensitive matching (user story 2): `Letter::base` is always lowercase, so we
+    // lowercase the key too. Variable *shadowing*: this new `key` hides the parameter.
+    //
+    // The case of the result comes from the letter's `upper` field, which this function
+    // never changes: the FIRST key's case wins (FR-003): `Aa` → `Â`, `aA` → `â`.
+    let key = key.to_ascii_lowercase();
 
     // Rule 1: `u` `o` + `w` → `ươ` (both vowels get a horn).
     if key == 'w' {

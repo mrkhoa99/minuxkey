@@ -70,8 +70,8 @@ Cargo workspace (see plan.md → Project Structure): `crates/minuxkey-core/`, `c
 
 **Independent Test**: `cargo test -p minuxkey-core --test telex_table` passes the `MIXED_CASE` table.
 
-- [ ] T009 [US2] Add a failing `const MIXED_CASE: &[(&str, &str)]` table (≥ 20 cases) and its test loop to `crates/minuxkey-core/tests/telex_table.rs`: `DD → Đ`, `Dd → Đ`, `dD → đ`, `AA → Â`, `Aa → Â`, `aA → â`, `AW → Ă`, `aW → ă`, `EE → Ê`, `OO → Ô`, `OW → Ơ`, `Ow → Ơ`, `UW → Ư`, `UOW → ƯƠ`, `Uow → Ươ`, `uOW → ưƠ`, `CHAAN → CHÂN`, `DDaau → Đâu`, `Ddi Hocj → Đi Hocj`, `BOOK → BÔK`. The combined total with T006 MUST be ≥ 50 (SC-001)
-- [ ] T010 [US2] Make the rules in `crates/minuxkey-core/src/telex.rs` case-insensitive: compare with `key.to_ascii_lowercase()` against `letter.base`, and never change the `upper` field of an existing letter (the first key's case wins, FR-003). T009 MUST pass with no regressions in T006–T008
+- [X] T009 [US2] Add a failing `const MIXED_CASE: &[(&str, &str)]` table (≥ 20 cases) and its test loop to `crates/minuxkey-core/tests/telex_table.rs`: `DD → Đ`, `Dd → Đ`, `dD → đ`, `AA → Â`, `Aa → Â`, `aA → â`, `AW → Ă`, `aW → ă`, `EE → Ê`, `OO → Ô`, `OW → Ơ`, `Ow → Ơ`, `UW → Ư`, `UOW → ƯƠ`, `Uow → Ươ`, `uOW → ưƠ`, `CHAAN → CHÂN`, `DDaau → Đâu`, `Ddi Hocj → Đi Hocj`, `BOOK → BÔK`. The combined total with T006 MUST be ≥ 50 (SC-001)
+- [X] T010 [US2] Make the rules in `crates/minuxkey-core/src/telex.rs` case-insensitive: compare with `key.to_ascii_lowercase()` against `letter.base`, and never change the `upper` field of an existing letter (the first key's case wins, FR-003). T009 MUST pass with no regressions in T006–T008
 
 **Checkpoint**: US1 + US2 complete. All ≥ 50 table cases pass.
 
