@@ -1,9 +1,8 @@
 //! Telex rules: which key turns which letter(s) into a Vietnamese letter.
 //!
-//! Scope of feature 001 (clarification Q1 = B): a mark key only affects the letter
-//! *immediately before it*, plus one special case, `u` `o` + `w` → `ươ`.
-//! Free placement anywhere in the word is roadmap feature 007.
-//! The rule table is in specs/001-telex-letter-marks/data-model.md ("Rule").
+//! A mark key (`w`, a repeated `a`/`e`/`o`, `d`) changes one target letter (or the `uo` pair).
+//! 001 used only the letter right before the key; feature 007 adds *free placement*: the mark can
+//! go to a matching letter anywhere in the word's vowel group (specs/007-…/research.md, R1).
 
 use crate::letter::{Letter, Mark};
 use crate::tone::Tone;
@@ -24,76 +23,102 @@ pub(crate) enum MarkOutcome {
     NotMark,
 }
 
-/// Tries to use `key` as a Telex mark on the end of the word.
+/// Where a mark key could put its mark: one letter, or the `u o` pair (`ươ`).
 ///
-/// `letters: &mut [Letter]` is a *mutable borrow of a slice*: a view into the engine's
-/// `Vec<Letter>` that lets us change existing letters but not add or remove any. Taking a
-/// slice instead of `&mut Vec<Letter>` documents exactly what this function may do.
-pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
-    // Case-insensitive matching (user story 2): `Letter::base` is always lowercase, so we
-    // lowercase the key too. Variable *shadowing*: this new `key` hides the parameter.
-    //
-    // The case of the result comes from the letter's `upper` field, which this function
-    // never changes: the FIRST key's case wins (FR-003): `Aa` → `Â`, `aA` → `â`.
-    let key = key.to_ascii_lowercase();
+/// `mark_key` builds an ordered list of these *candidates* and picks one (research R1). Indices
+/// point into the word's letters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Target {
+    /// The letter at this index gets this mark.
+    Single(usize, Mark),
+    /// The `u` at this index and the `o` right after it both get a horn.
+    UoPair(usize),
+}
 
-    // After `q`, the `u` belongs to the consonant `qu`, so rule 1 doesn't apply and the last-letter
-    // rule horns only the `o`: `quow` → `quơ`, `quowr` → `quở` (UniKey does the same; found in
-    // the 004 review). `matches!` with a guard (`if ...`) tests the shape and a condition at once.
-    let after_q = matches!(&*letters, [.., q, _, _] if q.base == 'q');
-
-    // Rule 1: `u` `o` + `w` → `ươ` (both vowels get a horn).
-    if key == 'w' && !after_q {
-        // A *slice pattern*: `[.., u, o]` matches when the slice has at least two elements
-        // and binds the last two (as `&mut Letter`, because the slice is `&mut`).
-        if let [.., u, o] = letters {
-            if u.base == 'u' && o.base == 'o' {
-                // Same rule, read in both directions: unmarked → add horns; horned → cancel.
-                // (`uwoww` also lands here: the word doesn't record which key made each horn.)
+impl Target {
+    /// Applies the mark to `letters`, or removes it if it is already there (003's toggle).
+    fn try_apply(self, letters: &mut [Letter]) -> MarkOutcome {
+        match self {
+            Target::Single(index, mark) => {
+                // `get_mut` returns `None` instead of panicking for an index out of range.
+                let Some(letter) = letters.get_mut(index) else {
+                    return MarkOutcome::NotMark;
+                };
+                if letter.mark == Mark::None {
+                    letter.mark = mark;
+                    MarkOutcome::Applied
+                } else if letter.mark == mark {
+                    letter.mark = Mark::None;
+                    MarkOutcome::Cancelled
+                } else {
+                    // Some other mark (`â` + `w`): not this key's letter.
+                    MarkOutcome::NotMark
+                }
+            }
+            Target::UoPair(index) => {
+                // A slice pattern on the two letters: `[u, o]` binds both as `&mut Letter`.
+                let Some([u, o]) = letters.get_mut(index..index + 2) else {
+                    return MarkOutcome::NotMark;
+                };
                 match (u.mark, o.mark) {
                     (Mark::None, Mark::None) => {
                         u.mark = Mark::Horn;
                         o.mark = Mark::Horn;
-                        return MarkOutcome::Applied;
+                        MarkOutcome::Applied
                     }
-                    (Mark::Horn, Mark::Horn) => {
+                    // `ư` typed first (`uwo` + `w`): the `o` completes `ươ`.
+                    (Mark::Horn, Mark::None) => {
+                        o.mark = Mark::Horn;
+                        MarkOutcome::Applied
+                    }
+                    // `ươ` or `uơ` already: remove both horns (`uoww` → `uow`, `uwoww` → `uow`).
+                    (_, Mark::Horn) => {
                         u.mark = Mark::None;
                         o.mark = Mark::None;
-                        return MarkOutcome::Cancelled;
+                        MarkOutcome::Cancelled
                     }
-                    _ => {}
+                    _ => MarkOutcome::NotMark,
                 }
             }
         }
     }
+}
 
-    // All other rules look only at the last letter. `let ... else` handles the empty word:
-    // if there is no last letter, there is nothing to mark.
-    let Some(prev) = letters.last_mut() else {
-        return MarkOutcome::NotMark;
-    };
-
-    // Rules 2–5 as one `match` on (previous letter, key): the mark this key *would* produce.
-    // Arms can combine patterns with `|`.
+/// The mark key's candidate right before it: the 001 rules (the letter before the key, or the
+/// `u o` pair ending there). `None` if the key can't mark that letter.
+fn adjacent_target(letters: &[Letter], key: char) -> Option<Target> {
+    let last = letters.len().checked_sub(1)?;
+    let prev = letters.get(last)?;
+    // `u o` + `w` → the pair, except after `q`, where the `u` belongs to `qu` and only the `o`
+    // takes the horn (`quow` → `quơ`). `matches!` with a guard tests a shape and a condition.
+    if key == 'w' && prev.base == 'o' && last >= 1 {
+        let before = letters.get(last - 1).map(|letter| letter.base);
+        let after_q = matches!(letters, [.., q, _, _] if q.base == 'q');
+        if before == Some('u') && !after_q {
+            return Some(Target::UoPair(last - 1));
+        }
+    }
     let mark = match (prev.base, key) {
         ('a', 'a') | ('e', 'e') | ('o', 'o') => Mark::Circumflex,
         ('d', 'd') => Mark::Stroke,
         ('a', 'w') => Mark::Breve,
         ('o', 'w') | ('u', 'w') => Mark::Horn,
-        // `return` inside a match arm leaves the whole function.
-        _ => return MarkOutcome::NotMark,
+        _ => return None,
     };
+    Some(Target::Single(last, mark))
+}
 
-    // The same rule in both directions (feature 003): no mark yet → apply it; exactly this
-    // mark already → cancel it (`aaa` → `aa`); some other mark → not a mark key here.
-    if prev.mark == Mark::None {
-        prev.mark = mark;
-        MarkOutcome::Applied
-    } else if prev.mark == mark {
-        prev.mark = Mark::None;
-        MarkOutcome::Cancelled
-    } else {
-        MarkOutcome::NotMark
+/// Tries to use `key` as a Telex mark on the word.
+///
+/// `letters: &mut [Letter]` is a *mutable borrow of a slice*: a view into the engine's
+/// `Vec<Letter>` that lets us change existing letters but not add or remove any.
+pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
+    // Case-insensitive matching: `Letter::base` is always lowercase, so we lowercase the key too
+    // (shadowing). The case of the result comes from each letter's own `upper` field.
+    let key = key.to_ascii_lowercase();
+    match adjacent_target(letters, key) {
+        Some(target) => target.try_apply(letters),
+        None => MarkOutcome::NotMark,
     }
 }
 
