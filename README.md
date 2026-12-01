@@ -1,5 +1,7 @@
 # MinuxKey
 
+[![CI](https://github.com/mrkhoa99/minuxkey/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrkhoa99/minuxkey/actions/workflows/ci.yml)
+
 A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**, written in **Rust**.
 
 > 🚧 Early stage. This project is being built in the open with
@@ -8,8 +10,8 @@ A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**,
 
 ## Try it
 
-Features 001 (letter marks), 002 (tones) and 003 (Backspace & cancel) work as a command-line demo.
-The macOS input method is roadmap item 005.
+Telex typing (letter marks, tones, Backspace & cancel, English words restored) works as a
+command-line demo, and on macOS as a real input method (see "Use it on macOS" below).
 
 ```bash
 # 1. Install Rust (once): https://rustup.rs
@@ -61,7 +63,8 @@ After a cancel, the word is kept exactly as you see it:
 in a terminal, which handles the real Backspace key itself, so type `\b` instead:
 `hoaf\b` → `hò`.
 
-Run the tests: `cargo test --workspace`.
+Run the tests: `cargo test --workspace`. The full list of checks CI runs on Windows, macOS and
+Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use it on macOS
 

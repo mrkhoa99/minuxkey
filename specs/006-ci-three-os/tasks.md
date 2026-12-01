@@ -25,7 +25,7 @@ the time; nothing is pushed silently.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `.gitattributes` with `* text=auto eol=lf` (research R6), then run `git add --renormalize .` and check `git status` shows no content changes on macOS (the repository is already LF); commit separately so the line-ending rule is its own change
+- [X] T001 Add `.gitattributes` with `* text=auto eol=lf` (research R6), then run `git add --renormalize .` and check `git status` shows no content changes on macOS (the repository is already LF); commit separately so the line-ending rule is its own change
 
 ---
 
@@ -41,7 +41,7 @@ None: the workflow file is the feature.
 
 **Independent Test**: [quickstart.md §2–3](quickstart.md#2-the-real-run-github): all checks green on a real PR; each gate turns red when broken on purpose.
 
-- [ ] T002 [US1] Write `.github/workflows/ci.yml` per [contracts/ci-checks.md](contracts/ci-checks.md) and [data-model.md](data-model.md): `name: CI`; triggers `pull_request` (branches `main`), `push` (branches `main`), `workflow_dispatch`; top-level `permissions: contents: read`; `env: CARGO_TERM_COLOR: always`. Jobs, each with `actions/checkout@v4` and (Rust jobs) `Swatinem/rust-cache@v2`: `format` (`macos-latest`, `cargo fmt --all --check`); `dependencies` (`macos-latest`, `taiki-e/install-action@v2` with `tool: cargo-deny`, then `cargo deny check`); `lint` and `test` as matrices over `{os: macos-latest, name: macOS}`, `{ubuntu-latest, Linux}`, `{windows-latest, Windows}` with `fail-fast: false` and `name: lint (${{ matrix.name }})` / `test (${{ matrix.name }})` (lint: `cargo clippy --workspace --all-targets -- -D warnings`; test: `cargo test --workspace`, then a step `cargo test -p minuxkey-core --test properties` with `env: PROPTEST_CASES: 10000`); `msrv` (`ubuntu-latest`, `name: msrv (Rust 1.85)`, `rustup toolchain install 1.85 --profile minimal`, `cargo +1.85 test --workspace --locked`); `ci` (`ubuntu-latest`, `needs:` all others, `if: always()`, one step that fails unless every `needs.<job>.result` is `success`, research R7). Use `shell: bash` where a step relies on bash syntax (Windows defaults to PowerShell). Add a short comment per job explaining it, for readers new to GitHub Actions. Verify locally with `actionlint .github/workflows/ci.yml` (install with `brew install actionlint`) and fix all findings
+- [X] T002 [US1] Write `.github/workflows/ci.yml` per [contracts/ci-checks.md](contracts/ci-checks.md) and [data-model.md](data-model.md): `name: CI`; triggers `pull_request` (branches `main`), `push` (branches `main`), `workflow_dispatch`; top-level `permissions: contents: read`; `env: CARGO_TERM_COLOR: always`. Jobs, each with `actions/checkout@v4` and (Rust jobs) `Swatinem/rust-cache@v2`: `format` (`macos-latest`, `cargo fmt --all --check`); `dependencies` (`macos-latest`, `taiki-e/install-action@v2` with `tool: cargo-deny`, then `cargo deny check`); `lint` and `test` as matrices over `{os: macos-latest, name: macOS}`, `{ubuntu-latest, Linux}`, `{windows-latest, Windows}` with `fail-fast: false` and `name: lint (${{ matrix.name }})` / `test (${{ matrix.name }})` (lint: `cargo clippy --workspace --all-targets -- -D warnings`; test: `cargo test --workspace`, then a step `cargo test -p minuxkey-core --test properties` with `env: PROPTEST_CASES: 10000`); `msrv` (`ubuntu-latest`, `name: msrv (Rust 1.85)`, `rustup toolchain install 1.85 --profile minimal`, `cargo +1.85 test --workspace --locked`); `ci` (`ubuntu-latest`, `needs:` all others, `if: always()`, one step that fails unless every `needs.<job>.result` is `success`, research R7). Use `shell: bash` where a step relies on bash syntax (Windows defaults to PowerShell). Add a short comment per job explaining it, for readers new to GitHub Actions. Verify locally with `actionlint .github/workflows/ci.yml` (install with `brew install actionlint`) and fix all findings
 - [ ] T003 [US1] **With the maintainer's go-ahead**: commit, push `006-ci-three-os`, open a PR to `main` (linking the spec), and watch the run with `gh pr checks --watch`. Every check in the contract must appear and pass; fix and push again until green. Record the cold-run duration (SC-003) in the journey
 - [ ] T004 [US1] **With the maintainer's go-ahead**: prove each gate per [quickstart.md §3](quickstart.md#3-each-gate-fails-on-purpose-sc-004) on a throwaway branch `ci-proof` based on this branch: one commit per row (format, lint, test, dependencies, MSRV via `get_disjoint_mut`), push, open a **draft** PR, check with `gh pr checks` that exactly the expected check (and `ci`) is red, then revert. Close the draft PR and delete the branch (local and remote) afterwards; record the results table in the journey
 
@@ -55,7 +55,7 @@ None: the workflow file is the feature.
 
 **Independent Test**: After merge, a run starts on `main` and the README badge reflects it.
 
-- [ ] T005 [P] [US2] Add the CI badge from [contracts/ci-checks.md](contracts/ci-checks.md) to the top of `README.md` (linking to the workflow's runs). The `push` trigger is already in T002; the post-merge check of the first `main` run is noted for the maintainer in T010
+- [X] T005 [P] [US2] Add the CI badge from [contracts/ci-checks.md](contracts/ci-checks.md) to the top of `README.md` (linking to the workflow's runs). The `push` trigger is already in T002; the post-merge check of the first `main` run is noted for the maintainer in T010
 
 ---
 
@@ -65,7 +65,7 @@ None: the workflow file is the feature.
 
 **Independent Test**: The commands in CONTRIBUTING.md and in `ci.yml` are the same.
 
-- [ ] T006 [P] [US3] Write `CONTRIBUTING.md`: the Spec Kit flow (link to the constitution), the exact gate commands CI runs (format, deny, clippy, tests, `PROPTEST_CASES=10000` properties, MSRV with `cargo +1.85 test --workspace --locked`), which system runs which, how to read a failing check name, and (for the maintainer) how to make `ci` a required check (contract). Link it from `README.md` ("Run the tests" line). Cross-check every command against `ci.yml` and the existing quickstarts
+- [X] T006 [P] [US3] Write `CONTRIBUTING.md`: the Spec Kit flow (link to the constitution), the exact gate commands CI runs (format, deny, clippy, tests, `PROPTEST_CASES=10000` properties, MSRV with `cargo +1.85 test --workspace --locked`), which system runs which, how to read a failing check name, and (for the maintainer) how to make `ci` a required check (contract). Link it from `README.md` ("Run the tests" line). Cross-check every command against `ci.yml` and the existing quickstarts
 
 ---
 
@@ -75,7 +75,7 @@ None: the workflow file is the feature.
 
 **Independent Test**: A second push to the PR finishes faster; a third push during a run cancels the older run.
 
-- [ ] T007 [US4] Add the workflow-level `concurrency` group from [research.md R4](research.md#r4--caching-and-cancellation) to `.github/workflows/ci.yml` (cancel only for `pull_request` events) and re-run `actionlint`
+- [X] T007 [US4] Add the workflow-level `concurrency` group from [research.md R4](research.md#r4--caching-and-cancellation) to `.github/workflows/ci.yml` (cancel only for `pull_request` events) and re-run `actionlint`
 - [ ] T008 [US4] **With the maintainer's go-ahead**: push a trivial follow-up commit to the PR and record the cached duration (SC-003: < 8 min); push another while it runs and confirm the older run shows "cancelled". Record both in the journey
 
 ---
