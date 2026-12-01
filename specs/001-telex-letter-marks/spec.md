@@ -157,11 +157,11 @@ end input, the demo exits cleanly.
 
 ## Assumptions
 
-- Only one input method (Telex) is supported in this feature; VNI is roadmap feature 005.
+- Only one input method (Telex) is supported in this feature; VNI is roadmap feature 008.
 - Only the letter-mark pairs listed are in scope; tones, undo/backspace, repeated-key cancel,
   and English-word restore are later roadmap features (002–004).
 - The demo is line-based (a line is entered, then transformed) rather than live per-key display;
   the engine itself still processes one key at a time so it can be reused by the OS frontends.
 - No operating-system integration is part of this feature.
 - The primary users of this feature are developers and early contributors; end users arrive
-  with the first OS frontend (feature 007).
+  with the first OS frontend (feature 005).

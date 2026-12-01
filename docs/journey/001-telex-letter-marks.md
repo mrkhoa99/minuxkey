@@ -18,7 +18,7 @@ What Spec Kit produced:
 - One `[NEEDS CLARIFICATION]` question, about how `w` behaves after `uo`.
 
 Decision: **B**, adjacent pairs plus `uow → ươ`. The preferred long-term behavior is **C**, free
-placement like Unikey (`did → đi`). It was split into roadmap item 004b to keep 001 small
+placement like Unikey (`did → đi`). It was split into roadmap item 007 to keep 001 small
 (constitution: "small features first").
 
 Lesson: the spec says *what* happens for each keystroke sequence, not *how*. It doesn't mention

@@ -9,7 +9,7 @@ Each decision has a **Rust concept** note, as in 001.
 - **Rationale**: This is the spec's key entity ("the tone belongs to the word"). It makes FR-003
   (tone moves while typing: `hos` + `a` → `hoá`) and FR-008 (at most one tone) true *by
   construction*, so no code ever has to move a tone or remove a duplicate. It also fits
-  feature 006 (old-style placement): only `tone_position` changes.
+  feature 009 (old-style placement): only `tone_position` changes.
 - **Alternatives considered**: A `tone` field on `Letter`, moved on every key. Rejected because
   every rule that adds a letter would have to remember to move the tone, which is easy to get
   wrong and allows two tones by mistake.

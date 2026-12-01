@@ -148,7 +148,7 @@ this story makes sure nothing regresses.
   `case` turned out not to be a split example — the `s` is absorbed as a tone, so `a e` are
   adjacent and rule 6 gives `cáe`.) The maintainer wants this to
   become a user setting later (first / last group / plain letter); recorded on the roadmap
-  under feature 010 (settings).
+  under feature 012 (settings).
 
 ## Requirements *(mandatory)*
 
@@ -202,7 +202,7 @@ this story makes sure nothing regresses.
 
 ## Assumptions
 
-- New-style placement only (`hoà`, `thuý`). Old style (`hòa`, `thúy`) is roadmap feature 006.
+- New-style placement only (`hoà`, `thuý`). Old style (`hòa`, `thúy`) is roadmap feature 009.
 - Tone keys may be typed anywhere after the first vowel, typically at the end of the word,
   as in common Telex keyboards.
 - Valid-syllable checking is not part of this feature: tones are placed on any letters typed,

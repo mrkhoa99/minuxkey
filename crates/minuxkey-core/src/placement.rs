@@ -12,7 +12,7 @@ use crate::letter::Letter;
 /// Returns `None` if the word has no vowel. Rule 1 lives here: in `qu…` and `gi…` the
 /// `u`/`i` belongs to the consonant, unless it is the only vowel (`gì`).
 ///
-/// **Single choke point** for the future "which vowel group" setting (roadmap 010,
+/// **Single choke point** for the future "which vowel group" setting (roadmap 012,
 /// clarification Q2): only this function decides that the *first* group is used.
 pub(crate) fn first_vowel_group(letters: &[Letter]) -> Option<Range<usize>> {
     // `?` on an `Option`: if there is no vowel, return `None` from the function right here.
@@ -65,7 +65,7 @@ pub(crate) fn tone_position(letters: &[Letter]) -> Option<usize> {
     Some(group.start + offset)
 }
 
-/// The new-style pairs `oa`, `oe`, `uy` (rule 4). Old style (feature 006) will differ here.
+/// The new-style pairs `oa`, `oe`, `uy` (rule 4). Old style (feature 009) will differ here.
 fn is_new_style_pair(first: char, second: char) -> bool {
     matches!((first, second), ('o', 'a') | ('o', 'e') | ('u', 'y'))
 }

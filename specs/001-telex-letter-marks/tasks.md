@@ -164,5 +164,5 @@ Task: "T008 Implement apply_mark_key in crates/minuxkey-core/src/telex.rs"
 ## Notes
 
 - Total: **15 tasks**, within the constitution's small-feature budget.
-- Do not add tone, backspace, restore, or free-placement behavior here. Those are roadmap features 002, 003, 004 and 004b.
+- Do not add tone, backspace, restore, or free-placement behavior here. Those are roadmap features 002, 003, 004 and 007.
 - When a Rust concept is new (borrowing, slice patterns, `Option` handling, `ExitCode`), add a one-line explanation in a comment and in the journey entry.

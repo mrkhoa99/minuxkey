@@ -2,7 +2,7 @@
 //!
 //! Scope of feature 001 (clarification Q1 = B): a mark key only affects the letter
 //! *immediately before it*, plus one special case, `u` `o` + `w` → `ươ`.
-//! Free placement anywhere in the word is roadmap feature 004b.
+//! Free placement anywhere in the word is roadmap feature 007.
 //! The rule table is in specs/001-telex-letter-marks/data-model.md ("Rule").
 
 use crate::letter::{Letter, Mark};

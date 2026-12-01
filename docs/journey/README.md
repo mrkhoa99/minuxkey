@@ -9,3 +9,13 @@ and the Rust concepts encountered.
 | 000 | [Project setup & constitution](000-project-setup.md) | `specify init`, `/speckit-constitution` |
 | 001 | [Telex letter marks](001-telex-letter-marks.md) | full cycle: specify → plan → tasks → analyze → implement ✅ |
 | 002 | [Telex tone marks](002-telex-tone-marks.md) | full cycle incl. clarify: specify → clarify → plan → tasks → analyze → implement ✅ |
+
+## Roadmap decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-01 | Ran `/speckit-specify` for CI (as 003), then **shelved it**. New order: 003 Backspace & cancel → 004 restore English words → **005 macOS frontend (first stable release)** → 006 CI → … | Priority is a stable, usable macOS IME first. Backspace and leaving English words alone are needed for daily typing. The CI spec is kept in [docs/drafts/](../drafts/006-ci-three-os-spec.md) |
+| 2026-12-01 | Roadmap numbers follow the order of work; reordering **renumbers** items and updates every reference in one commit | Keeps "roadmap number = spec folder number" for people following the journey |
+
+Lesson: running `/speckit-specify` is cheap, and a spec you don't build yet isn't wasted. Writing
+down what CI would need made it clear it protects the code but doesn't make the product usable.

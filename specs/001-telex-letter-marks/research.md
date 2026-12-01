@@ -8,7 +8,7 @@ Each decision has a **Rust concept** note, since this project is also a Rust lea
   Final characters (`ơ`, `Đ`) are produced only when rendering.
 - **Rationale**: Adding a mark means changing one field (`letter.mark = Mark::Horn`) instead of
   string surgery on multi-byte UTF-8. Future features slot in cleanly: tones (002) add a `tone`
-  field, backspace (003) pops a letter, free placement (004b) searches the vec backwards for a
+  field, backspace (003) pops a letter, free placement (007) searches the vec backwards for a
   matching base, and restore (004) needs the raw keys, which are kept alongside.
 - **Alternatives considered**: Editing a `String` in place. Rejected: Vietnamese letters are 2–3
   bytes in UTF-8, so in-place edits are error-prone and every rule would have to "un-render"
@@ -41,7 +41,7 @@ Each decision has a **Rust concept** note, since this project is also a Rust lea
   4. Otherwise `false`, and the key is appended as a plain letter.
 - **Rationale**: Each rule maps to a spec line and a few test cases. "Only if unmarked" gives
   the spec's edge case `aaa` → `âa` with no extra code. Checking only the last 1–2 letters is
-  the "adjacent only" scope. Free placement (004b) later replaces this lookup with a
+  the "adjacent only" scope. Free placement (007) later replaces this lookup with a
   backwards search.
 - **Alternatives considered**: A state machine or regex over the raw keystrokes. Rejected:
   harder to extend to tones and free placement, and harder for newcomers to read.
@@ -56,7 +56,7 @@ Each decision has a **Rust concept** note, since this project is also a Rust lea
   serves tests and the CLI. A separate `transform_word` was dropped because it would be
   identical (found by /speckit-analyze A1).
 - **Rationale**: This matches how OS IME APIs work: show "preedit" text while composing, then
-  commit it at a boundary. Features 007–009 can map it straight onto InputMethodKit, TSF, and
+  commit it at a boundary. Features 008, 012 and 011 can map it straight onto InputMethodKit, TSF, and
   IBus. Word boundary = any `char` that is not ASCII alphabetic (FR-005, FR-007).
 - **Alternatives considered**: Returning a full "edit script" (delete N, insert S). Deferred:
   frontends may need it later, and it can be derived from preedit before/after.
@@ -69,7 +69,7 @@ Each decision has a **Rust concept** note, since this project is also a Rust lea
   `transform_text(&line)` to a locked, buffered stdout. It takes no flags in 001, so `clap`
   is not needed. I/O errors exit with code 1 and a message on stderr. Broken pipe exits quietly.
 - **Rationale**: Covers interactive and piped input (FR-008) with zero dependencies.
-- **Alternatives considered**: `clap` for arguments. Deferred to feature 005 (`--method vni`).
+- **Alternatives considered**: `clap` for arguments. Deferred to feature 008 (`--method vni`).
   `rustyline` for live per-key editing. Out of scope (spec assumption: line-based demo).
 - **Rust concept**: `Result` and the `?` operator, `fn main() -> ExitCode`, `BufRead`, and
   iterator chains.

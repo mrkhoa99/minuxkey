@@ -14,7 +14,7 @@ workspace and two crates:
   keeps the word in progress as a list of structured letters (base letter + case + optional
   mark). The visible word is rendered from that list. Storing structure instead of final
   characters is what lets later features (tones 002, backspace 003, restore 004, free placement
-  004b) be added without a rewrite.
+  007) be added without a rewrite.
 - `minuxkey-cli`: a small binary that reads lines from stdin and prints the transformed text.
 
 ## Technical Context
@@ -108,7 +108,7 @@ crates/
 ```
 
 **Structure Decision**: A Cargo workspace under `crates/`, as the constitution's Technology
-Constraints require. Platform frontend crates will be added next to these in features 007–009.
+Constraints require. Platform frontend crates will be added next to these in features 008, 012 and 011.
 Unit tests for private helpers stay in `#[cfg(test)] mod tests` blocks inside each source file.
 Behavior tests go in `tests/` so they can only use the public API (contract).
 
