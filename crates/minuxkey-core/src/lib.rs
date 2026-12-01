@@ -9,8 +9,9 @@
 //! ```
 //! use minuxkey_core::transform_text;
 //!
-//! // Telex rules arrive in tasks T006–T010; for now letters pass through unchanged.
-//! assert_eq!(transform_text("xin chao!"), "xin chao!");
+//! // Telex letter marks: `dd` → `đ`, `aa` → `â`, `uow` → `ươ`, …
+//! assert_eq!(transform_text("ddaau"), "đâu");
+//! assert_eq!(transform_text("dduowng!"), "đương!");
 //! ```
 //!
 //! ## Privacy

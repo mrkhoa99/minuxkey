@@ -10,9 +10,10 @@ authors.workspace = true
 # No runtime dependencies on purpose (constitution, principle I).
 [dependencies]
 
-# Dev-only crates are added by the tasks that first use them, via `cargo add --dev`
-# (proptest + unicode-normalization in T007, criterion + [[bench]] in T013).
+# Test-only crates; never shipped in the library.
 [dev-dependencies]
+proptest = "1.11.0"
+unicode-normalization = "0.1.26"
 
 [lints]
 workspace = true

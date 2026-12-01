@@ -5,6 +5,7 @@
 //! ([`KeyOutcome::WordEnded`]). See research.md, R4, and contracts/core-api.md.
 
 use crate::letter::Letter;
+use crate::telex;
 
 /// Result of feeding one key to the [`Engine`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,8 +53,12 @@ impl Engine {
     /// and while it runs nobody else can read or change the engine.
     pub fn process_key(&mut self, key: char) -> KeyOutcome {
         if key.is_ascii_alphabetic() {
-            // T008 will first try the Telex rules here; for now every letter is plain.
-            self.letters.push(Letter::new(key));
+            // First try the key as a Telex mark on the existing letters. `&mut self.letters`
+            // is a `&mut Vec<Letter>`; Rust converts it to the `&mut [Letter]` slice the
+            // function asks for automatically ("deref coercion").
+            if !telex::apply_mark_key(&mut self.letters, key) {
+                self.letters.push(Letter::new(key));
+            }
             KeyOutcome::Composing
         } else {
             let word = self.preedit();

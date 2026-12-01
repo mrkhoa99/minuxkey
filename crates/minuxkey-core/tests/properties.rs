@@ -1,0 +1,60 @@
+//! Property-based guard tests (SC-003, FR-006, FR-007).
+//!
+//! Instead of hand-picked examples, `proptest` generates many random inputs and checks that
+//! a rule ("property") holds for all of them. When one fails, it *shrinks* the input to the
+//! smallest failing case. Run more cases with `PROPTEST_CASES=10000 cargo test --test properties`.
+//!
+//! These are *guard* tests: they already hold for the pass-through engine and must keep
+//! holding as Telex rules are added.
+
+use minuxkey_core::transform_text;
+use proptest::prelude::*;
+use unicode_normalization::char::is_combining_mark;
+use unicode_normalization::{UnicodeNormalization, is_nfc};
+
+/// The only characters the engine may introduce that were not typed.
+const VIETNAMESE_LETTERS: &str = "âăêôơưđÂĂÊÔƠƯĐ";
+
+proptest! {
+    /// Any text at all (any Unicode `char`, including combining marks): no panic.
+    #[test]
+    fn never_panics(keys in prop::collection::vec(any::<char>(), 0..=32)) {
+        let input: String = keys.into_iter().collect();
+        let _ = transform_text(&input);
+    }
+
+    /// NFC text without combining marks (what a keyboard sends) gives NFC output.
+    ///
+    /// Combining marks are excluded on purpose: the engine passes them through, so typing
+    /// `o`, `w`, U+0309 gives `ơ` + U+0309, which is not NFC (`ở` exists). Typed tones are
+    /// handled by the engine itself from feature 002 on.
+    #[test]
+    fn output_is_nfc(keys in prop::collection::vec(any::<char>(), 0..=32)) {
+        let input: String = keys
+            .into_iter()
+            .filter(|&c| !is_combining_mark(c))
+            .collect::<String>()
+            .nfc()
+            .collect();
+        let output = transform_text(&input);
+        prop_assert!(is_nfc(&output), "not NFC: {output:?} (input {input:?})");
+    }
+
+    /// Text without any Telex mark key (a, e, o, u, d, w) passes through unchanged.
+    #[test]
+    fn text_without_mark_keys_is_unchanged(input in "[bcfghijklmnpqrstvxyz0-9 .,]{0,32}") {
+        prop_assert_eq!(transform_text(&input), input);
+    }
+
+    /// The output contains only characters that were typed, or Vietnamese marked letters.
+    #[test]
+    fn output_chars_come_from_input_or_marked_letters(input in "[a-zA-Z .]{0,32}") {
+        let output = transform_text(&input);
+        for c in output.chars() {
+            prop_assert!(
+                input.contains(c) || VIETNAMESE_LETTERS.contains(c),
+                "unexpected {c:?} in {output:?} (input {input:?})"
+            );
+        }
+    }
+}

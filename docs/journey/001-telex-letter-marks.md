@@ -117,3 +117,32 @@ Rust concepts met (see the comments in `letter.rs` and `engine.rs`):
 - `&self` (shared borrow) vs `&mut self` (exclusive borrow), and private fields as an API boundary.
 - `&str` (borrowed text) vs `String` (owned text). `.chars()` walks Unicode scalar values.
 - `if let Pattern = value { … }`.
+
+## Step 6 — `/speckit-implement` T006–T008: the MVP (2026-12-01)
+
+Followed TDD as the constitution requires:
+
+1. 🔴 **T006**: wrote 52 table cases in `tests/telex_table.rs`. They failed: `"dd"` stayed `"dd"`.
+2. 🟢 **T007**: property tests in `tests/properties.rs`. These are *guard* tests, green from the start.
+3. 🟢 **T008**: rules in `src/telex.rs`, called from `Engine::process_key`. Everything passes.
+
+Results: 15 unit + 52 table cases + 4 properties × 10,000 random inputs + 3 doc tests.
+`clippy -D warnings` and `cargo deny` are clean.
+
+Things worth noticing:
+- **The property test was wrong at first.** "Output is always NFC for *any* input" is false.
+  If someone types a combining mark (U+0309) after `ow`, the engine passes it through, and
+  `ơ` + U+0309 is not NFC (`ở` exists). With only 256 random cases the bug never showed up.
+  Thinking about what the property *means* found it. The fix splits it into "never panics"
+  (any input) and "NFC in → NFC out" (input without combining marks). Lesson: a passing
+  property test is only as good as the property.
+- **`cargo add` respected our MSRV.** It chose `proptest 1.11.0`, not 1.12 (which needs
+  Rust 1.88), because the workspace declares `rust-version = "1.85"` and resolver 3 honors it.
+- **The `expect(dead_code)` reminder worked.** Once the rules construct `Mark::Horn` etc., the
+  attribute became unnecessary, and we removed it as planned.
+- Case handling (`AA`, `Dd`) deliberately does **not** work yet. That's US2 (T009–T010), so
+  its tests can fail first.
+
+Rust concepts: slice patterns (`[.., u, o]`), `&mut [T]` vs `&mut Vec<T>`, deref coercion,
+`let … else`, `|` in match arms, `return` from inside a `match`, integration tests in
+`tests/` (separate crates that only see the public API), the `proptest!` macro.

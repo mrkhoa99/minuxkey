@@ -14,13 +14,6 @@
 /// `Copy` lets a `Mark` be duplicated by simple assignment (it is just a small number), and
 /// `PartialEq`/`Eq` allow comparing with `==`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-// Until the Telex rules exist (T008), only tests construct the non-`None` variants, so the
-// compiler would warn "variant is never constructed". `expect` silences that warning *and*
-// warns if the warning disappears, which reminds us to delete this line in T008.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "variants are constructed by Telex rules in T008")
-)]
 pub(crate) enum Mark {
     /// No diacritic: the plain letter.
     None,
