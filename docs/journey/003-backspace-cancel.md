@@ -30,3 +30,24 @@ Lessons applied from earlier features:
 - **Walk every example key by key.** Typing `class` gives `clas`, because the 2nd `s` cancels.
   Doubled letters cost one extra key (`classs`). `address` and `coffee` only work with answer B.
   The question was framed around them, which made the trade-off concrete.
+
+## Step 2 — `/speckit-plan` (2026-12-01)
+
+Generated: [plan.md](../../specs/003-backspace-cancel/plan.md),
+[research.md](../../specs/003-backspace-cancel/research.md),
+[data-model.md](../../specs/003-backspace-cancel/data-model.md),
+[contracts/](../../specs/003-backspace-cancel/contracts/),
+[quickstart.md](../../specs/003-backspace-cancel/quickstart.md).
+
+Key decisions:
+- **One function for apply *and* cancel.** `telex::mark_key` returns
+  `MarkOutcome { Applied, Cancelled, NotMark }` instead of a `bool`. The same rule read in two
+  directions can't drift apart, and the compiler makes callers handle all three cases.
+- **Literal mode is one `bool`** (clarification Q1 = B).
+- **Backspace is `Vec::pop`.** Every `Letter` renders as exactly one character, so "remove the last
+  character shown" (Q2) is just popping the last letter. Storing letters as structure, the decision
+  from 001, paid off a third time.
+- **No new `KeyOutcome` variant.** Backspace on an empty word reuses `WordEnded { word: "", key }`,
+  the existing pass-through path. The only API addition is `pub const BACKSPACE`.
+- **Mapping lives at the edges.** The core knows one Backspace character, and the CLI maps `\b`,
+  U+0008 and U+007F to it. The macOS frontend (005) will map its own key code the same way.
