@@ -226,9 +226,11 @@ fn bad_or_missing_method_is_a_usage_error() {
         &["--method"][..],
         &["--method="][..],
     ] {
-        let output = run_with(args, b"a1\n");
+        // No input: the program exits before reading stdin, so writing to it could race with
+        // the exit and fail with a broken pipe.
+        let output = run_with(args, b"");
         assert_eq!(output.status.code(), Some(2), "args: {args:?}");
-        assert!(output.stdout.is_empty(), "stdin must not be read: {args:?}");
+        assert!(output.stdout.is_empty(), "nothing on stdout: {args:?}");
         assert!(
             String::from_utf8_lossy(&output.stderr).contains("--method"),
             "usage on stderr: {args:?}"

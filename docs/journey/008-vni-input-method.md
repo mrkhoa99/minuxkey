@@ -53,7 +53,11 @@ shared.
 3. **A test that assumed Telex.** The "one tone per word" property split the output on spaces and
    dots only. Run with Telex and digits, it failed on `Eaj0Uj` → `Ẹa0Ụ`, which is two words in
    Telex (a digit ends the word). The property now splits where each method ends words.
-4. **No expectation changed**: every 001–007 table passes untouched; the only edits to old tests
+4. **A flaky test caught by CI.** The new usage-error test sent input to a program that exits
+   before reading it; on the MSRV runner the write hit the closed pipe (`BrokenPipe`). The 004
+   test next to it already sends no input for that reason, with a comment saying so: read the
+   neighbours before adding a test.
+5. **No expectation changed**: every 001–007 table passes untouched; the only edits to old tests
    were the new `Config` field and moving the shared word lists.
 
 Numbers: 39 numbers and codes come out as typed (SC-003), all 270 words in both VNI passes
