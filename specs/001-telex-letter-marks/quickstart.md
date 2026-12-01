@@ -38,7 +38,7 @@ cargo run -q -p minuxkey-cli
 ddaau            # → đâu
 CHAAN            # → CHÂN
 dduowng          # → đương
-aaa              # → âa
+aaa              # → aa    (003: the 3rd `a` cancels; was `âa` in 001)
 book             # → bôk   (restore comes in feature 004)
 ^D               # exits 0
 ```

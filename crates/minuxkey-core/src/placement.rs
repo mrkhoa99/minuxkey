@@ -79,7 +79,7 @@ mod tests {
     fn word(keys: &str) -> Vec<Letter> {
         let mut letters = Vec::new();
         for key in keys.chars() {
-            if !telex::apply_mark_key(&mut letters, key) {
+            if telex::mark_key(&mut letters, key) == telex::MarkOutcome::NotMark {
                 letters.push(Letter::new(key));
             }
         }

@@ -14,8 +14,8 @@ changes, items are renumbered and every reference is updated in the same commit.
 |---|---|---|---|
 | 001 | Telex letter marks: `aa→â`, `aw→ă`, `ee→ê`, `oo→ô`, `ow→ơ`, `uw→ư`, `dd→đ`, plus `uow→ươ` (adjacent keys only) | `cargo test` + CLI: type a word, see the result | ✅ done |
 | 002 | Telex tone marks (`s f r x j`, `z` to remove) on a single syllable, new-style placement | CLI: `tieengs → tiếng` | ✅ done |
-| 003 | Backspace & undo within a word; double key to cancel (`ss → s`, `aaa → aa`) | CLI | ⏳ next |
-| 004 | Restore raw keys for non-Vietnamese words (`text`, `class`, `fix`) | CLI | |
+| 003 | Backspace & undo within a word; double key to cancel (`ss → s`, `aaa → aa`) | CLI | ✅ done |
+| 004 | Restore raw keys for non-Vietnamese words (`text`, `class`, `fix`) | CLI | ⏳ next |
 | 005 | **macOS frontend** (InputMethodKit), Telex, on/off toggle: **first stable release** | Type Vietnamese in TextEdit, Safari, Terminal | |
 | 006 | CI: format, lint, tests and dependency checks on Windows, macOS and Linux for every PR and push to `main` ([spec draft](docs/drafts/006-ci-three-os-spec.md)) | Green checks on a PR | |
 | 007 | Free mark placement (Telex): `w`/repeated vowel/`d` modifies a matching letter anywhere earlier in the word (`dduong`+`w` → `đương`, `did` → `đi`) | CLI | |

@@ -8,7 +8,8 @@ A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**,
 
 ## Try it
 
-Features 001 (letter marks) and 002 (tones) work as a command-line demo. No OS integration yet.
+Features 001 (letter marks), 002 (tones) and 003 (Backspace & cancel) work as a command-line demo.
+The macOS input method is roadmap item 005.
 
 ```bash
 # 1. Install Rust (once): https://rustup.rs
@@ -37,6 +38,17 @@ Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
 
 Type the tone key anywhere after the vowel, usually at the end of the word. The tone is placed
 on the correct vowel automatically and moves if needed as you keep typing.
+
+**Changed your mind?** Press the same key again to cancel a mark or tone and type the letter.
+After a cancel, the rest of the word is typed as-is, so English words work:
+
+| Keys | `ass` | `aaa` | `ddd` | `classs` | `adddress` | `cofffee` |
+|---|---|---|---|---|---|---|
+| Result | as | aa | dd | class | address | coffee |
+
+**Backspace** removes the last character of the word you're typing (`việt` → `việ`). The demo runs
+in a terminal, which handles the real Backspace key itself, so type `\b` instead:
+`vieetj\b` → `việ`.
 
 Run the tests: `cargo test --workspace`.
 

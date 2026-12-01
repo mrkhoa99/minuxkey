@@ -15,9 +15,12 @@ use std::hint::black_box;
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use minuxkey_core::Engine;
 
-/// Words exercising letter marks (001) and tones + placement (002), each followed by a
-/// space so it is committed.
-const INPUT: &str = "dduowng nguowif chaan CHAAN book tieengs vieetj dduowcj ngoaif khuyur VIEETJ ";
+/// Words exercising letter marks (001), tones + placement (002), and cancel + Backspace
+/// (003), each followed by a space so it is committed.
+const INPUT: &str = concat!(
+    "dduowng nguowif chaan CHAAN book tieengs vieetj dduowcj ngoaif khuyur VIEETJ ",
+    "classs adddress vieetj\u{8}\u{8} ",
+);
 
 fn bench_process_key(c: &mut Criterion) {
     let mut group = c.benchmark_group("engine");

@@ -13,6 +13,8 @@
 //! assert_eq!(transform_text("ddaau"), "đâu");
 //! // Tones: `s f r x j` (sắc, huyền, hỏi, ngã, nặng), placed on the right vowel.
 //! assert_eq!(transform_text("tieengs vieetj!"), "tiếng việt!");
+//! // Cancel: the same key again removes the mark or tone (`ass` → `as`, `classs` → `class`).
+//! assert_eq!(transform_text("classs"), "class");
 //! ```
 //!
 //! ## Privacy
@@ -31,4 +33,4 @@ mod placement;
 mod telex;
 mod tone;
 
-pub use engine::{Engine, KeyOutcome, transform_text};
+pub use engine::{BACKSPACE, Engine, KeyOutcome, transform_text};

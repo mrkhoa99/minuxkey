@@ -4,7 +4,7 @@
 //! Files in `tests/` are *integration tests*: each is compiled as a separate crate that can
 //! only use the public API of `minuxkey_core`, exactly like a real user of the library.
 
-use minuxkey_core::{Engine, transform_text};
+use minuxkey_core::{BACKSPACE, Engine, KeyOutcome, transform_text};
 
 /// User Story 1: lowercase Telex letter marks (FR-001, FR-001a, FR-004, FR-005, FR-010).
 const LOWERCASE: &[(&str, &str)] = &[
@@ -55,12 +55,12 @@ const LOWERCASE: &[(&str, &str)] = &[
     ("ew", "ew"),
     ("iw", "iw"),
     ("w", "w"),
-    // Edge cases: an already-marked letter is not marked again
-    ("aaa", "âa"),
-    ("eee", "êe"),
-    ("ooo", "ôo"),
-    ("ddd", "đd"),
-    ("aww", "ăw"),
+    // Edge cases: the same mark key again cancels the mark (feature 003)
+    ("aaa", "aa"), // 003: was "âa" (interim behavior until cancel existed)
+    ("eee", "ee"), // 003: was "êe"
+    ("ooo", "oo"), // 003: was "ôo"
+    ("ddd", "dd"), // 003: was "đd"
+    ("aww", "aw"), // 003: was "ăw"
     // Edge case: non-Vietnamese words are altered (restore is roadmap feature 004)
     ("book", "bôk"),
     // 001 expected `hocj` (001 FR-010: tone keys were plain letters); feature 002 adds tones.
@@ -109,8 +109,8 @@ const MIXED_CASE: &[(&str, &str)] = &[
     ("Bowi", "Bơi"),
     ("Ddi Hocj", "Đi Học"), // 001 expected `Đi Hocj`; tones arrived in 002
     ("BOOK", "BÔK"),
-    ("AAA", "ÂA"),
-    ("DDD", "ĐD"),
+    ("AAA", "AA"), // 003: was "ÂA"
+    ("DDD", "DD"), // 003: was "ĐD"
 ];
 
 #[test]
@@ -276,10 +276,10 @@ const CHANGE_REMOVE: &[(&str, &str)] = &[
     // `z` without a tone is a plain letter
     ("baz", "baz"),
     ("z", "z"),
-    // The same tone key again: plain letter, tone kept
-    ("ass", "ás"),
-    ("baff", "bàf"),
-    ("vieetjj", "việtj"),
+    // The same tone key again cancels the tone (feature 003; was "plain letter, tone kept")
+    ("ass", "as"),        // 003: was "ás" (002 clarification Q1, superseded)
+    ("baff", "baf"),      // 003: was "bàf"
+    ("vieetjj", "viêtj"), // 003: was "việtj"
 ];
 
 #[test]
@@ -303,7 +303,7 @@ const TONE_CASE: &[(&str, &str)] = &[
     ("QUAS", "QUÁ"),
     ("GIAF", "GIÀ"),
     ("HOAFZ", "HOA"),
-    ("ASS", "ÁS"),
+    ("ASS", "AS"), // 003: was "ÁS"
     ("Vieetj Nam", "Việt Nam"),
 ];
 
@@ -312,4 +312,125 @@ fn tone_case() {
     for &(input, expected) in TONE_CASE {
         assert_eq!(transform_text(input), expected, "input: {input:?}");
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Feature 003: Backspace & cancel
+// ---------------------------------------------------------------------------------------------
+
+/// 003 User Story 1: pressing a mark or tone key again cancels it and types the key (FR-001, FR-002).
+const CANCEL: &[(&str, &str)] = &[
+    // Every row of the spec's US1 table
+    ("aaa", "aa"),
+    ("eee", "ee"),
+    ("ooo", "oo"),
+    ("ddd", "dd"),
+    ("aww", "aw"),
+    ("oww", "ow"),
+    ("uww", "uw"),
+    ("uoww", "uow"),
+    ("ass", "as"),
+    ("aff", "af"),
+    ("arr", "ar"),
+    ("axx", "ax"),
+    ("ajj", "aj"),
+    // US1 acceptance: only the tone is cancelled, the mark stays
+    ("tieengss", "tiêngs"),
+    // Spec edge case: `ươ` typed in two steps is cancelled as a whole
+    ("uwoww", "uow"),
+    // Uppercase
+    ("AAA", "AA"),
+    ("DDD", "DD"),
+    ("ASS", "AS"),
+    ("Ass", "As"),
+    // Not cancels
+    ("aba", "aba"),   // not adjacent: no mark to cancel
+    ("baz", "baz"),   // `z` without a tone is a plain letter
+    ("bazz", "bazz"), // `z` is not a cancel key
+    ("aaw", "âw"),    // a different mark: NotMark, unchanged from 001
+];
+
+#[test]
+fn cancel_mark_or_tone() {
+    for &(input, expected) in CANCEL {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+/// 003 User Story 2: after any cancel the word is literal (clarification Q1, FR-003, FR-004).
+const LITERAL: &[(&str, &str)] = &[
+    ("asss", "ass"),
+    ("aaaa", "aaa"),
+    ("dddd", "ddd"),
+    ("ddddd", "dddd"),
+    ("assf", "asf"), // no other tone after a cancel
+    ("aasa", "áa"),  // the tone applied before the cancel stays
+    ("tieengsss", "tiêngss"),
+    ("uowwa", "uowa"),
+    ("assaa", "asaa"), // keys `a s s` give `as`; then literal, so `aa` stays `aa`
+    ("ASSS", "ASS"),
+];
+
+/// 003 SC-002: English words typed with cancels only (no `z`, no Backspace).
+const ENGLISH: &[(&str, &str)] = &[
+    ("classs", "class"),
+    ("bosss", "boss"),
+    ("passs", "pass"),
+    ("offf", "off"),
+    ("boook", "book"),
+    ("asssess", "assess"),
+    ("successs", "success"),
+    ("adddress", "address"),
+    ("cofffee", "coffee"),
+];
+
+#[test]
+fn literal_after_cancel() {
+    for &(input, expected) in LITERAL {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+#[test]
+fn english_words_with_cancels() {
+    for &(input, expected) in ENGLISH {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+/// 003 User Story 3: Backspace (`\u{8}`) edits the word in progress (FR-005 to FR-008).
+/// Named `BACKSPACE_CASES` because `BACKSPACE` is the imported constant.
+const BACKSPACE_CASES: &[(&str, &str)] = &[
+    ("vieetj\u{8}", "việ"), // the last character shown is removed (Q2)
+    ("hoaf\u{8}", "hò"),    // the tone moves to the remaining vowel
+    ("tuaafn\u{8}", "tuầ"),
+    ("bas\u{8}", "b"), // no vowel left: the tone is removed
+    ("bas\u{8}a", "ba"),
+    ("dd\u{8}", ""),            // the word becomes empty
+    ("dduowc\u{8}\u{8}", "đư"), // marks on the remaining letters stay
+    ("ass\u{8}", "a"),
+    ("ass\u{8}s", "as"),      // still literal
+    ("ass\u{8}\u{8}as", "á"), // emptied: starts fresh
+    ("VIEETJ\u{8}", "VIỆ"),
+    ("ab\u{8}\u{8}\u{8}", "\u{8}"), // Backspace on an empty word passes through
+    ("ba \u{8}", "ba \u{8}"),       // after a committed word: passes through
+];
+
+#[test]
+fn backspace_edits_the_word() {
+    for &(input, expected) in BACKSPACE_CASES {
+        assert_eq!(transform_text(input), expected, "input: {input:?}");
+    }
+}
+
+#[test]
+fn backspace_on_empty_word_passes_through() {
+    let mut engine = Engine::new();
+    assert_eq!(
+        engine.process_key(BACKSPACE),
+        KeyOutcome::WordEnded {
+            word: String::new(),
+            key: BACKSPACE
+        }
+    );
 }

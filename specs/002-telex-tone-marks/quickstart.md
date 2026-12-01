@@ -33,14 +33,14 @@ printf 'tieengs vieetj\ndduowcj nguowif\nhoaf muaf toanf\nquas giaf gif\nbaf baf
   | cargo run -q -p minuxkey-cli
 ```
 
-Expected:
+Expected (`ass` gives `as` since feature 003, which cancels a repeated tone key; it was `ás` in 002):
 
 ```text
 tiếng việt
 được người
 hoà mùa toàn
 quá già gì
-bà bá ba ás
+bà bá ba as
 VIỆT Hoà
 cáe bána
 ```
