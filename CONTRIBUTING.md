@@ -65,6 +65,19 @@ deployment branches and tags: **Selected** → add the tag rule `v*`. Add these 
 
 Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
 
+**Once, to protect releases** (research R17; nothing in the repository can do these for you):
+- `release` environment → **Required reviewers** → add yourself (and tick **Prevent
+  self-review** only if someone else can approve). Every tag then waits for your approval in
+  the Actions tab before the signing secrets are used, so a pushed tag alone can't publish.
+- **Settings → Rules → Rulesets → New tag ruleset**: target `v*`, restrict creations, updates
+  and deletions, and bypass for repository admins only. Only you can then create, move or
+  delete release tags.
+- Two-factor authentication on your GitHub account and your Apple Account (Apple requires it
+  for developer accounts). Keep the .p12 and .p8 files offline, or delete them once they're in
+  the secrets; you can download new ones from Apple if needed.
+- If a signing key ever leaks: revoke the certificate at developer.apple.com (Certificates)
+  and the API key in App Store Connect, then replace the secrets.
+
 **Each release**:
 1. Set `version` in `[workspace.package]` of `Cargo.toml` (it shows in the menu and installer)
    and merge.
@@ -74,8 +87,14 @@ Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
    workflow stops before building (`scripts/release/check-version.sh`).
 4. The workflow publishes release `vX.Y.Z` with `MinuxKey-X.Y.Z.dmg`, `MinuxKey-X.Y.Z.pkg`,
    a `.sha256` for each, and notes
-   from [docs/macos/release-notes.md](docs/macos/release-notes.md). Run the "Installer" rows of
+   from [docs/macos/release-notes.md](docs/macos/release-notes.md), plus a build attestation for
+   the two files. Run the "Installer" rows of
    the [manual checklist](docs/macos/manual-test.md) on the downloaded file.
+
+Pinned actions: every `uses:` in `.github/workflows/` names a commit SHA, with the version in a
+comment. To update one, find the new tag's commit (`git ls-remote --tags
+https://github.com/OWNER/ACTION refs/tags/vX.Y.Z`; for annotated tags use the `^{}` line) and
+replace both.
 
 Without credentials, `scripts/macos/package.sh --unsigned` builds the same installer and disk image for
 testing (macOS warns about it, as expected).

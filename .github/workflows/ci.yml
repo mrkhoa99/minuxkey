@@ -37,7 +37,7 @@ jobs:
     name: format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # `rustup` reads rust-toolchain.toml and installs the pinned toolchain on first use (FR-009).
       - run: cargo fmt --all --check
 
@@ -46,9 +46,9 @@ jobs:
     name: dependencies
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # A prebuilt cargo-deny binary: installs in seconds instead of compiling it.
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
         with:
           tool: cargo-deny
       - run: cargo deny check
@@ -65,9 +65,9 @@ jobs:
           - { os: ubuntu-latest, name: Linux }
           - { os: windows-latest, name: Windows }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # Caches ~/.cargo and target/ between runs; the key includes the job and the system.
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
   # All tests, including documentation examples, then the property tests with 10,000 cases,
@@ -82,8 +82,8 @@ jobs:
           - { os: ubuntu-latest, name: Linux }
           - { os: windows-latest, name: Windows }
     steps:
-      - uses: actions/checkout@v4
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test --workspace
       - name: property tests (10,000 cases)
         run: cargo test -p minuxkey-core --test properties
@@ -102,8 +102,8 @@ jobs:
       matrix:
         gate: [lint, test]
     steps:
-      - uses: actions/checkout@v4
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: matrix.gate == 'lint'
         run: cargo clippy --workspace --all-targets -- -D warnings
       - if: matrix.gate == 'test'
@@ -119,9 +119,9 @@ jobs:
     name: msrv (Rust 1.85)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: rustup toolchain install 1.85 --profile minimal
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # `+1.85` overrides rust-toolchain.toml; `--locked` uses the committed Cargo.lock.
       - run: cargo +1.85 test --workspace --locked
 

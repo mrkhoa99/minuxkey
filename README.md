@@ -98,8 +98,10 @@ MinuxKey runs as a real macOS input method (macOS 13+, Apple silicon and Intel).
 **Install**: download `MinuxKey-<version>.dmg` from the
 [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest), open it and
 double-click **Install MinuxKey.pkg** (the bare `.pkg` is there too). Both are signed and
-notarized by Apple; MinuxKey installs for you only (no administrator password), and the release
-notes explain each step. Then, once: System Settings → Keyboard → Text Input → Input
+notarized by Apple, and each release carries a GitHub build attestation proving it was built
+from this repository (`gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey`;
+the release notes show every check). MinuxKey installs for you only (no administrator
+password), and the release notes explain each step. Then, once: System Settings → Keyboard → Text Input → Input
 Sources → Edit… → **+** → Vietnamese → **MinuxKey** → Add, and pick **MinuxKey** in the input
 menu in the menu bar. MinuxKey adds its own **VI**/**EN** icon to the menu bar.
 

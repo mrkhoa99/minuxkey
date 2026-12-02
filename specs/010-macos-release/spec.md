@@ -133,6 +133,7 @@ installer and checksum, and the downloaded file passes US2 scenario 2.
 - **FR-014**: The first release MUST be v0.1.0; the menu, the installer and the release MUST show the same version.
 - **FR-015**: The source build (`scripts/macos/install.sh`) MUST keep working for developers.
 - **FR-017**: MinuxKey's menu-bar icon MUST show only while MinuxKey is the selected input source (added during review: it stayed visible with other sources selected).
+- **FR-018**: Each release MUST carry a build attestation (proof that the published files were built by the release workflow from the tagged commit) that users can check; workflows MUST pin third-party actions to commit SHAs, and release builds MUST use the committed `Cargo.lock` (added after merge: research R17).
 - **FR-016**: All engine tests from 001–009 and the 006 checks MUST keep passing; the engine itself doesn't change.
 
 ### Key Entities

@@ -139,3 +139,25 @@ notarizes both files with one shell function, `notarize file`, instead of a copi
 images are signed with the *Application* certificate, packages with the *Installer* one. The
 release offers both downloads. Because #12 was squash-merged, the branch was first reset to
 `main` (its files were identical) so the follow-up PR shows only the new work.
+
+## After merge — distributing safely (2026-12-02)
+
+The maintainer asked how to distribute MinuxKey safely (research R17). Signing and notarization
+answer "who made this, and did Apple scan it?". They don't answer "was it built from the public
+source?". A GitHub **build attestation** does: the release workflow asks GitHub to sign a
+statement linking each file's SHA-256 to the workflow and commit that built it, and anyone can
+check it with `gh attestation verify`. Every action in the workflows is now pinned to a commit
+SHA, because a tag like `@v4` can be moved to different code. A release job holding signing keys
+should run only code that was reviewed.
+
+The maintainer also asked about the Mac App Store. It doesn't fit an input method: store apps
+must be sandboxed and installed in `/Applications`, while an input method lives in
+`Input Methods` and is loaded by macOS's text-input system. Developer ID + notarization is
+Apple's path for this kind of software.
+
+**Rust concept: `Cargo.lock` and `--locked`.** `Cargo.toml` states which dependency versions
+are *acceptable* (`objc2 = "0.6"` means any compatible 0.6.x). `Cargo.lock` records the exact
+versions that were *chosen*, with a checksum of each. For an application (unlike a library) the
+lock file is committed, so everyone builds the same code. `cargo build --locked` uses
+`Cargo.lock` as it is and fails if it would need changing, instead of quietly picking newer
+versions. Release builds then contain exactly the dependencies `cargo deny` checked.

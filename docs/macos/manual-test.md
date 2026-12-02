@@ -86,6 +86,7 @@ Build it with `scripts/macos/package.sh --unsigned` (or use the signed one from 
 | P2 | After P1: `ls ~/Library/Input\ Methods`; Input Sources; the VI/EN menu; Settings | one `MinuxKey.app`; one MinuxKey listed, still enabled; MinuxKey 0.1.0; still VNI |
 | P3 | Open the same `.pkg` again | installs again, nothing duplicated |
 | P4 | Signed release only: download the `.dmg` and the `.pkg` from the release page and open them | no Gatekeeper warning for either; `spctl --assess --type install -vv` on the `.pkg` and `spctl --assess --type open --context context:primary-signature -vv` on the `.dmg` say `Notarized Developer ID` |
+| P6 | Signed release only: `gh attestation verify` on the downloaded `.dmg` and `.pkg` with `--repo mrkhoa99/minuxkey` | "Verification succeeded" for both, naming `.github/workflows/release.yml` and the release tag |
 | P5 | `scripts/macos/uninstall.sh` (or the release-notes commands), then remove the Input Sources entry | no MinuxKey in Input Sources, `~/Library/Input Methods` or `pkgutil --volume ~ --pkgs`; other input sources still work |
 
 Also, once per release: log out and in with mode **EN**; it must still be **EN** (FR-008).

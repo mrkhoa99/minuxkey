@@ -36,7 +36,7 @@ if $universal; then
     rustup target add "${targets[@]}" >&2
     for target in "${targets[@]}"; do
         echo "Building for ${target}…" >&2
-        cargo build --release -p minuxkey-macos --target "$target" >&2
+        cargo build --release --locked -p minuxkey-macos --target "$target" >&2
     done
     # `lipo` joins the two single-architecture binaries into one "universal" binary.
     binary="$target_dir/universal/minuxkey-macos"
@@ -46,7 +46,7 @@ if $universal; then
         "$target_dir/x86_64-apple-darwin/release/minuxkey-macos"
 else
     echo "Building…" >&2
-    cargo build --release -p minuxkey-macos >&2
+    cargo build --release --locked -p minuxkey-macos >&2
 fi
 
 # The version comes from the workspace Cargo.toml (`version = "x.y.z"` under [workspace.package]).
