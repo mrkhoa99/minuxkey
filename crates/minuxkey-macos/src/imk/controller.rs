@@ -13,7 +13,7 @@ use objc2_app_kit::{NSEvent, NSEventMask, NSEventType};
 use objc2_foundation::{NSNotFound, NSObject, NSRange, NSString};
 use objc2_input_method_kit::{IMKInputController, IMKServer};
 
-use super::{event, mode, status};
+use super::{event, mode, preferences, status};
 use crate::keymap::ToggleDetector;
 use crate::session::{ClientAction, KeyInput, Response, Session};
 
@@ -116,7 +116,18 @@ define_class!(
             self.commit(client);
         }
 
-        /// MinuxKey stops being the active input method for this field.
+        /// MinuxKey becomes the active input method for this field. Re-checks the menu-bar icon,
+        /// in case a "selected input source changed" notification was missed.
+        #[unsafe(method(activateServer:))]
+        fn activate_server(&self, client: Option<&AnyObject>) {
+            status::update_visibility();
+            // SAFETY: `activateServer:` is declared on `IMKInputController` with one optional
+            // object argument and no result; we pass IMK's own argument on unchanged.
+            let () = unsafe { msg_send![super(self), activateServer: client] };
+        }
+
+        /// MinuxKey stops being the active input method for this field (another field, another
+        /// app, or another input source): finish the word.
         #[unsafe(method(deactivateServer:))]
         fn deactivate_server(&self, client: Option<&AnyObject>) {
             self.commit(client);
@@ -128,11 +139,11 @@ impl MinuxKeyController {
     /// Runs one key through the session, applies the result, flips the mode if asked.
     /// Returns whether the key was consumed.
     fn handle(&self, client: &AnyObject, key: KeyInput) -> bool {
-        let response = self
-            .ivars()
-            .session
-            .borrow_mut()
-            .handle(key, mode::is_enabled());
+        let response = self.ivars().session.borrow_mut().handle(
+            key,
+            mode::is_enabled(),
+            preferences::config(),
+        );
         apply(client, &response);
         if response.toggled {
             mode::set_enabled(!mode::is_enabled());

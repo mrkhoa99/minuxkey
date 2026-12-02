@@ -164,7 +164,7 @@ More Rust concepts (missed in step 4, flagged by the review):
   closed pipe. It now sends no input.
 
 Not fixed: `Config` literals in tests and the bench list every field and will need `..` or a new
-field when roadmap 012 adds settings. The compiler will point at each one.
+field when roadmap 010 adds settings. The compiler will point at each one.
 
 More Rust concepts:
 - **`const fn`**: a function the compiler can run at compile time, so it can build a `const`

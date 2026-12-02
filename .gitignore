@@ -9,3 +9,8 @@
 .DS_Store
 .idea/
 .vscode/
+
+# Signing material must never be committed (010, FR-013)
+*.p12
+*.p8
+*.cer

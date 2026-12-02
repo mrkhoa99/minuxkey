@@ -42,10 +42,12 @@ pub(crate) fn classify(key_code: u16, chars: &str, modifiers: Modifiers) -> KeyI
     if key_code == KEY_DELETE {
         return KeyInput::Backspace;
     }
-    // Exactly one ASCII letter. `chars()` walks the string; the pattern checks "one item".
+    // Exactly one ASCII letter or digit. `chars()` walks the string; the pattern checks "one
+    // item". Digits go to the engine too (feature 010): VNI types tones with them, and in Telex
+    // the engine itself says they end the word.
     let mut iter = chars.chars();
     match (iter.next(), iter.next()) {
-        (Some(letter), None) if letter.is_ascii_alphabetic() => KeyInput::Letter(letter),
+        (Some(key), None) if key.is_ascii_alphanumeric() => KeyInput::Char(key),
         _ => KeyInput::Other,
     }
 }
@@ -132,10 +134,17 @@ mod tests {
 
     #[test]
     fn letters_keep_their_case() {
-        assert_eq!(classify(KEY_A, "a", NONE), KeyInput::Letter('a'));
-        assert_eq!(classify(KEY_A, "A", SHIFT), KeyInput::Letter('A'));
+        assert_eq!(classify(KEY_A, "a", NONE), KeyInput::Char('a'));
+        assert_eq!(classify(KEY_A, "A", SHIFT), KeyInput::Char('A'));
         // Caps Lock: no modifier flag here, but the character is uppercase.
-        assert_eq!(classify(KEY_A, "A", NONE), KeyInput::Letter('A'));
+        assert_eq!(classify(KEY_A, "A", NONE), KeyInput::Char('A'));
+    }
+
+    #[test]
+    fn digits_go_to_the_engine() {
+        // Feature 010: VNI types tones with digits; in Telex the engine ends the word on them.
+        assert_eq!(classify(KEY_1, "1", NONE), KeyInput::Char('1'));
+        assert_eq!(classify(KEY_1, "!", SHIFT), KeyInput::Other);
     }
 
     #[test]
@@ -256,7 +265,6 @@ mod tests {
     fn non_letters_are_other() {
         for (code, chars) in [
             (KEY_SPACE, " "),
-            (KEY_1, "1"),
             (KEY_PERIOD, "."),
             (KEY_RETURN, "\r"),
             (KEY_TAB, "\t"),

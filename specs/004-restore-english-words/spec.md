@@ -77,7 +77,7 @@ command-line demo has an option for it.
 
 **Why this priority**: Some users prefer Telex to transform every key (Unikey has this switch), and
 it lets the existing 001–003 test tables keep checking the mark and tone rules on their own. The
-settings screen that exposes it to end users is roadmap 012.
+settings screen that exposes it to end users is roadmap 013.
 
 **Independent Test**: With restore off, `text` gives `tẽt` and every 001–003 test passes unchanged.
 
@@ -208,6 +208,6 @@ off and stay unchanged; the 004 table pins the new results, for example:
   English words that are valid Vietnamese spelling stay Vietnamese (edge cases).
 - Spelling pairs that depend on the next vowel (`c`/`k`, `g`/`gh`, `ng`/`ngh`) are not checked:
   `ce` or `ka` is accepted. This keeps the rules small and only affects rare cases.
-- The user-facing settings screen for the restore switch is roadmap 012; this feature provides the
+- The user-facing settings screen for the restore switch is roadmap 013; this feature provides the
   switch in the engine and the demo.
 - Free mark placement (roadmap 007), VNI (008) and OS integration (005) are out of scope.

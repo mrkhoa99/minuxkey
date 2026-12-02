@@ -108,7 +108,7 @@ crates/
 ```
 
 **Structure Decision**: A Cargo workspace under `crates/`, as the constitution's Technology
-Constraints require. Platform frontend crates will be added next to these in features 008, 012 and 011.
+Constraints require. Platform frontend crates will be added next to these in features 005, 011 and 012.
 Unit tests for private helpers stay in `#[cfg(test)] mod tests` blocks inside each source file.
 Behavior tests go in `tests/` so they can only use the public API (contract).
 

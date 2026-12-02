@@ -120,7 +120,7 @@ Suggested commits: `feat(macos): crate, bundle and install script` · `spike(mac
 ## Notes
 
 - Total: **12 tasks**.
-- Do not add settings (012), VNI (008), a signed installer (Packaging), or a global hotkey.
+- Do not add settings (010), VNI (008), a signed installer (010), or a global hotkey.
 - Never log keys or text (constitution IV); every `unsafe` block has `// SAFETY:`.
 
 ## Completion notes (2026-12-01)

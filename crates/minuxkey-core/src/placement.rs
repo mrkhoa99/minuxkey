@@ -30,7 +30,7 @@ pub enum ToneStyle {
 /// Returns `None` if the word has no vowel. Rule 1 lives here: in `qu…` and `gi…` the
 /// `u`/`i` belongs to the consonant, unless it is the only vowel (`gì`).
 ///
-/// **Single choke point** for the future "which vowel group" setting (roadmap 012,
+/// **Single choke point** for the future "which vowel group" setting (roadmap 013,
 /// clarification Q2): only this function decides that the *first* group is used.
 pub(crate) fn first_vowel_group(letters: &[Letter]) -> Option<Range<usize>> {
     // `?` on an `Option`: if there is no vowel, return `None` from the function right here.

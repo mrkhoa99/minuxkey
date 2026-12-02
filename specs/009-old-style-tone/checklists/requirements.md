@@ -34,4 +34,4 @@
 - No clarifications: the roadmap entry fixes the scope (`hòa` vs `hoà`, CLI flag); old style is
   the standard rule for open `oa`/`oe`/`uy`. The "New style" column was checked against today's
   demo output.
-- macOS keeps new style until Settings (012), like the method choice in 008.
+- macOS keeps new style until Settings (010), like the method choice in 008.

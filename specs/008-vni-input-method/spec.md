@@ -6,7 +6,7 @@
 
 **Status**: Implemented (2026-12-02)
 
-**Input**: User description: "for 008 VNI input method: a second typing method next to Telex, chosen in the CLI with `--method vni` (Telex stays the default). VNI keys: 1 sắc, 2 huyền, 3 hỏi, 4 ngã, 5 nặng, 0 removes the tone; 6 circumflex (â ê ô), 7 horn (ơ ư, both for uo), 8 breve (ă), 9 stroke (đ). Marks and tones are placed freely like 007 (tieng61 → tiếng, duong7 → đương needs 9: d9uong7 → đương), the uơ/ươ rule from 007 holds, pressing the same key twice cancels and leaves the digit (a11 → a1), Backspace (003) and restore of non-Vietnamese words (004) keep working, and digits that can't apply are typed as digits (e.g. 2024, abc1). The macOS input method keeps Telex for now; choosing the method there comes with Settings in 012."
+**Input**: User description: "for 008 VNI input method: a second typing method next to Telex, chosen in the CLI with `--method vni` (Telex stays the default). VNI keys: 1 sắc, 2 huyền, 3 hỏi, 4 ngã, 5 nặng, 0 removes the tone; 6 circumflex (â ê ô), 7 horn (ơ ư, both for uo), 8 breve (ă), 9 stroke (đ). Marks and tones are placed freely like 007 (tieng61 → tiếng, duong7 → đương needs 9: d9uong7 → đương), the uơ/ươ rule from 007 holds, pressing the same key twice cancels and leaves the digit (a11 → a1), Backspace (003) and restore of non-Vietnamese words (004) keep working, and digits that can't apply are typed as digits (e.g. 2024, abc1). The macOS input method keeps Telex for now; choosing the method there comes with Settings in 010."
 
 (`duong7` alone gives **dương**, also a word; `đương` needs the `9` as well.)
 
@@ -141,7 +141,7 @@ that ends up not Vietnamese comes out exactly as typed.
 - **FR-009**: The command-line demo MUST accept `--method telex` and `--method vni` (combinable with
   `--no-restore`) and reject other values with an error and the usage.
 - **FR-010**: The macOS input method MUST keep using Telex; choosing the method there belongs to
-  roadmap 012.
+  roadmap 010.
 - **FR-011**: All 001–007 tests MUST keep passing unchanged.
 
 ### Key Entities
@@ -165,7 +165,7 @@ that ends up not Vietnamese comes out exactly as typed.
 ## Assumptions
 
 - Key meanings follow the standard VNI layout as in Unikey.
-- Free placement is always on in VNI as in Telex; a strict/free setting belongs to roadmap 012.
+- Free placement is always on in VNI as in Telex; a strict/free setting belongs to roadmap 013.
 - The method is chosen once per run of the demo; switching methods mid-text is not needed.
 - In Telex, digits behave exactly as before this feature.
-- The macOS input method doesn't change (FR-010); it will gain the setting in 012.
+- The macOS input method doesn't change (FR-010); it will gain the setting in 010.

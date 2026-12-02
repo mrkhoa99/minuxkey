@@ -79,7 +79,7 @@ What was built: `crates/minuxkey-macos`, a Rust-only input method.
    maintainer: **⌃⇧ pressed and released alone**.
 2. **macOS won't let an app enable its own second input mode** (`TISEnableInputSource` returns
    success and does nothing). The VI/EN indicator therefore became **MinuxKey's own menu-bar
-   icon**, which is also what the maintainer wanted long-term (roadmap 012 keeps the Settings
+   icon**, which is also what the maintainer wanted long-term (roadmap 010 keeps the Settings
    window).
 3. A tester pressing ⌥⇧ instead of ⌃⇧ looked like a bug; the diagnostic showed the flags.
 

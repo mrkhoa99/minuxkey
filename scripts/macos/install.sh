@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds MinuxKey.app and installs it for the current user (no sudo).
-# Contract: specs/005-macos-input-method/contracts/bundle.md
+# Contract: specs/005-macos-input-method/contracts/bundle.md (build: build-app.sh, 010)
 #
 # Usage: scripts/macos/install.sh   (from anywhere inside the repository)
 set -euo pipefail
@@ -15,27 +15,12 @@ cd "$repo"
 
 dest_dir="$HOME/Library/Input Methods"
 dest="$dest_dir/MinuxKey.app"
-# Where cargo puts build output: `target/` unless CARGO_TARGET_DIR or a cargo config says
-# otherwise. `cargo metadata` reports the real directory.
-target_dir="$(cargo metadata --format-version 1 --no-deps | sed -n 's/.*"target_directory":"\([^"]*\)".*/\1/p')"
-app="$target_dir/MinuxKey.app"
-bundle_src="crates/minuxkey-macos/bundle"
 
-echo "Building…"
-cargo build --release -p minuxkey-macos
-
-# The version comes from the workspace Cargo.toml (`version = "x.y.z"` under [workspace.package]).
-version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-
-echo "Assembling $app (version $version)…"
-rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$target_dir/release/minuxkey-macos" "$app/Contents/MacOS/"
-sed "s/@VERSION@/$version/g" "$bundle_src/Info.plist" > "$app/Contents/Info.plist"
-cp -R "$bundle_src/Resources/." "$app/Contents/Resources/"
+# Build and assemble the bundle (shared with package.sh); the last line printed is its path.
+app="$(scripts/macos/build-app.sh | tail -1)"
 
 # Ad hoc signature ("-"): enough for a locally built app. A Developer ID signature and
-# notarization belong to the "Packaging & installers" roadmap item.
+# notarization are done by package.sh for releases (010).
 codesign --force --sign - "$app"
 
 updating=false

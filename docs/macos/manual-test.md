@@ -51,6 +51,42 @@ where noted), **Terminal** (at the shell prompt; press ⌃C after each row to cl
 | 27 | Hold ⌃⇧ and click in the text, then release | no toggle | | | |
 | 28 | Safari: type `chaof` in a search field, then clear it with the field's ✕ button; type `b` | the field shows only `b` (the discarded word doesn't come back) | n/a | | n/a |
 
+### Settings (feature 010)
+
+Open **Settings…** from MinuxKey's VI/EN icon. Reset to defaults before starting:
+`defaults delete io.github.mrkhoa99.inputmethod.MinuxKey inputMethod; defaults delete io.github.mrkhoa99.inputmethod.MinuxKey toneStyle`, then switch input source away and back.
+
+| # | Do | Expect | TextEdit | Safari | Terminal |
+|---|---|---|---|---|---|
+| S1 | Click the VI icon | menu: Turn Vietnamese Off (⌃⇧), **Settings…**, MinuxKey 0.1.0 | | n/a | n/a |
+| S2 | Settings… twice (the second time while it is open, behind another window) | one Settings window, brought to the front; Telex and New selected | | n/a | n/a |
+| S3 | Telex, New: `hoaf␣` | `hoà ` | | | |
+| S4 | Telex, Old: `hoaf␣` | `hòa ` | | | |
+| S5 | VNI, New: `tieng61 hoa2␣` | `tiếng hoà ` | | | |
+| S6 | VNI, Old: `hoa2␣` | `hòa ` | | | |
+| S7 | VNI: `2024 h2o abc1␣` | `2024 h2o abc1 ` | | | |
+| S8 | Telex: type `tiee`, open Settings, choose VNI, click back in the text, `n␣tieng61␣` | `tiê` committed when Settings opened, then `n tiếng ` (no lost or doubled letters) | | | |
+| S9 | Mode **EN**, change to VNI in Settings, ⌃⇧, `a1␣` | `á ` | | | |
+| S10 | VNI + Old, log out and in (×3), then restart the Mac once | Settings still VNI + Old; `hoa2␣` → `hòa ` | | | |
+| S11 | `defaults write io.github.mrkhoa99.inputmethod.MinuxKey inputMethod foo`, switch input source away and back (or `pkill -x minuxkey-macos`) | Settings shows Telex; typing is Telex | | n/a | n/a |
+| S12 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | only `vietnameseEnabled`, `inputMethod`, `toneStyle` | n/a | n/a | n/a |
+| S13 | Switch the input menu to ABC (or another source) | MinuxKey's VI/EN icon disappears | n/a | n/a | n/a |
+| S14 | Switch back to MinuxKey (no need to click a text field) | the icon reappears at once | | | |
+| S15 | With MinuxKey selected: click between text fields, ⌘Tab between apps, click the desktop, use Finder | the icon stays the whole time | | | |
+| S16 | Open Settings… from the icon | the icon stays while the window is open |  | n/a | n/a |
+
+### Installer (feature 010)
+
+Build it with `scripts/macos/package.sh --unsigned` (or use the signed one from a release).
+
+| # | Do | Expect |
+|---|---|---|
+| P1 | With the source build installed and VNI chosen in Settings, open the `.pkg` | no administrator password asked; never asks for Accessibility, Input Monitoring or network; "The installation was successful" |
+| P2 | After P1: `ls ~/Library/Input\ Methods`; Input Sources; the VI/EN menu; Settings | one `MinuxKey.app`; one MinuxKey listed, still enabled; MinuxKey 0.1.0; still VNI |
+| P3 | Open the same `.pkg` again | installs again, nothing duplicated |
+| P4 | Signed release only: download from the release page and open | no Gatekeeper warning; `spctl --assess --type install -vv` says `Notarized Developer ID` |
+| P5 | `scripts/macos/uninstall.sh` (or the release-notes commands), then remove the Input Sources entry | no MinuxKey in Input Sources, `~/Library/Input Methods` or `pkgutil --volume ~ --pkgs`; other input sources still work |
+
 Also, once per release: log out and in with mode **EN**; it must still be **EN** (FR-008).
 
 ## Known macOS behavior (not bugs)
@@ -58,9 +94,16 @@ Also, once per release: log out and in with mode **EN**; it must still be **EN**
 - **Spotlight shows an empty floating box** under its search field while typing. macOS shows this
   "input window" for any input method that composes text (the underlined word) in fields that
   don't draw it themselves; Apple's own Simple Telex shows the same box (checked 2026-12-01).
+- **iTerm draws its cursor at the start of the word being typed** (`|hoà` instead of `hoà|`).
+  MinuxKey asks for the caret after the word, as Apple's Terminal and TextEdit show; iTerm
+  places its own cursor while a word is underlined. The text is correct, and the cursor is
+  back to normal once the word ends (reported 2026-12-02). Avoiding it would need inserting
+  directly instead of underlining, roadmap 013.
 
 ## Results
 
 | Date | Version | Tester | TextEdit | Safari | Terminal | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-02 | 0.1.0 (010) | maintainer | Settings window S1–S2; VNI `tieng61` → `tiếng`, old style `hoa2` → `hòa`; settings kept after switching input source | not yet run | not yet run | 010 Settings checked; `.pkg` installed with `installer -target CurrentUserHomeDirectory`, no password. iTerm (not in the list) shows its cursor at the start of the composing word: known behavior. |
+| 2026-12-02 | 0.1.0 (010, review) | maintainer | S13–S16 pass (icon follows the selected input source) | not yet run | not yet run | First icon fix (activate/deactivate) hid it whenever no text field had focus; replaced by the selected-source check. |
 | 2026-12-01 | 0.1.0 | maintainer | rows 1, 5, 7, 21–23, 26–27 pass | row 28 passes; rest not yet run | not yet run | Typing, restore, Backspace, ⌃⇧ toggle, status icon and menu checked in TextEdit; fn switching fixed (install in place). Full run in all three apps continues during dogfooding (SC-002). |

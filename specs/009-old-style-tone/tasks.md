@@ -98,4 +98,4 @@ Polish: T006 ∥ T007 → T008
 ## Notes
 
 - Total: **8 tasks**.
-- Don't add the style to the macOS input method or a settings file (roadmap 012).
+- Don't add the style to the macOS input method or a settings file (roadmap 010).

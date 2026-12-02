@@ -1,8 +1,15 @@
 //! MinuxKey's own menu-bar icon: **VI** when Vietnamese is on, **EN** when off (FR-008).
 //!
-//! An `NSStatusItem` with a small menu: "Turn Vietnamese Off/On (⌃⇧)" and the version.
+//! An `NSStatusItem` with a small menu: "Turn Vietnamese Off/On (⌃⇧)", "Settings…" (feature 010)
+//! and the version.
 //! (The input menu's own icon can't show the mode: macOS won't let an app enable a second input
 //! mode for itself, see research.md R5.)
+//!
+//! The icon shows only while MinuxKey is the selected input source (010, research R14): macOS
+//! keeps our process running after the user picks another source, and the icon must not suggest
+//! MinuxKey is typing. macOS announces every change of input source; on each one (and at start)
+//! we ask which source is selected. Focus doesn't matter: with no text field focused, MinuxKey is
+//! still the selected source and the icon stays.
 
 use std::cell::RefCell;
 
@@ -12,9 +19,11 @@ use objc2::{MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSImage, NSMenu, NSMenuItem, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
 };
-use objc2_foundation::{NSObject, NSString};
+use objc2_foundation::{
+    NSDistributedNotificationCenter, NSNotificationSuspensionBehavior, NSObject, NSString,
+};
 
-use super::mode;
+use super::{input_source, mode, settings_window};
 
 // `thread_local!` gives each thread its own copy of a value. AppKit objects may only be used on
 // the main thread, and only the main thread ever touches this, so no lock is needed.
@@ -45,6 +54,20 @@ define_class!(
             mode::set_enabled(!mode::is_enabled());
             refresh();
         }
+
+        /// Menu action: open the Settings window (feature 010).
+        #[unsafe(method(openSettings:))]
+        fn open_settings(&self, _sender: Option<&AnyObject>) {
+            // `mtm()`: a `MainThreadOnly` object can only exist on the main thread, so it can
+            // hand out the marker that proves it.
+            settings_window::show(self.mtm());
+        }
+
+        /// macOS posted "selected input source changed" (registered in [`install`]).
+        #[unsafe(method(inputSourceChanged:))]
+        fn input_source_changed(&self, _notification: Option<&AnyObject>) {
+            update_visibility();
+        }
     }
 );
 
@@ -53,8 +76,37 @@ pub(super) fn install(mtm: MainThreadMarker) {
     let item = NSStatusBar::systemStatusBar().statusItemWithLength(NSVariableStatusItemLength);
     // SAFETY: `init` on a fresh allocation of a plain `NSObject` subclass without ivars.
     let target: Retained<MenuTarget> = unsafe { msg_send![MenuTarget::alloc(mtm), init] };
+    // Hear about every change of input source. `DeliverImmediately`: AppKit would otherwise hold
+    // distributed notifications back while our (background) app isn't the active app.
+    // SAFETY: `target` implements `inputSourceChanged:` (one object argument) and lives in
+    // `STATUS` until the process exits, so the center never calls a released observer.
+    unsafe {
+        NSDistributedNotificationCenter::defaultCenter()
+            .addObserver_selector_name_object_suspensionBehavior(
+                &target,
+                sel!(inputSourceChanged:),
+                Some(&NSString::from_str(input_source::SELECTED_SOURCE_CHANGED)),
+                None,
+                NSNotificationSuspensionBehavior::DeliverImmediately,
+            );
+    }
     STATUS.with(|status| *status.borrow_mut() = Some(Status { item, target }));
     refresh();
+    update_visibility();
+}
+
+/// Shows the icon if MinuxKey is the selected input source, hides it otherwise.
+pub(super) fn update_visibility() {
+    set_visible(input_source::is_minuxkey_selected());
+}
+
+/// Shows or hides the icon in the menu bar.
+fn set_visible(visible: bool) {
+    STATUS.with(|status| {
+        if let Some(status) = status.borrow().as_ref() {
+            status.item.setVisible(visible);
+        }
+    });
 }
 
 /// Shows the current mode: the icon and the menu's toggle title.
@@ -82,7 +134,7 @@ pub(super) fn refresh() {
     });
 }
 
-/// "Turn Vietnamese Off/On (⌃⇧)", a separator, and the version.
+/// "Turn Vietnamese Off/On (⌃⇧)", "Settings…", a separator, and the version.
 fn build_menu(mtm: MainThreadMarker, target: &MenuTarget, enabled: bool) -> Retained<NSMenu> {
     let menu = NSMenu::new(mtm);
     let title = if enabled {
@@ -95,6 +147,10 @@ fn build_menu(mtm: MainThreadMarker, target: &MenuTarget, enabled: bool) -> Reta
     // menu exists (both live until the process exits).
     unsafe { toggle.setTarget(Some(target)) };
     menu.addItem(&toggle);
+    let settings = menu_item(mtm, "Settings…", Some(sel!(openSettings:)));
+    // SAFETY: as above; `target` implements `openSettings:`.
+    unsafe { settings.setTarget(Some(target)) };
+    menu.addItem(&settings);
     menu.addItem(&NSMenuItem::separatorItem(mtm));
     let version = format!("MinuxKey {}", env!("CARGO_PKG_VERSION"));
     let about = menu_item(mtm, &version, None);

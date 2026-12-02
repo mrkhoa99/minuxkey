@@ -58,7 +58,7 @@ is unchanged in VNI. Unit tests in `vni.rs` and `marks.rs`. CLI tests for `--met
 | VI | Responsive | Bench line for VNI | ✅ |
 | VII | Spec-driven | Artifacts in `specs/008-…`; journey 008 | ✅ |
 | — | CI on 3 OSes | Enforced by `ci` (006) | ✅ |
-| — | Small features first | 3 stories, macOS untouched, settings deferred to 012 | ✅ |
+| — | Small features first | 3 stories, macOS untouched, settings deferred to 010 | ✅ |
 
 **Post-design re-check**: ✅ No violations. Complexity Tracking empty.
 

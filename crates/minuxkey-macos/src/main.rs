@@ -21,6 +21,11 @@ mod keymap;
     allow(dead_code, reason = "used only by the macOS adapter")
 )]
 mod session;
+#[cfg_attr(
+    not(target_os = "macos"),
+    allow(dead_code, reason = "used only by the macOS adapter")
+)]
+mod settings;
 
 // `#[cfg(...)]` is *conditional compilation*: the item below only exists when building for
 // macOS. On Windows and Linux the module isn't compiled at all, so its macOS-only dependencies
