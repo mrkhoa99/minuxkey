@@ -100,7 +100,7 @@ Also, once per release: log out and in with mode **EN**; it must still be **EN**
   MinuxKey asks for the caret after the word, as Apple's Terminal and TextEdit show; iTerm
   places its own cursor while a word is underlined. The text is correct, and the cursor is
   back to normal once the word ends (reported 2026-12-02). Avoiding it would need inserting
-  directly instead of underlining, roadmap 013.
+  directly instead of underlining, roadmap 014.
 
 ## Results
 

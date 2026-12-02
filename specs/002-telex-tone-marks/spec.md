@@ -148,7 +148,7 @@ this story makes sure nothing regresses.
   `case` turned out not to be a split example — the `s` is absorbed as a tone, so `a e` are
   adjacent and rule 6 gives `cáe`.) The maintainer wants this to
   become a user setting later (first / last group / plain letter); recorded on the roadmap
-  under feature 013 (settings).
+  under feature 014 (settings).
 
 ## Requirements *(mandatory)*
 

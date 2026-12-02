@@ -102,7 +102,7 @@ steps; it disappears.
   also the maintainer's choice; its menu holds the on/off item.
 - Q: How is the word being typed shown? → A: Option A: **underlined while composing**, the standard
   macOS input-method style, committed when the word ends. A no-underline style could become a
-  setting later (roadmap 013).
+  setting later (roadmap 014).
 
 ## Requirements *(mandatory)*
 
@@ -114,11 +114,11 @@ steps; it disappears.
 - **FR-004**: Backspace MUST edit the word in progress, or reach the app when there is none (003).
 - **FR-005**: When the field loses focus, the app changes, or the input source changes, the word in progress MUST be committed with the end-of-word restore check (004).
 - **FR-006**: Key combinations with Command or Control MUST commit the word and then reach the app unchanged.
-- **FR-007**: The user MUST be able to turn Vietnamese on and off by pressing and releasing ⌃⇧ alone and with an item in MinuxKey's menu-bar menu (Q1, amended); when off, keys reach the app unchanged. The shortcut is fixed in this feature (changing it is roadmap 013).
+- **FR-007**: The user MUST be able to turn Vietnamese on and off by pressing and releasing ⌃⇧ alone and with an item in MinuxKey's menu-bar menu (Q1, amended); when off, keys reach the app unchanged. The shortcut is fixed in this feature (changing it is roadmap 014).
 - **FR-007a**: While a word is in progress, it MUST be shown as text being composed (underlined) and replaced by the committed text when the word ends (Q2).
 - **FR-008**: The current mode MUST be visible in the menu bar (MinuxKey's own VI/EN icon) and MUST be remembered across app switches and restarts.
 - **FR-009**: MinuxKey MUST NOT log, store or send typed text, and MUST NOT make network requests (constitution IV). The only thing stored is the on/off mode.
-- **FR-010**: Restore (004) MUST be on, as in the engine default; changing it is roadmap 013 (settings).
+- **FR-010**: Restore (004) MUST be on, as in the engine default; changing it is roadmap 014 (settings).
 - **FR-011**: The repository MUST document how to build, install, update and uninstall MinuxKey, and a manual test checklist for TextEdit, Safari and Terminal (constitution II: frontends need a documented manual checklist).
 
 ### Key Entities

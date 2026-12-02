@@ -165,7 +165,7 @@ that ends up not Vietnamese comes out exactly as typed.
 ## Assumptions
 
 - Key meanings follow the standard VNI layout as in Unikey.
-- Free placement is always on in VNI as in Telex; a strict/free setting belongs to roadmap 013.
+- Free placement is always on in VNI as in Telex; a strict/free setting belongs to roadmap 014.
 - The method is chosen once per run of the demo; switching methods mid-text is not needed.
 - In Telex, digits behave exactly as before this feature.
 - The macOS input method doesn't change (FR-010); it will gain the setting in 010.

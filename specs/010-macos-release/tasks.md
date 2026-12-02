@@ -123,5 +123,5 @@ Polish: T012 → T013
 ## Notes
 
 - Total: **16 tasks** (US1: 5 incl. T014 added during review, US2: 5 incl. T015 added after merge, US3: 1, US4: 3 incl. T016 added after merge, polish: 2).
-- Don't add the other settings (shortcut, restore, strict/free, underline, split-vowel target: 013), an update check (constitution IV), or Windows/Linux packaging (011, 012).
+- Don't add the other settings (shortcut, restore, strict/free, underline, split-vowel target: 014), an update check (constitution IV), or Windows/Linux packaging (012, 013).
 - Don't change `minuxkey-core`, or `ci.yml` beyond pinning its actions (T016).

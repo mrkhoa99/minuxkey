@@ -31,7 +31,7 @@ description: "Task list for feature 011 — Homebrew cask"
 
 ## Phase 1: Setup
 
-- [ ] T001 Renumber the roadmap ([research R11](research.md#r11--roadmap-renumbering-spec-fr-013), FR-013).
+- [X] T001 Renumber the roadmap ([research R11](research.md#r11--roadmap-renumbering-spec-fr-013), FR-013).
   - `ROADMAP.md`: add `| 011 | Homebrew cask (own tap) | brew install --cask mrkhoa99/tap/minuxkey | 🚧 |`; Windows becomes 012, Linux 013, more settings 014.
   - Update every `roadmap 011/012/013` reference found by `git grep -nE "(^|[^0-9T.-])01[123]([^0-9]|$)"`:
     - `crates/minuxkey-core/src/placement.rs`, `crates/minuxkey-macos/src/settings.rs`
