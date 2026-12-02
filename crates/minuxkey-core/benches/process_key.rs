@@ -47,7 +47,11 @@ fn bench_process_key(c: &mut Criterion) {
         group.throughput(Throughput::Elements(input.chars().count() as u64));
         group.bench_function(name, |b| {
             b.iter(|| {
-                let mut engine = Engine::with_config(Config { restore, method });
+                let mut engine = Engine::with_config(Config {
+                    restore,
+                    method,
+                    ..Config::default()
+                });
                 for key in input.chars() {
                     // `black_box` stops the optimizer from deleting work whose result is unused.
                     black_box(engine.process_key(black_box(key)));

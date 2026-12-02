@@ -11,13 +11,15 @@
 mod common;
 
 use minuxkey_core::{
-    BACKSPACE, Config, Engine, InputMethod, KeyOutcome, transform_text, transform_text_with,
+    BACKSPACE, Config, Engine, InputMethod, KeyOutcome, ToneStyle, transform_text,
+    transform_text_with,
 };
 
 /// Engine settings for the 001–003 tables: Telex rules only, no restore (feature 004).
 const TELEX_ONLY: Config = Config {
     restore: false,
     method: InputMethod::Telex,
+    tone_style: ToneStyle::New,
 };
 
 /// Transforms `keys` with restore off, as features 001–003 did.
@@ -749,5 +751,118 @@ fn words_typed_with_marks_at_the_end() {
             (got != expected).then(|| format!("{input:?}: got {got:?}, expected {expected:?}"))
         })
         .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Feature 009: old-style tone placement
+// ---------------------------------------------------------------------------------------------
+
+const OLD: Config = Config {
+    restore: true,
+    method: InputMethod::Telex,
+    tone_style: ToneStyle::Old,
+};
+
+fn old_style(keys: &str) -> String {
+    transform_text_with(keys, OLD)
+}
+
+/// 009 US1: (keys, new style, old style).
+const OLD_STYLE: &[(&str, &str, &str)] = &[
+    ("hoaf", "hoà", "hòa"),
+    ("hoef", "hoè", "hòe"),
+    ("khoer", "khoẻ", "khỏe"),
+    ("thuyr", "thuỷ", "thủy"),
+    ("thuys", "thuý", "thúy"),
+    ("uys", "uý", "úy"),
+    ("hoaj", "hoạ", "họa"),
+    ("loaf", "loà", "lòa"),
+    ("HOAF", "HOÀ", "HÒA"),
+    ("Thuyr", "Thuỷ", "Thủy"),
+    // The tone key before the second vowel: the position is decided when the word is shown (002).
+    ("hofa", "hoà", "hòa"),
+];
+
+#[test]
+fn old_style_tone_placement() {
+    for &(keys, new, old) in OLD_STYLE {
+        assert_eq!(old_style(keys), old, "old style, input {keys:?}");
+        assert_eq!(
+            transform_text(keys),
+            new,
+            "default (new style), input {keys:?}"
+        );
+    }
+}
+
+#[test]
+fn old_style_with_vni() {
+    let vni_old = Config {
+        method: InputMethod::Vni,
+        ..OLD
+    };
+    assert_eq!(
+        transform_text_with("hoa2 thuy3 khoe3", vni_old),
+        "hòa thủy khỏe"
+    );
+}
+
+/// 009 US2: words both styles place the same way.
+const BOTH_STYLES: &[(&str, &str)] = &[
+    ("hoanf", "hoàn"),
+    ("toans", "toán"),
+    ("huyts", "huýt"),
+    ("ngoaif", "ngoài"),
+    ("xoays", "xoáy"),
+    ("khuyur", "khuỷu"),
+    ("quas", "quá"),
+    ("quys", "quý"),
+    ("ngoeor", "ngoẻo"),
+    ("tieengs", "tiếng"),
+    ("dduowcj", "được"),
+];
+
+#[test]
+fn both_styles_agree_elsewhere() {
+    for &(keys, expected) in BOTH_STYLES {
+        assert_eq!(transform_text(keys), expected, "new style, input {keys:?}");
+        assert_eq!(old_style(keys), expected, "old style, input {keys:?}");
+    }
+}
+
+#[test]
+fn old_style_tone_moves_as_the_word_grows_and_shrinks() {
+    let mut engine = Engine::with_config(OLD);
+    let shown: Vec<String> = "hoafn\u{8}"
+        .chars()
+        .map(|key| {
+            engine.process_key(key);
+            engine.preedit()
+        })
+        .collect();
+    assert_eq!(shown, ["h", "ho", "hoa", "hòa", "hoàn", "hòa"]);
+}
+
+/// 009 SC-002: the 004 words whose old-style spelling differs (open `oa`/`oe`/`uy`).
+/// (keys, old-style word). Every other word must be the same in both styles.
+const OLD_STYLE_WORDS: &[(&str, &str)] = &[("khoer", "khỏe"), ("thuys", "thúy"), ("hosa", "hóa")];
+
+#[test]
+fn vietnamese_words_in_old_style() {
+    let mut failures = Vec::new();
+    for &(keys, new) in common::VIETNAMESE_WORDS {
+        let listed = OLD_STYLE_WORDS.iter().find(|&&(k, _)| k == keys);
+        let expected = listed.map_or(new, |&(_, old)| old);
+        let got = old_style(keys);
+        if got != expected {
+            failures.push(format!(
+                "{keys:?}: got {got:?}, expected {expected:?} (new {new:?})"
+            ));
+        }
+        if let Some(&(_, old)) = listed {
+            assert_ne!(old, new, "{keys:?} is listed but doesn't differ");
+        }
+    }
     assert!(failures.is_empty(), "{failures:#?}");
 }

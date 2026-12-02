@@ -15,6 +15,7 @@ and the Rust concepts encountered.
 | 006 | [CI on three OSes](006-ci-three-os.md) | specify (2 clarifications, from the shelved draft) → plan → tasks → implement ✅ |
 | 007 | [Free mark placement](007-free-mark-placement.md) | specify → plan → tasks → implement (1 decision) ✅ |
 | 008 | [VNI input method](008-vni-input-method.md) | specify → plan → tasks → implement ✅ |
+| 009 | [Old-style tone placement](009-old-style-tone.md) | specify → plan → tasks → implement ✅ |
 
 ## Roadmap decisions
 

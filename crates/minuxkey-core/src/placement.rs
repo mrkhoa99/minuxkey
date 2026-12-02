@@ -7,6 +7,24 @@ use std::ops::Range;
 
 use crate::letter::{Letter, Mark};
 
+/// Where the tone goes in open `oa`, `oe`, `uy` (feature 009): `hoà` (new) or `hòa` (old).
+///
+/// ```
+/// use minuxkey_core::{Config, ToneStyle, transform_text_with};
+///
+/// let old = Config { tone_style: ToneStyle::Old, ..Config::default() };
+/// assert_eq!(transform_text_with("hoaf thuyr", old), "hòa thủy");
+/// assert_eq!(transform_text_with("hoaf thuyr", Config::default()), "hoà thuỷ");
+/// ```
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum ToneStyle {
+    /// New style, the default: the second vowel of `oa`, `oe`, `uy` (`hoà`, `khoẻ`, `thuỷ`).
+    #[default]
+    New,
+    /// Old (traditional) style: the first vowel when nothing follows (`hòa`, `khỏe`, `thủy`).
+    Old,
+}
+
 /// The letters that can carry the tone: the word's first run of consecutive vowels.
 ///
 /// Returns `None` if the word has no vowel. Rule 1 lives here: in `qu…` and `gi…` the
@@ -36,7 +54,7 @@ pub(crate) fn first_vowel_group(letters: &[Letter]) -> Option<Range<usize>> {
 
 /// Index of the letter that shows the word's tone, or `None` if the word has no vowel
 /// (then a tone key is typed as a plain letter, FR-007).
-pub(crate) fn tone_position(letters: &[Letter]) -> Option<usize> {
+pub(crate) fn tone_position(letters: &[Letter], style: ToneStyle) -> Option<usize> {
     let group = first_vowel_group(letters)?;
     // `Range` is not `Copy`, so we clone it to slice with it and still use it afterwards.
     let vowels = &letters[group.clone()];
@@ -54,8 +72,13 @@ pub(crate) fn tone_position(letters: &[Letter]) -> Option<usize> {
     let offset = match vowels {
         // Rule 3: one vowel.
         [_] => 0,
-        // Rule 4: new-style `oa`, `oe`, `uy` → second vowel.
-        [first, second, ..] if is_new_style_pair(first.base, second.base) => 1,
+        // Rule 4: new-style `oa`, `oe`, `uy` → second vowel. Old style (009) has no such rule:
+        // the pair falls through to rules 5 and 6 like any other (`hòa`, but still `hoàn`).
+        [first, second, ..]
+            if style == ToneStyle::New && is_new_style_pair(first.base, second.base) =>
+        {
+            1
+        }
         // Rule 5: vowels followed by a final consonant → last vowel.
         _ if has_final_consonant => vowels.len() - 1,
         // Rule 6: open syllable → first of two, middle (index 1) of three or more.
@@ -91,7 +114,7 @@ pub(crate) fn normalize_uo_horn(letters: &mut [Letter]) {
     }
 }
 
-/// The new-style pairs `oa`, `oe`, `uy` (rule 4). Old style (feature 009) will differ here.
+/// The new-style pairs `oa`, `oe`, `uy` (rule 4, new style only; feature 009).
 fn is_new_style_pair(first: char, second: char) -> bool {
     matches!((first, second), ('o', 'a') | ('o', 'e') | ('u', 'y'))
 }
@@ -113,7 +136,38 @@ mod tests {
     }
 
     fn pos(keys: &str) -> Option<usize> {
-        tone_position(&word(keys))
+        tone_position(&word(keys), ToneStyle::New)
+    }
+
+    // ---- Feature 009: old style ----
+
+    #[test]
+    fn old_style_puts_the_tone_on_the_first_vowel_of_open_pairs() {
+        for (keys, new, old) in [("hoa", 2, 1), ("hoe", 2, 1), ("thuy", 3, 2), ("uy", 1, 0)] {
+            assert_eq!(
+                tone_position(&word(keys), ToneStyle::New),
+                Some(new),
+                "{keys}"
+            );
+            assert_eq!(
+                tone_position(&word(keys), ToneStyle::Old),
+                Some(old),
+                "{keys}"
+            );
+        }
+    }
+
+    #[test]
+    fn old_style_changes_nothing_else() {
+        for keys in [
+            "hoan", "toan", "huyt", "ngoai", "xoay", "khuyu", "qua", "tieeng", "nguowi",
+        ] {
+            assert_eq!(
+                tone_position(&word(keys), ToneStyle::Old),
+                tone_position(&word(keys), ToneStyle::New),
+                "{keys}"
+            );
+        }
     }
 
     #[test]
