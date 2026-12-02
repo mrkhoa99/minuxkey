@@ -90,9 +90,15 @@ Also, once per release: log out and in with mode **EN**; it must still be **EN**
 - **Spotlight shows an empty floating box** under its search field while typing. macOS shows this
   "input window" for any input method that composes text (the underlined word) in fields that
   don't draw it themselves; Apple's own Simple Telex shows the same box (checked 2026-12-01).
+- **iTerm draws its cursor at the start of the word being typed** (`|hoà` instead of `hoà|`).
+  MinuxKey asks for the caret after the word, as Apple's Terminal and TextEdit show; iTerm
+  places its own cursor while a word is underlined. The text is correct, and the cursor is
+  back to normal once the word ends (reported 2026-12-02). Avoiding it would need inserting
+  directly instead of underlining, roadmap 013.
 
 ## Results
 
 | Date | Version | Tester | TextEdit | Safari | Terminal | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-02 | 0.1.0 (010) | maintainer | Settings window S1–S2; VNI `tieng61` → `tiếng`, old style `hoa2` → `hòa`; settings kept after switching input source | iTerm (not in the list) shows its cursor at the start of the composing word: known behavior | n/a | 010 Settings checked; `.pkg` installed with `installer -target CurrentUserHomeDirectory`, no password. |
 | 2026-12-01 | 0.1.0 | maintainer | rows 1, 5, 7, 21–23, 26–27 pass | row 28 passes; rest not yet run | not yet run | Typing, restore, Backspace, ⌃⇧ toggle, status icon and menu checked in TextEdit; fn switching fixed (install in place). Full run in all three apps continues during dogfooding (SC-002). |
