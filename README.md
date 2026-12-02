@@ -105,18 +105,25 @@ password), and the release notes explain each step. Then, once: System Settings 
 Sources → Edit… → **+** → Vietnamese → **MinuxKey** → Add, and pick **MinuxKey** in the input
 menu in the menu bar. MinuxKey adds its own **VI**/**EN** icon to the menu bar.
 
+**Or with Homebrew**: `brew install --cask mrkhoa99/tap/minuxkey` (the same signed app, from
+the maintainer's own tap), then the same Input Sources step, which Homebrew prints for you.
+`brew upgrade` updates it. Pick one route: if you installed from the `.pkg` before, Homebrew
+stops with "there is already an Input Method"; add `--force` to let Homebrew take over (your
+settings are kept).
+
 **Use**: type Telex (or VNI) in any app. The word you're typing is underlined until it's finished.
 Press and release **⌃⇧** (Control+Shift, no other key), or choose "Turn Vietnamese Off" in the
 VI/EN icon's menu, to switch to English (icon **EN**) and back. **Settings…** in the same menu
 chooses the input method (Telex or VNI) and the tone style (new `hoà` or old `hòa`); changes
 apply from the next word. Everything is remembered across apps and restarts.
 
-**Update**: open the newer installer; your settings are kept. Then switch to another input
-source and back to MinuxKey.
+**Update**: open the newer installer (or `brew upgrade`); your settings are kept. Then switch
+to another input source and back to MinuxKey.
 
 **Uninstall**: `scripts/macos/uninstall.sh`, or the commands in the release notes
-([docs/macos/release-notes.md](docs/macos/release-notes.md)); then remove the MinuxKey entry
-from Input Sources.
+([docs/macos/release-notes.md](docs/macos/release-notes.md)); with Homebrew,
+`brew uninstall --cask minuxkey` (keeps your settings) or `brew uninstall --zap --cask minuxkey`
+(removes them too). Then remove the MinuxKey entry from Input Sources.
 
 **Build from source** (developers; needs Rust and the Xcode Command Line Tools,
 `xcode-select --install`): `scripts/macos/install.sh` builds MinuxKey and installs it in the

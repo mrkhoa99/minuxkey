@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Builds the MinuxKey installer, target/MinuxKey-<version>.pkg, and a disk image holding it,
-# target/MinuxKey-<version>.dmg (research R16). Prints the two paths last (.pkg, then .dmg).
-# Contract: specs/010-macos-release/contracts/release.md · Decisions: research.md R5–R7
+# Builds the MinuxKey installer, target/MinuxKey-<version>.pkg, a disk image holding it,
+# target/MinuxKey-<version>.dmg (010 research R16), and the app alone in an archive,
+# target/MinuxKey-<version>.zip, used by the Homebrew cask (011 research R3).
+# Prints the three paths last: .pkg, .dmg, then .zip.
+# Contracts: specs/010-macos-release/contracts/release.md, specs/011-homebrew-cask/contracts/release.md
 #
 # Usage:
 #   scripts/macos/package.sh --unsigned   layout test: ad hoc app, unsigned package, no notarization
-#   scripts/macos/package.sh              release: Developer ID signatures, both files notarized
-#                                         and stapled
+#   scripts/macos/package.sh              release: Developer ID signatures; the .pkg, the .dmg
+#                                         and the app in the .zip notarized and stapled
 #
 # The signed build needs, in a keychain on the search list, a "Developer ID Application" and a
 # "Developer ID Installer" identity, and in the environment:
@@ -62,8 +64,9 @@ app="$(scripts/macos/build-app.sh --universal | tail -1)"
 target_dir="$(dirname "$app")"
 output="$target_dir/MinuxKey-$version.pkg"
 dmg="$target_dir/MinuxKey-$version.dmg"
+zip="$target_dir/MinuxKey-$version.zip"
 work="$target_dir/pkg-work"
-rm -rf "$work" "$output" "$dmg"
+rm -rf "$work" "$output" "$dmg" "$zip"
 mkdir -p "$work/root"
 
 # 2. Sign the app. Notarization needs the hardened runtime (`--options runtime`) and a secure
@@ -104,9 +107,13 @@ fi
 productbuild "${product_args[@]}" "$output" >&2 || fail "productbuild failed"
 
 # Sends `$1` to Apple's notary service, waits, and staples the ticket to it. Stapling attaches
-# Apple's ticket to the file, so Gatekeeper accepts it offline.
+# Apple's ticket to the file, so Gatekeeper accepts it offline. With `--no-staple` it only
+# notarizes (a .zip can't hold a ticket; the app inside it is stapled instead).
 notarize() {
-    local file="$1" result="$work/notary.json"
+    local file="$1" staple=true result="$work/notary.json"
+    if [[ "${2:-}" == "--no-staple" ]]; then
+        staple=false
+    fi
     echo "Notarizing $(basename "$file") (this usually takes a few minutes)…" >&2
     xcrun notarytool submit "$file" \
         --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" \
@@ -121,6 +128,7 @@ notarize() {
             --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" >&2 || true
         fail "notarization of $file was not accepted"
     fi
+    $staple || return 0
     xcrun stapler staple "$file" >&2 || fail "stapler staple failed for $file"
     xcrun stapler validate "$file" >&2 || fail "the notarization ticket is not stapled to $file"
 }
@@ -152,6 +160,26 @@ if $signed; then
 fi
 hdiutil verify "$dmg" >&2 || fail "the disk image does not verify"
 
+# 7. The app alone, zipped, for the Homebrew cask (011 research R3). Signed builds staple the
+#    app first. Notarizing the .pkg (step 5) also notarized the app inside it: Apple issues
+#    tickets per code signature, so the app can usually be stapled right away. If not, the app
+#    is notarized on its own (as a zip), then stapled.
+if $signed; then
+    echo "Stapling the app…" >&2
+    if ! xcrun stapler staple "$app" >&2; then
+        echo "No ticket for the app yet; notarizing it on its own…" >&2
+        ditto -c -k --keepParent "$app" "$work/app-for-notary.zip"
+        notarize "$work/app-for-notary.zip" --no-staple
+        xcrun stapler staple "$app" >&2 || fail "stapler staple failed for the app"
+    fi
+    xcrun stapler validate "$app" >&2 || fail "the notarization ticket is not stapled to the app"
+    spctl --assess --type execute -vv "$app" >&2 || fail "Gatekeeper rejects the app"
+fi
+# `ditto -c -k --keepParent` makes a zip with MinuxKey.app at its root, keeping the code
+# signature, extended attributes and symlinks (plain `zip` can lose them).
+ditto -c -k --keepParent "$app" "$zip" || fail "ditto could not create the zip"
+
 rm -rf "$work"
 echo "$output"
 echo "$dmg"
+echo "$zip"

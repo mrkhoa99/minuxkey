@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Implemented (first tap update with the next release)
 
 **Input**: User description: "for 011 Homebrew cask: Mac users can install MinuxKey with Homebrew: `brew install --cask mrkhoa99/tap/minuxkey`, update it with `brew upgrade`, and remove it with `brew uninstall --cask minuxkey` (`--zap` also removes its settings). The cask lives in the maintainer's own tap, a new public repository mrkhoa99/homebrew-tap (not the official homebrew-cask list yet). Each release additionally attaches a Developer ID–signed, notarized and stapled MinuxKey-<version>.zip of the app (alongside the existing .dmg and .pkg), which the cask installs into the user's ~/Library/Input Methods with no administrator password; an upgrade restarts MinuxKey so the new version is used, and the user's settings are kept. When a version tag is released, the release workflow updates the cask's version and checksum in the tap automatically, using a fine-grained token limited to the tap repository kept as a secret in the release environment; a failed tap update must not unpublish the release. The first-install step of adding MinuxKey in Input Sources stays manual and the cask's caveats tell the user how. README and release notes document the Homebrew route. The roadmap is renumbered: 011 Homebrew cask, 012 Windows, 013 Linux, 014 more settings. Out of scope: submitting to the official homebrew-cask repository, a Homebrew formula building from source, Windows/Linux packaging."
 

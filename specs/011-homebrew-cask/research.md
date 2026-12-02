@@ -178,3 +178,16 @@ through `brew style` (2026-12-02).
   users).
 - **New crates**: none, so `cargo deny` is unaffected.
 - **New action**: none. The tap checkout reuses the pinned `actions/checkout`.
+
+## R13 — Found during implementation: tap trust (Homebrew 6+)
+
+- **Finding**: `brew audit` on a cask in a locally tapped folder failed with "Refusing to load
+  cask … from untrusted tap". Since Homebrew 6.0, Homebrew loads formulae and casks from
+  non-official taps only once they are trusted (`brew trust`; Homebrew's `docs/Tap-Trust.md`).
+- **Users**: not affected. `brew install --cask mrkhoa99/tap/minuxkey`, with the full name, trusts
+  exactly that cask, and later `brew upgrade`/`uninstall` by short name works. The README keeps
+  the fully qualified command; it never tells users to trust the whole tap.
+- **Scripts**: `update-tap.sh` runs `brew trust --cask minuxkey/release-check/minuxkey` for its
+  temporary check tap and runs `brew untrust` + `brew untap` on exit.
+- **Also**: `brew audit … | tail` exits 0 even when the audit fails (a pipe reports its last
+  command). The scripts don't pipe checks.

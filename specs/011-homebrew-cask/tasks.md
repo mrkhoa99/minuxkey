@@ -45,7 +45,7 @@ description: "Task list for feature 011 — Homebrew cask"
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T002 [P] Create the cask template `packaging/homebrew/minuxkey.rb.in` with every stanza in [data-model.md](data-model.md#cask--minuxkey):
+- [X] T002 [P] Create the cask template `packaging/homebrew/minuxkey.rb.in` with every stanza in [data-model.md](data-model.md#cask--minuxkey):
   - `version "@VERSION@"`, `sha256 "@SHA256@"`
   - `url` with `#{version}`; `name`, `desc`, `homepage`; `livecheck` with `strategy :github_latest`
   - `depends_on macos: :ventura`; `input_method "MinuxKey.app"`
@@ -54,12 +54,12 @@ description: "Task list for feature 011 — Homebrew cask"
   - `zap trash:` the settings plist
   - `caveats` with the [contracts/cask.md](contracts/cask.md) text
   - A header comment saying it is a template rendered by `scripts/release/render-cask.sh` and must not be edited in the tap.
-- [ ] T003 [P] Create `scripts/release/render-cask.sh VERSION SHA256` ([contracts/release.md](contracts/release.md)):
+- [X] T003 [P] Create `scripts/release/render-cask.sh VERSION SHA256` ([contracts/release.md](contracts/release.md)):
   - Check `VERSION` against `^[0-9]+\.[0-9]+\.[0-9]+$` and `SHA256` against `^[0-9a-f]{64}$`; otherwise print usage to stderr and exit 2.
   - Fill in the template with `sed` and print it to stdout.
   - Fail if any `@…@` placeholder remains.
   - Pass `shellcheck`.
-- [ ] T004 Add the `.zip` to `scripts/macos/package.sh` ([research R3](research.md#r3--the-zip-release-asset)):
+- [X] T004 Add the `.zip` to `scripts/macos/package.sh` ([research R3](research.md#r3--the-zip-release-asset)):
   - New step after the `.pkg` is notarized (signed builds):
     1. `xcrun stapler staple "$app"`. If that fails, notarize a temporary zip of the app instead and staple again; give `notarize` a way to skip stapling a `.zip`.
     2. `stapler validate` and `spctl --assess --type execute -vv` on the app, else `fail`.
@@ -78,18 +78,18 @@ description: "Task list for feature 011 — Homebrew cask"
 
 **Independent Test**: Quickstart Q3 (local test tap in a test account): app in `~/Library/Input Methods`, caveats shown, typing works after adding the input source.
 
-- [ ] T005 [US1] Validate the install locally:
+- [X] T005 [US1] Validate the install locally:
   - Run quickstart Q1 (render + `brew style` with no offenses; `render-cask.sh 1.0 abc` exits 2).
   - Run the dry part of Q3 on this Mac **without installing**: render a test-tap cask with a `file://` URL and run `brew style`/`brew audit --cask --strict` on it via `brew tap local/minuxkey <dir>`, then `brew untap`.
   - The real install (Q3) runs in the maintainer's test account and is listed in manual row H1. Don't install or uninstall in the maintainer's daily account (010 lesson).
-- [ ] T006 [P] [US1] Add a CI job `cask` to `.github/workflows/ci.yml` ([research R9](research.md#r9--checking-the-cask-in-ci-spec-fr-011)):
+- [X] T006 [P] [US1] Add a CI job `cask` to `.github/workflows/ci.yml` ([research R9](research.md#r9--checking-the-cask-in-ci-spec-fr-011)):
   - Runs on `ubuntu-latest`, with a pinned `actions/checkout`.
   - Puts Homebrew on `PATH`: `eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"`.
   - Renders the template with the `Cargo.toml` version and 64 zeros into `$RUNNER_TEMP/Casks/minuxkey.rb`, then runs `brew style` on it.
   - Env: `HOMEBREW_NO_AUTO_UPDATE=1`, `HOMEBREW_NO_ANALYTICS=1`.
   - Add `cask` to the `ci` job's `needs` and to its success check.
   - Comment the job for newcomers like the other jobs.
-- [ ] T007 [P] [US1] Document the Homebrew install:
+- [X] T007 [P] [US1] Document the Homebrew install:
   - `README.md` "Use it on macOS": a **Homebrew** paragraph with the install command, the Input Sources step, the "pick one install route" rule and the `--force` switch from a `.pkg` install (R2). The `.dmg` stays the first option (R7).
   - `docs/macos/release-notes.md`: a "Homebrew" subsection and the `.zip` line ("the app alone, used by Homebrew").
 
@@ -103,7 +103,7 @@ description: "Task list for feature 011 — Homebrew cask"
 
 **Independent Test**: Quickstart Q5 (two releases, test account).
 
-- [ ] T008 [US2] Add manual rows to `docs/macos/manual-test.md` under a new "Homebrew" table:
+- [X] T008 [US2] Add manual rows to `docs/macos/manual-test.md` under a new "Homebrew" table:
   - H1: install (Q3/Q4: no password, caveats, no Gatekeeper prompt, version in the menu)
   - H2: `.pkg` present → error, `--force` works, settings kept
   - H3: upgrade N→N+1 (Q5: new version without log-out, settings and Input Sources kept)
@@ -121,7 +121,7 @@ description: "Task list for feature 011 — Homebrew cask"
 
 **Independent Test**: Quickstart Q3, second half (uninstall, reinstall, zap).
 
-- [ ] T009 [P] [US3] Document uninstalling with Homebrew:
+- [X] T009 [P] [US3] Document uninstalling with Homebrew:
   - `README.md` "Uninstall" and the release notes "Uninstall": add `brew uninstall --cask minuxkey` (keeps settings) and `--zap` (removes them), plus the reminder to remove the Input Sources entry.
   - Add the same reminder to `crates/minuxkey-macos/pkg/dmg/Read Me.txt` "Uninstall".
 
@@ -133,7 +133,7 @@ description: "Task list for feature 011 — Homebrew cask"
 
 **Independent Test**: Quickstart Q6, plus the first real release (Q4).
 
-- [ ] T010 [US4] Create `scripts/release/update-tap.sh vX.Y.Z [TAP_DIR]` ([contracts/release.md](contracts/release.md), [research R10](research.md#r10--updating-the-tap-from-the-release-workflow-spec-fr-008fr-010)):
+- [X] T010 [US4] Create `scripts/release/update-tap.sh vX.Y.Z [TAP_DIR]` ([contracts/release.md](contracts/release.md), [research R10](research.md#r10--updating-the-tap-from-the-release-workflow-spec-fr-008fr-010)):
   1. Validate the tag.
   2. Get the checksum with `gh release download "$tag" --repo mrkhoa99/minuxkey --pattern "MinuxKey-$v.zip.sha256" --output -`. If the asset is missing, exit 1 naming it.
   3. Without `TAP_DIR`, `gh repo clone mrkhoa99/homebrew-tap` into a temp folder.
@@ -142,7 +142,7 @@ description: "Task list for feature 011 — Homebrew cask"
   6. `git commit -m "minuxkey X.Y.Z"` and `git push`.
 
   Never `set -x`; must pass `shellcheck`.
-- [ ] T011 [US4] Update `.github/workflows/release.yml`:
+- [X] T011 [US4] Update `.github/workflows/release.yml`:
   - The publish step adds the `.zip` checksum (`shasum`) and uploads `.zip` + `.zip.sha256`.
   - The attestation `subject-path` adds `target/MinuxKey-*.zip`.
   - Add a step **after** "publish the GitHub release", "update the Homebrew tap":
@@ -152,7 +152,7 @@ description: "Task list for feature 011 — Homebrew cask"
     4. Run `scripts/release/update-tap.sh "$GITHUB_REF_NAME" tap` with `GH_TOKEN: ${{ github.token }}` for the read-only release download.
   - Update the header comment (assets, secret, "a tap failure leaves the release published").
   - Must pass `actionlint`.
-- [ ] T012 [P] [US4] Update `CONTRIBUTING.md` "cut a macOS release":
+- [X] T012 [P] [US4] Update `CONTRIBUTING.md` "cut a macOS release":
   - **Once**: create the public repository `mrkhoa99/homebrew-tap` with the given `README.md` text (how to tap and install, "this repository is updated by MinuxKey's release workflow; edit `packaging/homebrew/minuxkey.rb.in` instead").
   - Create the fine-grained token (only that repository, Contents read/write, expiry ≤ 1 year, a calendar reminder to renew) and add it as `HOMEBREW_TAP_TOKEN` in the `release` environment. A deploy key is the alternative.
   - **Each release**: the workflow updates the tap. If that step fails: `scripts/release/update-tap.sh vX.Y.Z`.
@@ -162,13 +162,13 @@ description: "Task list for feature 011 — Homebrew cask"
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T013 [P] Journey and status:
+- [X] T013 [P] Journey and status:
   - `docs/journey/011-homebrew-cask.md`: the roadmap reorder, steps 1–4, decisions (R1 `input_method`, R3 stapling via the `.pkg` ticket, R4 restart after the move, R8 template + tap, R10 token) and the quarantine risk (R7).
   - Note that there is no new Rust concept, but explain *what a Homebrew tap and cask are* for newcomers.
   - `docs/journey/README.md`: an 011 row and a decision-log row.
   - `ROADMAP.md`: 011 🚧 "built; first tap update with the next release".
   - `specs/011-homebrew-cask/spec.md` status: Implemented.
-- [ ] T014 Gates:
+- [X] T014 Gates:
   - `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`, `cargo deny check`
   - `shellcheck scripts/macos/*.sh scripts/release/*.sh`, `actionlint .github/workflows/*.yml`
   - Quickstart Q1–Q2

@@ -78,6 +78,25 @@ Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
 - If a signing key ever leaks: revoke the certificate at developer.apple.com (Certificates)
   and the API key in App Store Connect, then replace the secrets.
 
+**Once, for Homebrew** (spec: [specs/011-homebrew-cask](specs/011-homebrew-cask/spec.md)):
+1. Create a **public** repository `mrkhoa99/homebrew-tap` (the `homebrew-` prefix lets users
+   write `mrkhoa99/tap`) with a `README.md` such as:
+
+   ```markdown
+   # MinuxKey Homebrew tap
+
+       brew install --cask mrkhoa99/tap/minuxkey
+
+   MinuxKey's release workflow updates this repository. To change the cask, edit
+   `packaging/homebrew/minuxkey.rb.in` in https://github.com/mrkhoa99/minuxkey instead.
+   ```
+2. Create a **fine-grained personal access token** (GitHub → Settings → Developer settings →
+   Fine-grained tokens): resource owner `mrkhoa99`, **Only select repositories** →
+   `mrkhoa99/homebrew-tap`, permission **Contents: Read and write**, expiry one year at most
+   (put the renewal in your calendar). Add it to the `release` environment as
+   `HOMEBREW_TAP_TOKEN`. (Alternative: a deploy key with write access on the tap; it never
+   expires, but the workflow would need an SSH checkout.)
+
 **Each release**:
 1. Set `version` in `[workspace.package]` of `Cargo.toml` (it shows in the menu and installer)
    and merge.
@@ -88,8 +107,17 @@ Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
 4. The workflow publishes release `vX.Y.Z` with `MinuxKey-X.Y.Z.dmg`, `MinuxKey-X.Y.Z.pkg`,
    a `.sha256` for each, and notes
    from [docs/macos/release-notes.md](docs/macos/release-notes.md), plus a build attestation for
-   the two files. Run the "Installer" rows of
+   the downloads. Run the "Installer" rows of
    the [manual checklist](docs/macos/manual-test.md) on the downloaded file.
+5. It also publishes `MinuxKey-X.Y.Z.zip` (the app alone) and then commits `minuxkey X.Y.Z` to
+   the tap. If that last step fails (token missing or expired, `brew audit` problem), the
+   release is already published and stays so; fix the cause, then run
+   `scripts/release/update-tap.sh vX.Y.Z` (it clones the tap with your `gh` login, checks the
+   cask with `brew style` and `brew audit`, commits and pushes; running it twice is harmless).
+   Run the "Homebrew" rows of the manual checklist in a test user account.
+
+The cask itself is `packaging/homebrew/minuxkey.rb.in`; the `cask` CI check runs `brew style`
+on it in every pull request.
 
 Pinned actions: every `uses:` in `.github/workflows/` names a commit SHA, with the version in a
 comment. To update one, find the new tag's commit (`git ls-remote --tags
