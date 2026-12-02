@@ -807,3 +807,62 @@ fn old_style_with_vni() {
         "hòa thủy khỏe"
     );
 }
+
+/// 009 US2: words both styles place the same way.
+const BOTH_STYLES: &[(&str, &str)] = &[
+    ("hoanf", "hoàn"),
+    ("toans", "toán"),
+    ("huyts", "huýt"),
+    ("ngoaif", "ngoài"),
+    ("xoays", "xoáy"),
+    ("khuyur", "khuỷu"),
+    ("quas", "quá"),
+    ("quys", "quý"),
+    ("ngoeor", "ngoẻo"),
+    ("tieengs", "tiếng"),
+    ("dduowcj", "được"),
+];
+
+#[test]
+fn both_styles_agree_elsewhere() {
+    for &(keys, expected) in BOTH_STYLES {
+        assert_eq!(transform_text(keys), expected, "new style, input {keys:?}");
+        assert_eq!(old_style(keys), expected, "old style, input {keys:?}");
+    }
+}
+
+#[test]
+fn old_style_tone_moves_as_the_word_grows_and_shrinks() {
+    let mut engine = Engine::with_config(OLD);
+    let shown: Vec<String> = "hoafn\u{8}"
+        .chars()
+        .map(|key| {
+            engine.process_key(key);
+            engine.preedit()
+        })
+        .collect();
+    assert_eq!(shown, ["h", "ho", "hoa", "hòa", "hoàn", "hòa"]);
+}
+
+/// 009 SC-002: the 004 words whose old-style spelling differs (open `oa`/`oe`/`uy`).
+/// (keys, old-style word). Every other word must be the same in both styles.
+const OLD_STYLE_WORDS: &[(&str, &str)] = &[("khoer", "khỏe"), ("thuys", "thúy"), ("hosa", "hóa")];
+
+#[test]
+fn vietnamese_words_in_old_style() {
+    let mut failures = Vec::new();
+    for &(keys, new) in common::VIETNAMESE_WORDS {
+        let listed = OLD_STYLE_WORDS.iter().find(|&&(k, _)| k == keys);
+        let expected = listed.map_or(new, |&(_, old)| old);
+        let got = old_style(keys);
+        if got != expected {
+            failures.push(format!(
+                "{keys:?}: got {got:?}, expected {expected:?} (new {new:?})"
+            ));
+        }
+        if let Some(&(_, old)) = listed {
+            assert_ne!(old, new, "{keys:?} is listed but doesn't differ");
+        }
+    }
+    assert!(failures.is_empty(), "{failures:#?}");
+}

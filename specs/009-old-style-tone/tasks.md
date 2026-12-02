@@ -52,8 +52,8 @@ None.
 
 **Independent Test**: The spec's US2 table and the 270 words of 004 in old style.
 
-- [ ] T004 [US2] In `crates/minuxkey-core/tests/telex_table.rs` add `const BOTH_STYLES: &[(&str, &str)]` (every US2 row, `quys` → `quý`, `ngoeor` → `ngoẻo`) checked in both styles; Engine preedit tests in old style for `hoafn` (`…`, `hòa`, `hoàn`) and `hoanf` + Backspace (`hoàn` ⌫ → `hòa`); and the SC-002 test ([research R5](research.md#r5--testing-old-style-on-the-270-words)): every `common::VIETNAMESE_WORDS` row typed in old style equals its expected word, except rows listed in `const OLD_STYLE_WORDS: &[(&str, &str)]` (keys → old-style word), which must differ from the new-style word. Start with `OLD_STYLE_WORDS` empty, run, and add each reported word only after checking it ends in open `oa`/`oe`/`uy`; any other difference is a bug
-- [ ] T005 [US2] Fix anything T004 found in `crates/minuxkey-core/src/placement.rs` (never the expectation); T004 MUST pass with every 001–008 table
+- [X] T004 [US2] In `crates/minuxkey-core/tests/telex_table.rs` add `const BOTH_STYLES: &[(&str, &str)]` (every US2 row, `quys` → `quý`, `ngoeor` → `ngoẻo`) checked in both styles; Engine preedit tests in old style for `hoafn` (`…`, `hòa`, `hoàn`) and `hoanf` + Backspace (`hoàn` ⌫ → `hòa`); and the SC-002 test ([research R5](research.md#r5--testing-old-style-on-the-270-words)): every `common::VIETNAMESE_WORDS` row typed in old style equals its expected word, except rows listed in `const OLD_STYLE_WORDS: &[(&str, &str)]` (keys → old-style word), which must differ from the new-style word. Start with `OLD_STYLE_WORDS` empty, run, and add each reported word only after checking it ends in open `oa`/`oe`/`uy`; any other difference is a bug
+- [X] T005 [US2] Fix anything T004 found in `crates/minuxkey-core/src/placement.rs` (never the expectation); T004 MUST pass with every 001–008 table
 
 **Checkpoint**: Both stories done.
 
