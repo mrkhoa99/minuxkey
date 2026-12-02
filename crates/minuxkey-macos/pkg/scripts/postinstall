@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs after the files are installed (specs/010-macos-release/contracts/release.md).
+# Stops a running MinuxKey so macOS starts the new version the next time it is used.
+# Nothing else: no settings are touched, nothing is downloaded.
+pkill -x minuxkey-macos || true
+exit 0

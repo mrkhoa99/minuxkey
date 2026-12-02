@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The installer's description for `productbuild` (specs/010-macos-release/research.md R5).
+     scripts/macos/package.sh replaces @VERSION@. -->
+<installer-gui-script minSpecVersion="2">
+    <title>MinuxKey @VERSION@</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <!-- Install for the current user only, into ~/Library/Input Methods: no administrator
+         password, and the same place as a source build, which is replaced in place. -->
+    <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="false"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <allowed-os-versions>
+        <os-version min="13.0"/>
+    </allowed-os-versions>
+    <choices-outline>
+        <line choice="default">
+            <line choice="io.github.mrkhoa99.inputmethod.MinuxKey"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="io.github.mrkhoa99.inputmethod.MinuxKey" visible="false">
+        <pkg-ref id="io.github.mrkhoa99.inputmethod.MinuxKey"/>
+    </choice>
+    <pkg-ref id="io.github.mrkhoa99.inputmethod.MinuxKey" version="@VERSION@" onConclusion="none">MinuxKey-component.pkg</pkg-ref>
+</installer-gui-script>

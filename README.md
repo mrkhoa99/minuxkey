@@ -93,33 +93,37 @@ Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use it on macOS
 
-MinuxKey runs as a real macOS input method (macOS 13+). It is built from source for now; a signed
-download comes with roadmap 010 (macOS release).
+MinuxKey runs as a real macOS input method (macOS 13+, Apple silicon and Intel).
 
-**Install** (needs Rust and the Xcode Command Line Tools, `xcode-select --install`):
+**Install**: download `MinuxKey-<version>.pkg` from the
+[latest release](https://github.com/mrkhoa99/minuxkey/releases/latest) and open it. It is
+signed and notarized by Apple, installs for you only (no administrator password), and the
+release notes explain each step. Then, once: System Settings → Keyboard → Text Input → Input
+Sources → Edit… → **+** → Vietnamese → **MinuxKey** → Add, and pick **MinuxKey** in the input
+menu in the menu bar. MinuxKey adds its own **VI**/**EN** icon to the menu bar.
 
-```bash
-scripts/macos/install.sh
-```
-
-Then, once: System Settings → Keyboard → Text Input → Input Sources → Edit… → **+** →
-Vietnamese → **MinuxKey** → Add. Pick **MinuxKey** in the input menu in the menu bar.
-MinuxKey adds its own **VI**/**EN** icon to the menu bar.
-
-**Use**: type Telex in any app. The word you're typing is underlined until it's finished.
+**Use**: type Telex (or VNI) in any app. The word you're typing is underlined until it's finished.
 Press and release **⌃⇧** (Control+Shift, no other key), or choose "Turn Vietnamese Off" in the
-VI/EN icon's menu, to switch to English (icon **EN**) and back. The choice is remembered across
-apps and restarts.
+VI/EN icon's menu, to switch to English (icon **EN**) and back. **Settings…** in the same menu
+chooses the input method (Telex or VNI) and the tone style (new `hoà` or old `hòa`); changes
+apply from the next word. Everything is remembered across apps and restarts.
 
-**Update**: pull, run `scripts/macos/install.sh` again, then switch to another input source and
-back. If the input menu still shows old names, run `killall TextInputMenuAgent` (it restarts
-by itself) or log out and in.
+**Update**: open the newer installer; your settings are kept. Then switch to another input
+source and back to MinuxKey.
 
-**Uninstall**: `scripts/macos/uninstall.sh`, then remove the MinuxKey entry from Input Sources.
+**Uninstall**: `scripts/macos/uninstall.sh`, or the commands in the release notes
+([docs/macos/release-notes.md](docs/macos/release-notes.md)); then remove the MinuxKey entry
+from Input Sources.
 
-**Privacy**: MinuxKey never logs, stores or sends what you type. It stores one setting, the
-on/off mode. macOS turns third-party input methods off in password fields, so passwords never
-reach it.
+**Build from source** (developers; needs Rust and the Xcode Command Line Tools,
+`xcode-select --install`): `scripts/macos/install.sh` builds MinuxKey and installs it in the
+same place as the release, so the two replace each other. Run it again to update.
+`scripts/macos/package.sh --unsigned` builds the installer locally; how releases are signed and
+published is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Privacy**: MinuxKey never logs, stores or sends what you type, and never connects to the
+network. It stores three settings: on/off, input method and tone style. macOS turns third-party
+input methods off in password fields, so passwords never reach it.
 
 ## Goals
 

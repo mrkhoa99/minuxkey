@@ -155,7 +155,8 @@ All unknowns resolved; no open clarifications.
 
 - **Decision**: Uninstall stays "stop it, delete `~/Library/Input Methods/MinuxKey.app`, remove
   the Input Sources entry"; now also `pkgutil --forget io.github.mrkhoa99.inputmethod.MinuxKey`
-  (forgets the package receipt) and optionally `defaults delete …` for settings. `uninstall.sh`
+  (forgets the package receipt; a home-folder install keeps it in `~/Library/Receipts`, so the
+  command needs `--volume "$HOME"`, found during T007) and optionally `defaults delete …` for settings. `uninstall.sh`
   does the first two; the release notes and README list the commands for people without the
   repository (FR-011).
 
@@ -165,3 +166,19 @@ All unknowns resolved; no open clarifications.
   (already dependencies with default features). Packaging uses Apple's command-line tools
   (`pkgbuild`, `productbuild`, `codesign`, `notarytool`, `stapler`, `lipo`) from Xcode, and the
   workflow uses only `actions/checkout` (already used) and the preinstalled `gh`.
+
+## R12 — Found during implementation: digits never reached the engine
+
+- **Finding**: 005's `keymap::classify` sent only letters to the session; digits were `Other`
+  and ended the word. VNI types tones with digits, so `tieng61` would have given `tieng61`.
+- **Decision**: `KeyInput::Letter` became `KeyInput::Char` (an ASCII letter **or digit**, no
+  ⌘⌃⌥), and the session now honors the engine's `WordEnded` for any key: it commits the word and
+  lets the app type the key. Whether a digit belongs to the word stays the engine's decision
+  (constitution I): in Telex it ends the word exactly as before (`nawm2` → `năm` then `2`).
+
+## R13 — Found during implementation: the home-folder install, checked
+
+`installer -pkg target/MinuxKey-0.1.0.pkg -target CurrentUserHomeDirectory` (no `sudo`) installed
+at base path `$HOME`, replaced the source build's `~/Library/Input Methods/MinuxKey.app` in
+place, kept the saved settings, stopped the running copy (postinstall), and wrote its receipt to
+`~/Library/Receipts`. No R5 fallback needed.

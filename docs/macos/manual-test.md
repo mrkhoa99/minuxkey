@@ -71,6 +71,18 @@ Open **Settings…** from MinuxKey's VI/EN icon. Reset to defaults before starti
 | S11 | `defaults write io.github.mrkhoa99.inputmethod.MinuxKey inputMethod foo`, switch input source away and back (or `pkill -x minuxkey-macos`) | Settings shows Telex; typing is Telex | | n/a | n/a |
 | S12 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | only `vietnameseEnabled`, `inputMethod`, `toneStyle` | n/a | n/a | n/a |
 
+### Installer (feature 010)
+
+Build it with `scripts/macos/package.sh --unsigned` (or use the signed one from a release).
+
+| # | Do | Expect |
+|---|---|---|
+| P1 | With the source build installed and VNI chosen in Settings, open the `.pkg` | no administrator password asked; never asks for Accessibility, Input Monitoring or network; "The installation was successful" |
+| P2 | After P1: `ls ~/Library/Input\ Methods`; Input Sources; the VI/EN menu; Settings | one `MinuxKey.app`; one MinuxKey listed, still enabled; MinuxKey 0.1.0; still VNI |
+| P3 | Open the same `.pkg` again | installs again, nothing duplicated |
+| P4 | Signed release only: download from the release page and open | no Gatekeeper warning; `spctl --assess --type install -vv` says `Notarized Developer ID` |
+| P5 | `scripts/macos/uninstall.sh` (or the release-notes commands), then remove the Input Sources entry | no MinuxKey in Input Sources, `~/Library/Input Methods` or `pkgutil --volume ~ --pkgs`; other input sources still work |
+
 Also, once per release: log out and in with mode **EN**; it must still be **EN** (FR-008).
 
 ## Known macOS behavior (not bugs)
