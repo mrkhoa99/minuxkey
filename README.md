@@ -28,7 +28,7 @@ cargo run -q -p minuxkey-cli
 ```text
 tieengs vieetj   →  tiếng việt
 dduowcj nguowif  →  được người
-hoaf muaf        →  hoà mùa       (new-style tone placement)
+hoaf muaf        →  hoà mùa       (new-style tone placement; --tone-style old gives hòa)
 CHAAN            →  CHÂN
 ```
 
@@ -48,6 +48,10 @@ on the correct vowel automatically and moves if needed as you keep typing.
 Marks can be typed later too, like Unikey's free typing: `xuaw` → `xưa`, `nguoiwf` → `người`,
 `dongd` → `đong`, `tienes` → `tiến`. A repeated vowel reaches back only before the tone key, so
 type the tone last (`tienes`, not `tiesne`).
+
+**Old-style tones**: `--tone-style old` puts the tone on the first vowel of `oa`, `oe`, `uy`
+when nothing follows (`hòa`, `khỏe`, `thủy` instead of `hoà`, `khoẻ`, `thuỷ`); other words don't
+change (`hoàn`, `ngoài`). New style stays the default, and the macOS input method uses it.
 
 **VNI** works in the demo with `--method vni` (the macOS input method stays Telex for now):
 digits are the tone and mark keys, anywhere after the letter, and digits that can't apply stay

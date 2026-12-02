@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Implemented (2026-12-02)
 
 **Input**: User description: "Next roadmap item, 009: old-style tone placement option (`hòa` vs `hoà`), demoed with a CLI flag."
 

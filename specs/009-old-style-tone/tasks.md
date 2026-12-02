@@ -61,9 +61,9 @@ None.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T006 [P] `crates/minuxkey-core/tests/properties.rs`: a random `tone_style` (an `any_tone_style()` strategy next to `any_method()`) in `never_panics`, `output_is_nfc`, `at_most_one_tone_per_word` and `backspace_per_character_empties_the_word`; run `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` (SC-003)
-- [ ] T007 [P] Docs: `README.md` (old style: `--tone-style old`, `hòa`), `ROADMAP.md` (009 ✅, 010 ⏳), crate docs in `crates/minuxkey-core/src/lib.rs` (a doctest), `docs/journey/009-old-style-tone.md` (steps 1–4, surprises, Rust concepts), `docs/journey/README.md` row
-- [ ] T008 Run every gate in [quickstart.md](quickstart.md) (fmt, clippy, deny, tests, properties, the demo byte-for-byte, `--tone-style foo` exit 2), install on the Mac with `scripts/macos/install.sh` (still new style: `hoaf` → `hoà`), check off every task, set the spec status to Implemented; commit, and (with the maintainer's go-ahead) push and open a PR — `ci` must be green
+- [X] T006 [P] `crates/minuxkey-core/tests/properties.rs`: a random `tone_style` (an `any_tone_style()` strategy next to `any_method()`) in `never_panics`, `output_is_nfc`, `at_most_one_tone_per_word` and `backspace_per_character_empties_the_word`; run `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` (SC-003)
+- [X] T007 [P] Docs: `README.md` (old style: `--tone-style old`, `hòa`), `ROADMAP.md` (009 ✅, 010 ⏳), crate docs in `crates/minuxkey-core/src/lib.rs` (a doctest), `docs/journey/009-old-style-tone.md` (steps 1–4, surprises, Rust concepts), `docs/journey/README.md` row
+- [X] T008 Run every gate in [quickstart.md](quickstart.md) (fmt, clippy, deny, tests, properties, the demo byte-for-byte, `--tone-style foo` exit 2), install on the Mac with `scripts/macos/install.sh` (still new style: `hoaf` → `hoà`), check off every task, set the spec status to Implemented; commit, and (with the maintainer's go-ahead) push and open a PR — `ci` must be green
 
 ---
 

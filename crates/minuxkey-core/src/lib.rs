@@ -30,6 +30,15 @@
 //! assert_eq!(transform_text_with("2024 mp3", vni), "2024 mp3");
 //! ```
 //!
+//! Old-style tone placement (feature 009) is a setting too: `hòa` instead of `hoà`.
+//!
+//! ```
+//! use minuxkey_core::{Config, ToneStyle, transform_text_with};
+//!
+//! let old = Config { tone_style: ToneStyle::Old, ..Config::default() };
+//! assert_eq!(transform_text_with("hoaf hoanf", old), "hòa hoàn");
+//! ```
+//!
 //! ## Privacy
 //!
 //! This crate performs no I/O, keeps no history beyond the current word, and never logs
