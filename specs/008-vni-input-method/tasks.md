@@ -124,4 +124,4 @@ Suggested commits: `refactor(core): mark actions and InputMethod` · `feat: VNI 
 ## Notes
 
 - Total: **13 tasks**.
-- Don't add method choice to the macOS input method or a settings file (roadmap 012).
+- Don't add method choice to the macOS input method or a settings file (roadmap 010).

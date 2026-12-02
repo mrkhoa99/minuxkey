@@ -123,5 +123,5 @@ Suggested commits: `refactor(core): Mode enum and Config` · `feat(core): spelli
 ## Notes
 
 - Total: **12 tasks**.
-- Do not add free placement (007), VNI (008), a settings UI (012) or OS integration (005).
+- Do not add free placement (007), VNI (008), a settings UI (010) or OS integration (005).
 - Never log the key record (constitution IV, FR-011).

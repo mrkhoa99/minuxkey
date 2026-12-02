@@ -5,7 +5,9 @@ Small, independently demonstrable features, delivered in order (see the constitu
 `specs/NNN-name/`. Later items will be refined as we learn.
 
 **Priority: a stable macOS release first.** Features 003–004 make the engine good enough for daily
-typing (Backspace, English words left alone); 005 turns it into a real macOS input method.
+typing (Backspace, English words left alone); 005 turns it into a real macOS input method; 010
+makes it a downloadable release with its own settings. Windows and Linux come after (reordered
+2026-12-02).
 
 Numbers are stable IDs used across specs and docs, and follow the order of work. When the order
 changes, items are renumbered and every reference is updated in the same commit.
@@ -19,9 +21,9 @@ changes, items are renumbered and every reference is updated in the same commit.
 | 005 | **macOS frontend** (InputMethodKit), Telex, on/off toggle: **first stable release** | Type Vietnamese in TextEdit, Safari, Terminal | 🧪 dogfooding (5 days, SC-002) |
 | 006 | CI: format, lint, tests and dependency checks on Windows, macOS and Linux for every PR and push to `main` ([spec draft](docs/drafts/006-ci-three-os-spec.md)) | Green checks on a PR | ✅ done |
 | 007 | Free mark placement (Telex): `w`/repeated vowel/`d` modifies a matching letter anywhere earlier in the word (`dduong`+`w` → `đương`, `did` → `đi`, `xuaw` → `xưa`, `muaw` → `mưa`, `cuawr` → `cửa`; reported while dogfooding 005; `quaw` stays `quă`). Also: `uo` + `w` with no final should horn only the `o` (`thuowr` → `thuở`, `huow` → `huơ`; today they give `thưở`, `hươ`, and 004 accepts open `ươ` as a stopgap to remove then. After `q` this already works: `quowr` → `quở`) | CLI | ✅ done |
-| 008 | VNI input method (`1`–`5` tones, `0` remove, `6 7 8 9` marks, placed freely as in 007; digits that can't apply stay digits). macOS keeps Telex until Settings (012) | CLI with `--method vni` | ✅ done |
-| 009 | Old-style tone placement option (`hòa` vs `hoà`): `--tone-style old`; macOS keeps new style until Settings (012) | CLI flag | ✅ done |
-| 010 | Windows frontend (TSF) | Type in Notepad | ⏳ next |
-| 011 | Linux frontend (IBus or Fcitx5) | Type in gedit | |
-| 012 | Settings: method, tone style, shortcut, tone target when vowels are split by consonants (first group / last group / plain letter; default first, from 002 clarification). On macOS: **MinuxKey's own menu-bar icon** (on/off, open Settings, version) and **a separate Settings window** (maintainer request during 005) | Settings window opened from MinuxKey's menu-bar icon / config file | |
-| — | Packaging & installers | Release artifacts | |
+| 008 | VNI input method (`1`–`5` tones, `0` remove, `6 7 8 9` marks, placed freely as in 007; digits that can't apply stay digits). macOS keeps Telex until the macOS release (010) | CLI with `--method vni` | ✅ done |
+| 009 | Old-style tone placement option (`hòa` vs `hoà`): `--tone-style old`; macOS keeps new style until the macOS release (010) | CLI flag | ✅ done |
+| 010 | **macOS release**: MinuxKey's own menu-bar icon (on/off, open Settings, version) and a Settings window (method Telex/VNI, tone style new/old; kept across restarts); a Developer ID–signed, notarized installer published as a GitHub release (maintainer request during 005; reordered ahead of Windows and Linux 2026-12-02) | Download the installer, install, switch to VNI in Settings, type in TextEdit | ⏳ next |
+| 011 | Windows frontend (TSF) and its installer | Type in Notepad | |
+| 012 | Linux frontend (IBus or Fcitx5) and its package | Type in gedit | |
+| 013 | More settings: on/off shortcut, restore switch (004), strict/free mark placement (007), composing underline (005), tone target when vowels are split by consonants (first group / last group / plain letter; default first, from 002 clarification); settings on Windows and Linux | Settings window / config file | |

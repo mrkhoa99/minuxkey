@@ -94,7 +94,7 @@ Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Use it on macOS
 
 MinuxKey runs as a real macOS input method (macOS 13+). It is built from source for now; a signed
-download comes with the "Packaging & installers" roadmap item.
+download comes with roadmap 010 (macOS release).
 
 **Install** (needs Rust and the Xcode Command Line Tools, `xcode-select --install`):
 

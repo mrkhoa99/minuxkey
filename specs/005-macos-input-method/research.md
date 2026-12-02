@@ -30,7 +30,7 @@
   `uninstall.sh` stops it and removes the bundle.
 - **Rationale**: ~40 lines of shell; no Xcode project; per-user install needs no `sudo`.
   Ad hoc signing is enough for a locally built input method; Developer ID signing and
-  notarization belong to "Packaging & installers".
+  notarization belong to roadmap 010 (macOS release).
 - **Alternatives considered**: `cargo-bundle` (unmaintained, no IMK keys); an Xcode project
   (rejected in R1).
 
@@ -100,7 +100,7 @@ difference is recorded in the journey.
   time the toggle is meaningful. No `CGEventTap` and no Accessibility permission.
 - **Clash check**: ⌃⇧Space isn't a default macOS shortcut (⌃Space and ⌃⌥Space switch input
   sources; ⌃⌘Space is the character viewer). An app that binds ⌃⇧Space itself loses it while
-  MinuxKey is active. Accepted trade-off; changing the shortcut is roadmap 012.
+  MinuxKey is active. Accepted trade-off; changing the shortcut is roadmap 013.
 
 ## R7 — Testable `Session`, compiled on every OS
 

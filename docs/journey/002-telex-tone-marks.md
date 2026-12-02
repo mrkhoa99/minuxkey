@@ -42,7 +42,7 @@ Ran the optional clarify step to challenge the defaults `/speckit-specify` had c
 | Question | Answer |
 |---|---|
 | Same tone key twice (`ass`)? | **A**: plain letter, tone kept (`ás`). Unikey-style cancel (`as`) comes in 003 together with `aaa` → `aa` |
-| Vowels split by consonants (`case`)? | **A**: only the first vowel group can carry the tone (`cáe`). **Should become a setting later**, added to roadmap item 012 |
+| Vowels split by consonants (`case`)? | **A**: only the first vowel group can carry the tone (`cáe`). **Should become a setting later**, added to roadmap item 013 |
 
 Lessons:
 - `/speckit-specify` makes reasonable guesses and writes them down. `/speckit-clarify` is where you

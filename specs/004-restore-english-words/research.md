@@ -98,7 +98,7 @@ letter             → keys.push(key)
   (`restore: true`); `Engine::with_config(Config)`; `transform_text_with(keys, Config)`.
   `Engine::new()` = `with_config(Config::default())`; `transform_text(keys)` = with default.
 - **Rationale**: Constitution I: "configuration is passed into the core as plain data". A struct
-  (not a `bool` parameter) is where VNI (008), old-style tones (009) and the settings of 012 will go.
+  (not a `bool` parameter) is where VNI (008), old-style tones (009) and the settings of 010 and 013 will go.
   Callers write `Config { restore: false, ..Config::default() }`, which keeps compiling when fields
   are added.
 - **Alternatives considered**: (a) `#[non_exhaustive]` + builder methods: more API for one field.

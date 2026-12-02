@@ -35,7 +35,7 @@ sed "s/@VERSION@/$version/g" "$bundle_src/Info.plist" > "$app/Contents/Info.plis
 cp -R "$bundle_src/Resources/." "$app/Contents/Resources/"
 
 # Ad hoc signature ("-"): enough for a locally built app. A Developer ID signature and
-# notarization belong to the "Packaging & installers" roadmap item.
+# notarization belong to roadmap 010 (macOS release).
 codesign --force --sign - "$app"
 
 updating=false

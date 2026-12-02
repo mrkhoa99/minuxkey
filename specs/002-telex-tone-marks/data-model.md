@@ -66,7 +66,7 @@ first_vowel_group(letters) -> Option<start..end>
     start = index of first vowel; end = first non-vowel after start (or len)
     if start == 1 and end - start >= 2 and letters[0..2] is "qu" or "gi":   # rule 1
         start += 1
-    ── single choke point for the future "which vowel group" setting (roadmap 012) ──
+    ── single choke point for the future "which vowel group" setting (roadmap 013) ──
 
 tone_position(letters) -> Option<usize>
     group = first_vowel_group(letters)?                       # None → no vowel

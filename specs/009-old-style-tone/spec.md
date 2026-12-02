@@ -94,7 +94,7 @@ result, so switching style never breaks other words.
 - **FR-006**: The command-line demo MUST accept a tone style option (old or new, combinable with
   the method and restore options) and reject other values with an error and the usage.
 - **FR-007**: The macOS input method MUST keep new style; choosing the style there belongs to
-  Settings (roadmap 012).
+  Settings (roadmap 010).
 - **FR-008**: All 001–008 tests MUST keep passing unchanged.
 
 ### Key Entities
@@ -116,5 +116,5 @@ result, so switching style never breaks other words.
 
 - "Old style" means the traditional rule for `oa`, `oe`, `uy` only, as in Unikey's "old style"
   setting; no other placement difference is in scope.
-- The style is chosen once per run of the demo; a settings window comes with roadmap 012.
+- The style is chosen once per run of the demo; a settings window comes with roadmap 010.
 - Restore and spelling rules don't depend on where the tone is shown.
