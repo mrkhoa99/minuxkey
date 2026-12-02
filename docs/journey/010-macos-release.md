@@ -106,13 +106,26 @@ Trying the build turned up three things:
 1. **iTerm draws its cursor at the start of the underlined word.** MinuxKey asks for the caret
    after the word (TextEdit and Terminal show it there), so it's iTerm's choice. Recorded under
    "Known macOS behavior"; a per-app "insert directly" option went into roadmap 013.
-2. **MinuxKey's icon stayed in the menu bar with other input sources selected** (a 005 bug). It
-   now shows on `activateServer:` and hides half a second after `deactivateServer:`, unless
-   another text field activates MinuxKey first: moving between fields sends both calls back to
-   back, and the delay avoids a flicker. `performSelector:withObject:afterDelay:` schedules the
-   hide on the run loop; `cancelPreviousPerformRequestsWithTarget:` cancels it.
+2. **MinuxKey's icon stayed in the menu bar with other input sources selected** (a 005 bug).
+   The first fix followed `activateServer:`/`deactivateServer:`, and the maintainer found the
+   icon then vanished whenever no text field had focus: those calls follow *focus*, not the
+   input menu. The working fix asks macOS which source is selected, on start and whenever macOS
+   announces a change (a distributed notification every process can observe). Lesson: pick the
+   signal that means exactly what the UI shows.
 3. **An installer can't add MinuxKey to Input Sources.** The maintainer removed MinuxKey, a
    small Swift script called `TISRegisterInputSource` + `TISEnableInputSource`: every call
    returned "success" and nothing changed. Even the "is enabled" property kept saying yes while
    it was removed, so macOS has to be checked on screen, not through that API. Lesson: a spike
-   in a 20-line script answered in minutes what would have been a day of Rust FFI.
+   in a 20-line script answered in minutes what would have been a day of Rust FFI. Another: the
+   spike toggled the real input sources of the maintainer's account and left MinuxKey listed
+   but not enabled until a log out; such experiments belong in a separate user account.
+
+More Rust concepts from the review:
+- **FFI with `unsafe extern "C"`**: declaring C functions and constants (`TISCopyCurrentKeyboardInputSource`,
+  `kTISPropertyBundleID`) with `#[link(name = "Carbon", kind = "framework")]`. Edition 2024
+  requires the block itself to be marked `unsafe`, because Rust can't check the signatures.
+- **Ownership across the C boundary**: Core Foundation's "Copy" rule (the caller owns the
+  result and must `CFRelease` it) versus the "Get" rule (borrowed, don't release). In Rust the
+  owned pointer is released exactly once, after the last borrow of its property.
+- **Toll-free bridging**: a `CFStringRef` can be read as `&NSString`, because they are the same
+  object in memory.

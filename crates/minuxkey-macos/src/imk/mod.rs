@@ -11,6 +11,7 @@
 
 mod controller;
 mod event;
+mod input_source;
 mod mode;
 mod preferences;
 mod settings_window;

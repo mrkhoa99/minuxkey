@@ -70,9 +70,9 @@ Open **Settings…** from MinuxKey's VI/EN icon. Reset to defaults before starti
 | S10 | VNI + Old, log out and in (×3), then restart the Mac once | Settings still VNI + Old; `hoa2␣` → `hòa ` | | | |
 | S11 | `defaults write io.github.mrkhoa99.inputmethod.MinuxKey inputMethod foo`, switch input source away and back (or `pkill -x minuxkey-macos`) | Settings shows Telex; typing is Telex | | n/a | n/a |
 | S12 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | only `vietnameseEnabled`, `inputMethod`, `toneStyle` | n/a | n/a | n/a |
-| S13 | Switch the input menu to ABC (or another source) | MinuxKey's VI/EN icon disappears within a second | n/a | n/a | n/a |
-| S14 | Switch back to MinuxKey and click in a text field | the icon reappears | | | |
-| S15 | With MinuxKey selected, click between two text fields and switch apps with ⌘Tab | the icon stays, no flicker | | | |
+| S13 | Switch the input menu to ABC (or another source) | MinuxKey's VI/EN icon disappears | n/a | n/a | n/a |
+| S14 | Switch back to MinuxKey (no need to click a text field) | the icon reappears at once | | | |
+| S15 | With MinuxKey selected: click between text fields, ⌘Tab between apps, click the desktop, use Finder | the icon stays the whole time | | | |
 | S16 | Open Settings… from the icon | the icon stays while the window is open |  | n/a | n/a |
 
 ### Installer (feature 010)
@@ -105,4 +105,5 @@ Also, once per release: log out and in with mode **EN**; it must still be **EN**
 | Date | Version | Tester | TextEdit | Safari | Terminal | Notes |
 |---|---|---|---|---|---|---|
 | 2026-12-02 | 0.1.0 (010) | maintainer | Settings window S1–S2; VNI `tieng61` → `tiếng`, old style `hoa2` → `hòa`; settings kept after switching input source | not yet run | not yet run | 010 Settings checked; `.pkg` installed with `installer -target CurrentUserHomeDirectory`, no password. iTerm (not in the list) shows its cursor at the start of the composing word: known behavior. |
+| 2026-12-02 | 0.1.0 (010, review) | maintainer | S13–S16 pass (icon follows the selected input source) | not yet run | not yet run | First icon fix (activate/deactivate) hid it whenever no text field had focus; replaced by the selected-source check. |
 | 2026-12-01 | 0.1.0 | maintainer | rows 1, 5, 7, 21–23, 26–27 pass | row 28 passes; rest not yet run | not yet run | Typing, restore, Backspace, ⌃⇧ toggle, status icon and menu checked in TextEdit; fn switching fixed (install in place). Full run in all three apps continues during dogfooding (SC-002). |

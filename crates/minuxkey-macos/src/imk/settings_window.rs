@@ -77,15 +77,6 @@ pub(super) fn show(mtm: MainThreadMarker) {
     });
 }
 
-/// Whether the Settings window is on screen (the menu-bar icon stays while it is).
-pub(super) fn is_visible() -> bool {
-    WINDOW.with(|cell| {
-        cell.borrow()
-            .as_ref()
-            .is_some_and(|settings| settings.window.isVisible())
-    })
-}
-
 /// Builds the window with the current settings selected.
 fn build(mtm: MainThreadMarker) -> Settings {
     // SAFETY: `init` on a fresh allocation of a plain `NSObject` subclass without ivars.

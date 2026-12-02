@@ -188,10 +188,15 @@ place, kept the saved settings, stopped the running copy (postinstall), and wrot
 - **Finding**: With ABC or Simple Telex selected, MinuxKey's VI/EN icon (005) stayed in the menu
   bar, suggesting MinuxKey was typing. macOS keeps the input method's process running, and 005
   never hid the icon.
-- **Decision**: The controller reports `activateServer:` / `deactivateServer:` to `status.rs`. The
-  icon shows on activation and hides 0.5 s after a deactivation unless another activation comes
-  first (moving between fields sends deactivate + activate) or the Settings window is open.
-  Checked: selecting ABC hides it.
+- **First attempt (rejected)**: show on `activateServer:`, hide 0.5 s after `deactivateServer:`.
+  It hid the icon whenever no text field had focus (desktop, Finder), although MinuxKey was still
+  the selected source: activation follows focus, not the input menu.
+- **Decision**: Ask macOS which source is selected (`TISCopyCurrentKeyboardInputSource`, its
+  bundle ID compared with ours; Carbon FFI in `imk/input_source.rs`), at startup, on every
+  `com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged` distributed notification
+  (observed with `DeliverImmediately`, since AppKit holds distributed notifications back for
+  inactive apps), and again on `activateServer:` as a safety net. Checked by the maintainer: the
+  icon stays with no text field focused, disappears with ABC, reappears at once.
 
 ## R15 — Found during review: an installer can't add MinuxKey to Input Sources
 

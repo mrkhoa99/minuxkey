@@ -116,21 +116,21 @@ define_class!(
             self.commit(client);
         }
 
-        /// MinuxKey becomes the active input method for this field: show its menu-bar icon.
+        /// MinuxKey becomes the active input method for this field. Re-checks the menu-bar icon,
+        /// in case a "selected input source changed" notification was missed.
         #[unsafe(method(activateServer:))]
         fn activate_server(&self, client: Option<&AnyObject>) {
-            status::input_activated();
+            status::update_visibility();
             // SAFETY: `activateServer:` is declared on `IMKInputController` with one optional
             // object argument and no result; we pass IMK's own argument on unchanged.
             let () = unsafe { msg_send![super(self), activateServer: client] };
         }
 
         /// MinuxKey stops being the active input method for this field (another field, another
-        /// app, or another input source): finish the word; the icon hides unless it comes back.
+        /// app, or another input source): finish the word.
         #[unsafe(method(deactivateServer:))]
         fn deactivate_server(&self, client: Option<&AnyObject>) {
             self.commit(client);
-            status::input_deactivated();
         }
     }
 );
