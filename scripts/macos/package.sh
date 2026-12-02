@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Builds the MinuxKey installer: target/MinuxKey-<version>.pkg, and prints its path last.
+# Builds the MinuxKey installer, target/MinuxKey-<version>.pkg, and a disk image holding it,
+# target/MinuxKey-<version>.dmg (research R16). Prints the two paths last (.pkg, then .dmg).
 # Contract: specs/010-macos-release/contracts/release.md · Decisions: research.md R5–R7
 #
 # Usage:
 #   scripts/macos/package.sh --unsigned   layout test: ad hoc app, unsigned package, no notarization
-#   scripts/macos/package.sh              release: Developer ID signatures, notarized, stapled
+#   scripts/macos/package.sh              release: Developer ID signatures, both files notarized
+#                                         and stapled
 #
 # The signed build needs, in a keychain on the search list, a "Developer ID Application" and a
 # "Developer ID Installer" identity, and in the environment:
@@ -59,8 +61,9 @@ version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 app="$(scripts/macos/build-app.sh --universal | tail -1)"
 target_dir="$(dirname "$app")"
 output="$target_dir/MinuxKey-$version.pkg"
+dmg="$target_dir/MinuxKey-$version.dmg"
 work="$target_dir/pkg-work"
-rm -rf "$work" "$output"
+rm -rf "$work" "$output" "$dmg"
 mkdir -p "$work/root"
 
 # 2. Sign the app. Notarization needs the hardened runtime (`--options runtime`) and a secure
@@ -100,27 +103,55 @@ if $signed; then
 fi
 productbuild "${product_args[@]}" "$output" >&2 || fail "productbuild failed"
 
-# 5. Notarize, staple, verify (signed builds only).
-if $signed; then
-    echo "Notarizing (this usually takes a few minutes)…" >&2
-    result="$work/notary.json"
-    xcrun notarytool submit "$output" \
+# Sends `$1` to Apple's notary service, waits, and staples the ticket to it. Stapling attaches
+# Apple's ticket to the file, so Gatekeeper accepts it offline.
+notarize() {
+    local file="$1" result="$work/notary.json"
+    echo "Notarizing $(basename "$file") (this usually takes a few minutes)…" >&2
+    xcrun notarytool submit "$file" \
         --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" \
-        --wait --output-format json > "$result" || fail "notarytool submit failed"
+        --wait --output-format json > "$result" || fail "notarytool submit failed for $file"
+    local status
     status="$(plutil -extract status raw -o - "$result")"
     if [[ "$status" != "Accepted" ]]; then
+        local submission
         submission="$(plutil -extract id raw -o - "$result")"
         echo "Notarization status: $status. Apple's log:" >&2
         xcrun notarytool log "$submission" \
             --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" >&2 || true
-        fail "notarization was not accepted"
+        fail "notarization of $file was not accepted"
     fi
-    # Stapling attaches Apple's ticket to the file, so Gatekeeper accepts it offline.
-    xcrun stapler staple "$output" >&2 || fail "stapler staple failed"
+    xcrun stapler staple "$file" >&2 || fail "stapler staple failed for $file"
+    xcrun stapler validate "$file" >&2 || fail "the notarization ticket is not stapled to $file"
+}
+
+# 5. Notarize the package and verify it (signed builds only).
+if $signed; then
+    notarize "$output"
     pkgutil --check-signature "$output" >&2 || fail "the package signature does not verify"
     spctl --assess --type install -vv "$output" >&2 || fail "Gatekeeper rejects the package"
-    xcrun stapler validate "$output" >&2 || fail "the notarization ticket is not stapled"
 fi
+
+# 6. The disk image: the (already notarized) package and a read-me, for people who expect to
+#    download a .dmg. A drag-to-folder image can't work for an input method: it must go into
+#    each user's own ~/Library/Input Methods (research R16).
+echo "Building the disk image…" >&2
+mkdir -p "$work/dmg"
+cp "$output" "$work/dmg/Install MinuxKey.pkg"
+sed "s/@VERSION@/$version/g" "$pkg_src/dmg/Read Me.txt" > "$work/dmg/Read Me.txt"
+# UDZO: a compressed, read-only image, the usual format for downloads.
+hdiutil create -volname "MinuxKey $version" -srcfolder "$work/dmg" \
+    -fs HFS+ -format UDZO -ov "$dmg" >&2 || fail "hdiutil create failed"
+if $signed; then
+    # A disk image is signed with the *Application* identity (not the Installer one).
+    codesign --force --timestamp --sign "$app_identity" \
+        ${keychain_args[@]+"${keychain_args[@]}"} "$dmg" || fail "codesign of the disk image failed"
+    notarize "$dmg"
+    spctl --assess --type open --context context:primary-signature -vv "$dmg" >&2 \
+        || fail "Gatekeeper rejects the disk image"
+fi
+hdiutil verify "$dmg" >&2 || fail "the disk image does not verify"
 
 rm -rf "$work"
 echo "$output"
+echo "$dmg"

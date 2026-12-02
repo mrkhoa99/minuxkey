@@ -208,3 +208,49 @@ place, kept the saved settings, stopped the running copy (postinstall), and wrot
   `kTISPropertyInputSourceIsEnabled` read `1` even while it was removed, so that property can't be
   used to check either. The same silent no-op as 005's research R5 for a second input mode.
 - **Decision**: Keep the manual step (installer conclusion page, release notes, README). No code.
+
+## R16 — A disk image around the installer (added after merge)
+
+- **Request**: The maintainer asked for a `.dmg`, the download format Mac users expect.
+- **Decision**: `package.sh` puts the finished (notarized, stapled) `.pkg` and a plain-text
+  `Read Me.txt` into a compressed read-only image (`hdiutil create -format UDZO`), volume name
+  "MinuxKey <version>". Signed builds sign the image with the **Developer ID Application**
+  identity (disk images take the application certificate, not the installer one), notarize and
+  staple it, and check it with `spctl --assess --type open --context context:primary-signature`.
+  The release offers both the `.dmg` and the bare `.pkg` (for scripted installs), each with its
+  own `.sha256`.
+- **Alternatives considered**: a drag-to-folder image (input methods go into each user's own
+  `~/Library/Input Methods`, which a disk image can't link to); replacing the `.pkg` with the
+  `.dmg` (scripted installs, e.g. `installer -pkg`, want the package itself).
+- **Cost**: a second notarization per release (a few minutes); no new secrets or tools.
+- **Checked**: `package.sh --unsigned` builds `MinuxKey-0.1.0.dmg` (≈0.9 MB); mounted, it holds
+  `Install MinuxKey.pkg` (payload `./MinuxKey.app`) and `Read Me.txt`.
+
+## R17 — Distributing safely: attestations, pinned actions, locked builds (added after merge)
+
+- **Question**: The maintainer asked how to distribute MinuxKey safely. Signing and notarization
+  (R5–R7) prove *who* signed a file and that Apple scanned it, not *what source* it was built
+  from, and the `.sha256` files only catch damaged downloads.
+- **Decision**:
+  - The release workflow runs `actions/attest-build-provenance` on the `.pkg` and the `.dmg`
+    before publishing. GitHub signs a statement (SLSA provenance, recorded in the public
+    Sigstore log) that the files came from `release.yml` at the tag's commit. Users check it
+    with `gh attestation verify <file> --repo mrkhoa99/minuxkey`. Needs `id-token: write` and
+    `attestations: write` on the release job only; no new secrets; free for public repositories.
+  - Every `uses:` in both workflows names a commit SHA (version in a comment): a moved or
+    hijacked tag of a third-party action can't change what runs with the signing secrets.
+  - `cargo test --locked` in the release workflow and `cargo build --locked` in `build-app.sh`:
+    builds use exactly the dependency versions in `Cargo.lock` (already checked by `cargo deny`)
+    and fail instead of silently resolving newer ones.
+  - Repository settings the maintainer makes (CONTRIBUTING): a required reviewer on the
+    `release` environment, a tag ruleset for `v*`, two-factor sign-in, a key-leak plan.
+  - The release notes gain "Verify your download" (signature, attestation, checksum, in order of
+    strength); manual row P6 checks the attestation.
+- **Alternatives considered**:
+  - The Mac App Store: an input method can't be sandboxed the way the store requires
+    (it must live in `~/Library/Input Methods` or `/Library/Input Methods` and be loaded by
+    the system's input-method server), and Apple's review rules don't list input methods as an
+    allowed kind of app. Not pursued; Developer ID distribution is Apple's intended path for it.
+  - A Homebrew cask: a later convenience (after a few releases), still serving these same files.
+  - Reproducible builds (anyone rebuilds the same bytes): a larger project; the attestation
+    covers most of the need.

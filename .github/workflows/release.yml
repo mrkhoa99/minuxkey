@@ -3,7 +3,8 @@
 #
 # How to cut a release: bump `version` in Cargo.toml, merge, then
 #   git tag v0.1.0 && git push origin v0.1.0
-# This workflow then creates the GitHub release v0.1.0 with MinuxKey-0.1.0.pkg and its checksum.
+# This workflow then creates the GitHub release v0.1.0 with MinuxKey-0.1.0.dmg (a disk image
+# holding the installer), MinuxKey-0.1.0.pkg (the installer itself) and their checksums.
 #
 # Secrets: they live in the GitHub *environment* `release` (Settings → Environments), whose
 # deployment rule allows only `v*` tags. Pull requests and branch pushes never run this file
@@ -36,15 +37,21 @@ jobs:
     permissions:
       # Needed to create the GitHub release and upload files to it.
       contents: write
+      # Needed by the attestation step: `id-token` proves to GitHub's signing service that this
+      # workflow run is asking; `attestations` stores the signed statement (research R17).
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # US4 scenario 2: tag v0.2.0 on source 0.1.0 fails here, before anything is built.
       - name: tag matches the version
         run: scripts/release/check-version.sh "$GITHUB_REF_NAME"
 
+      # `--locked`: use exactly the dependency versions in Cargo.lock; fail if it is out of date
+      # (research R17). package.sh builds with `--locked` too.
       - name: tests
-        run: cargo test --workspace
+        run: cargo test --workspace --locked
 
       # A temporary keychain holding the two Developer ID identities, deleted at the end.
       - name: import signing certificates
@@ -84,12 +91,23 @@ jobs:
           echo "$API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
 
-      - name: build, sign and notarize the installer
+      - name: build, sign and notarize the installer and the disk image
         env:
           APPLE_API_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: scripts/macos/package.sh
+
+      # A signed, public statement that these two files were built by this workflow from this
+      # tag's commit (research R17). Anyone can check a download with
+      #   gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey
+      # It runs before the release is created, so a failure here publishes nothing.
+      - name: attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            target/MinuxKey-*.pkg
+            target/MinuxKey-*.dmg
 
       # The release is created only after notarization succeeded, so a failed run publishes
       # nothing (US4 scenario 3).
@@ -100,14 +118,17 @@ jobs:
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
           pkg="MinuxKey-$version.pkg"
+          dmg="MinuxKey-$version.dmg"
           cd target
-          # Run inside target/ so the checksum file names the package without a path.
+          # Run inside target/ so each checksum file names its file without a path. One checksum
+          # file per download, so `shasum -c` works with only the file you downloaded.
           shasum -a 256 "$pkg" > "$pkg.sha256"
+          shasum -a 256 "$dmg" > "$dmg.sha256"
           sed "s/@VERSION@/$version/g" ../docs/macos/release-notes.md > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "MinuxKey $version" \
             --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
-            "$pkg" "$pkg.sha256"
+            "$dmg" "$dmg.sha256" "$pkg" "$pkg.sha256"
 
       # Always remove the keys from the runner, even after a failure.
       - name: clean up signing material

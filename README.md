@@ -95,10 +95,13 @@ Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MinuxKey runs as a real macOS input method (macOS 13+, Apple silicon and Intel).
 
-**Install**: download `MinuxKey-<version>.pkg` from the
-[latest release](https://github.com/mrkhoa99/minuxkey/releases/latest) and open it. It is
-signed and notarized by Apple, installs for you only (no administrator password), and the
-release notes explain each step. Then, once: System Settings → Keyboard → Text Input → Input
+**Install**: download `MinuxKey-<version>.dmg` from the
+[latest release](https://github.com/mrkhoa99/minuxkey/releases/latest), open it and
+double-click **Install MinuxKey.pkg** (the bare `.pkg` is there too). Both are signed and
+notarized by Apple, and each release carries a GitHub build attestation proving it was built
+from this repository (`gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey`;
+the release notes show every check). MinuxKey installs for you only (no administrator
+password), and the release notes explain each step. Then, once: System Settings → Keyboard → Text Input → Input
 Sources → Edit… → **+** → Vietnamese → **MinuxKey** → Add, and pick **MinuxKey** in the input
 menu in the menu bar. MinuxKey adds its own **VI**/**EN** icon to the menu bar.
 
@@ -118,7 +121,7 @@ from Input Sources.
 **Build from source** (developers; needs Rust and the Xcode Command Line Tools,
 `xcode-select --install`): `scripts/macos/install.sh` builds MinuxKey and installs it in the
 same place as the release, so the two replace each other. Run it again to update.
-`scripts/macos/package.sh --unsigned` builds the installer locally; how releases are signed and
+`scripts/macos/package.sh --unsigned` builds the installer and the disk image locally; how releases are signed and
 published is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **Privacy**: MinuxKey never logs, stores or sends what you type, and never connects to the

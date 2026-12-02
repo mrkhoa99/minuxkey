@@ -45,6 +45,7 @@ changes config.
 | Version | `[workspace.package] version` in `Cargo.toml` (`0.1.0`) |
 | Tag | `v` + version (`v0.1.0`) |
 | Installer | `MinuxKey-<version>.pkg` (universal, signed, notarized, stapled) |
-| Checksum | `MinuxKey-<version>.pkg.sha256` (`shasum -a 256` format) |
+| Disk image | `MinuxKey-<version>.dmg`, volume "MinuxKey <version>": `Install MinuxKey.pkg` + `Read Me.txt` (signed, notarized, stapled) |
+| Checksums | `MinuxKey-<version>.pkg.sha256`, `MinuxKey-<version>.dmg.sha256` (`shasum -a 256` format) |
 | Package identifier | `io.github.mrkhoa99.inputmethod.MinuxKey` |
 | Installs | `~/Library/Input Methods/MinuxKey.app` |

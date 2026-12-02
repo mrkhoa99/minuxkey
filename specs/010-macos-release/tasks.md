@@ -80,6 +80,9 @@ None: US1 (settings) and US2–US4 (release) touch different files and can start
 
 - [X] T014 [US1] Added during review (FR-017, [research R14](research.md#r14--found-during-review-the-icon-stayed-when-another-input-source-was-selected)): show MinuxKey's icon only while it is the selected input source: `crates/minuxkey-macos/src/imk/input_source.rs` (Carbon `TISCopyCurrentKeyboardInputSource`), a distributed-notification observer in `crates/minuxkey-macos/src/imk/status.rs`, a re-check on `activateServer:` in `crates/minuxkey-macos/src/imk/controller.rs`; manual rows S13–S16. Also tried adding MinuxKey to Input Sources automatically: macOS ignores it ([research R15](research.md#r15--found-during-review-an-installer-cant-add-minuxkey-to-input-sources)), so no code
 
+- [X] T015 [US2] Added after merge ([research R16](research.md#r16--a-disk-image-around-the-installer-added-after-merge), FR-008): a disk image around the installer: `crates/minuxkey-macos/pkg/dmg/Read Me.txt`; in `scripts/macos/package.sh` a `notarize` function used for both files and step 6 (`hdiutil create`, sign with the Application identity, notarize, staple, `spctl`, `hdiutil verify`); `.github/workflows/release.yml` publishes the `.dmg` and a `.sha256` per file; release notes, README, CONTRIBUTING, manual rows P0 and P4
+- [X] T016 [US4] Added after merge ([research R17](research.md#r17--distributing-safely-attestations-pinned-actions-locked-builds-added-after-merge), FR-018): build attestation step and its two permissions in `.github/workflows/release.yml`; every action pinned to a commit SHA in `release.yml` and `ci.yml`; `--locked` in the release tests and `scripts/macos/build-app.sh`; "Verify your download" in `docs/macos/release-notes.md`, README line, CONTRIBUTING (release protections, updating pins), manual row P6
+
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
@@ -119,6 +122,6 @@ Polish: T012 → T013
 
 ## Notes
 
-- Total: **14 tasks** (US1: 5 incl. T014 added during review, US2: 4, US3: 1, US4: 2, polish: 2).
+- Total: **16 tasks** (US1: 5 incl. T014 added during review, US2: 5 incl. T015 added after merge, US3: 1, US4: 3 incl. T016 added after merge, polish: 2).
 - Don't add the other settings (shortcut, restore, strict/free, underline, split-vowel target: 013), an update check (constitution IV), or Windows/Linux packaging (011, 012).
-- Don't change `minuxkey-core` or `ci.yml`.
+- Don't change `minuxkey-core`, or `ci.yml` beyond pinning its actions (T016).

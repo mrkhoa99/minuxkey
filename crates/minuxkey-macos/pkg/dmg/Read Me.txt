@@ -1,0 +1,29 @@
+MinuxKey @VERSION@: Vietnamese typing for macOS 13 or later (Telex and VNI)
+
+INSTALL
+1. Double-click "Install MinuxKey.pkg" and follow the steps. MinuxKey installs for you only,
+   into ~/Library/Input Methods; no administrator password is needed. Installing over an older
+   version updates it and keeps your settings.
+2. First install only: System Settings > Keyboard > Text Input > Input Sources > Edit... > +,
+   choose Vietnamese > MinuxKey, then Add. If MinuxKey isn't listed, log out and back in once.
+3. Pick MinuxKey in the input menu in the menu bar. You can then eject this disk image.
+
+USE
+- Telex: tieesng vieetj -> tiếng việt.  VNI: tie6ng1 vie65t -> tiếng việt.
+- Press and release Control+Shift (no other key) to switch Vietnamese on and off. MinuxKey's
+  VI/EN icon in the menu bar shows the mode while MinuxKey is the selected input source.
+- Settings... in that icon's menu: input method (Telex or VNI) and tone style (new hoà or
+  old hòa). Changes apply from the next word.
+
+UNINSTALL (in Terminal)
+  pkill -x minuxkey-macos
+  rm -rf ~/Library/Input\ Methods/MinuxKey.app
+  pkgutil --volume "$HOME" --forget io.github.mrkhoa99.inputmethod.MinuxKey
+  defaults delete io.github.mrkhoa99.inputmethod.MinuxKey   # optional: forget the settings
+Then remove MinuxKey in System Settings > Keyboard > Text Input > Input Sources (select it, -).
+
+PRIVACY
+MinuxKey never logs, stores or sends what you type and never connects to the network. It
+remembers only on/off, input method and tone style.
+
+https://github.com/mrkhoa99/minuxkey
