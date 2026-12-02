@@ -12,6 +12,8 @@
 mod controller;
 mod event;
 mod mode;
+mod preferences;
+mod settings_window;
 mod status;
 
 use std::process::ExitCode;
@@ -38,6 +40,8 @@ pub(crate) fn run() -> ExitCode {
 
     // The saved Vietnamese/English mode (FR-008).
     mode::load();
+    // The saved input method and tone style (feature 010).
+    preferences::load();
 
     // Register our Objective-C class before the server looks it up by name.
     let _ = MinuxKeyController::class();

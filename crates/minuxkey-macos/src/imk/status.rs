@@ -1,6 +1,7 @@
 //! MinuxKey's own menu-bar icon: **VI** when Vietnamese is on, **EN** when off (FR-008).
 //!
-//! An `NSStatusItem` with a small menu: "Turn Vietnamese Off/On (⌃⇧)" and the version.
+//! An `NSStatusItem` with a small menu: "Turn Vietnamese Off/On (⌃⇧)", "Settings…" (feature 010)
+//! and the version.
 //! (The input menu's own icon can't show the mode: macOS won't let an app enable a second input
 //! mode for itself, see research.md R5.)
 
@@ -14,7 +15,7 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{NSObject, NSString};
 
-use super::mode;
+use super::{mode, settings_window};
 
 // `thread_local!` gives each thread its own copy of a value. AppKit objects may only be used on
 // the main thread, and only the main thread ever touches this, so no lock is needed.
@@ -44,6 +45,14 @@ define_class!(
         fn toggle_vietnamese(&self, _sender: Option<&AnyObject>) {
             mode::set_enabled(!mode::is_enabled());
             refresh();
+        }
+
+        /// Menu action: open the Settings window (feature 010).
+        #[unsafe(method(openSettings:))]
+        fn open_settings(&self, _sender: Option<&AnyObject>) {
+            // `mtm()`: a `MainThreadOnly` object can only exist on the main thread, so it can
+            // hand out the marker that proves it.
+            settings_window::show(self.mtm());
         }
     }
 );
@@ -82,7 +91,7 @@ pub(super) fn refresh() {
     });
 }
 
-/// "Turn Vietnamese Off/On (⌃⇧)", a separator, and the version.
+/// "Turn Vietnamese Off/On (⌃⇧)", "Settings…", a separator, and the version.
 fn build_menu(mtm: MainThreadMarker, target: &MenuTarget, enabled: bool) -> Retained<NSMenu> {
     let menu = NSMenu::new(mtm);
     let title = if enabled {
@@ -95,6 +104,10 @@ fn build_menu(mtm: MainThreadMarker, target: &MenuTarget, enabled: bool) -> Reta
     // menu exists (both live until the process exits).
     unsafe { toggle.setTarget(Some(target)) };
     menu.addItem(&toggle);
+    let settings = menu_item(mtm, "Settings…", Some(sel!(openSettings:)));
+    // SAFETY: as above; `target` implements `openSettings:`.
+    unsafe { settings.setTarget(Some(target)) };
+    menu.addItem(&settings);
     menu.addItem(&NSMenuItem::separatorItem(mtm));
     let version = format!("MinuxKey {}", env!("CARGO_PKG_VERSION"));
     let about = menu_item(mtm, &version, None);

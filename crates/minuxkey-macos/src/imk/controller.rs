@@ -13,7 +13,7 @@ use objc2_app_kit::{NSEvent, NSEventMask, NSEventType};
 use objc2_foundation::{NSNotFound, NSObject, NSRange, NSString};
 use objc2_input_method_kit::{IMKInputController, IMKServer};
 
-use super::{event, mode, status};
+use super::{event, mode, preferences, status};
 use crate::keymap::ToggleDetector;
 use crate::session::{ClientAction, KeyInput, Response, Session};
 
@@ -128,11 +128,11 @@ impl MinuxKeyController {
     /// Runs one key through the session, applies the result, flips the mode if asked.
     /// Returns whether the key was consumed.
     fn handle(&self, client: &AnyObject, key: KeyInput) -> bool {
-        let response = self
-            .ivars()
-            .session
-            .borrow_mut()
-            .handle(key, mode::is_enabled());
+        let response = self.ivars().session.borrow_mut().handle(
+            key,
+            mode::is_enabled(),
+            preferences::config(),
+        );
         apply(client, &response);
         if response.toggled {
             mode::set_enabled(!mode::is_enabled());

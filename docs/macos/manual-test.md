@@ -51,6 +51,26 @@ where noted), **Terminal** (at the shell prompt; press ⌃C after each row to cl
 | 27 | Hold ⌃⇧ and click in the text, then release | no toggle | | | |
 | 28 | Safari: type `chaof` in a search field, then clear it with the field's ✕ button; type `b` | the field shows only `b` (the discarded word doesn't come back) | n/a | | n/a |
 
+### Settings (feature 010)
+
+Open **Settings…** from MinuxKey's VI/EN icon. Reset to defaults before starting:
+`defaults delete io.github.mrkhoa99.inputmethod.MinuxKey inputMethod; defaults delete io.github.mrkhoa99.inputmethod.MinuxKey toneStyle`, then switch input source away and back.
+
+| # | Do | Expect | TextEdit | Safari | Terminal |
+|---|---|---|---|---|---|
+| S1 | Click the VI icon | menu: Turn Vietnamese Off (⌃⇧), **Settings…**, MinuxKey 0.1.0 | | n/a | n/a |
+| S2 | Settings… twice (the second time while it is open, behind another window) | one Settings window, brought to the front; Telex and New selected | | n/a | n/a |
+| S3 | Telex, New: `hoaf␣` | `hoà ` | | | |
+| S4 | Telex, Old: `hoaf␣` | `hòa ` | | | |
+| S5 | VNI, New: `tieng61 hoa2␣` | `tiếng hoà ` | | | |
+| S6 | VNI, Old: `hoa2␣` | `hòa ` | | | |
+| S7 | VNI: `2024 h2o abc1␣` | `2024 h2o abc1 ` | | | |
+| S8 | Telex: type `tiee`, open Settings, choose VNI, click back in the text, `n␣tieng61␣` | `tiê` committed when Settings opened, then `n tiếng ` (no lost or doubled letters) | | | |
+| S9 | Mode **EN**, change to VNI in Settings, ⌃⇧, `a1␣` | `á ` | | | |
+| S10 | VNI + Old, log out and in (×3), then restart the Mac once | Settings still VNI + Old; `hoa2␣` → `hòa ` | | | |
+| S11 | `defaults write io.github.mrkhoa99.inputmethod.MinuxKey inputMethod foo`, switch input source away and back (or `pkill -x minuxkey-macos`) | Settings shows Telex; typing is Telex | | n/a | n/a |
+| S12 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | only `vietnameseEnabled`, `inputMethod`, `toneStyle` | n/a | n/a | n/a |
+
 Also, once per release: log out and in with mode **EN**; it must still be **EN** (FR-008).
 
 ## Known macOS behavior (not bugs)
