@@ -16,6 +16,7 @@ and the Rust concepts encountered.
 | 007 | [Free mark placement](007-free-mark-placement.md) | specify → plan → tasks → implement (1 decision) ✅ |
 | 008 | [VNI input method](008-vni-input-method.md) | specify → plan → tasks → implement ✅ |
 | 009 | [Old-style tone placement](009-old-style-tone.md) | specify → plan → tasks → implement ✅ |
+| 010 | [macOS release](010-macos-release.md) | specify |
 
 ## Roadmap decisions
 
@@ -23,6 +24,7 @@ and the Rust concepts encountered.
 |---|---|---|
 | 2026-12-01 | Ran `/speckit-specify` for CI (as 003), then **shelved it**. New order: 003 Backspace & cancel → 004 restore English words → **005 macOS frontend (first stable release)** → 006 CI → … | Priority is a stable, usable macOS IME first. Backspace and leaving English words alone are needed for daily typing. The CI spec is kept in [docs/drafts/](../drafts/006-ci-three-os-spec.md) |
 | 2026-12-01 | Roadmap numbers follow the order of work; reordering **renumbers** items and updates every reference in one commit | Keeps "roadmap number = spec folder number" for people following the journey |
+| 2026-12-02 | After 009: **macOS release first** (010: Settings window + signed, notarized installer + GitHub release, one item), then Windows (011), Linux (012); remaining settings become 013 | A real release for Mac users before starting another platform |
 
 Lesson: running `/speckit-specify` is cheap, and a spec you don't build yet isn't wasted. Writing
 down what CI would need made it clear it protects the code but doesn't make the product usable.
