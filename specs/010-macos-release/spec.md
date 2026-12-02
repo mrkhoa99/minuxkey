@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Draft
+**Status**: Implemented (2026-12-02; v0.1.0 tag pending)
 
 **Input**: User description: "for 010 macOS release: make MinuxKey a downloadable macOS release. MinuxKey's menu-bar icon (from 005) gains a "Settings…" item that opens a Settings window where the user chooses the input method (Telex or VNI, from 008) and the tone style (new hoà or old hòa, from 009); changes apply from the next word and are remembered across restarts and logins. Defaults stay Telex and new style. The icon menu also shows the version. A Developer ID–signed and Apple-notarized installer (opens without Gatekeeper warnings on macOS 13+) is attached to a GitHub release created from a version tag, built by CI with the signing credentials kept as repository secrets; installing over an older version updates it, and there is a documented uninstall. The first release is v0.1.0. Out of scope (roadmap 013): changing the on/off shortcut, the restore switch, strict/free placement, the composing underline, the split-vowel tone target; Windows (011) and Linux (012)."
 

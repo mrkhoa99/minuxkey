@@ -46,6 +46,39 @@ Once, after the CI workflow is on `main`: GitHub → **Settings** → **Rules** 
 add a rule for `main` → **Require status checks to pass** → select **`ci`**. Require only `ci`:
 it already depends on every other check, and individual check names may change.
 
+## For the maintainer: cut a macOS release
+
+Releases are built, signed, notarized and published by `.github/workflows/release.yml` when a
+version tag is pushed (spec: [specs/010-macos-release](specs/010-macos-release/spec.md)).
+
+**Once**: GitHub → **Settings** → **Environments** → **New environment** `release` →
+deployment branches and tags: **Selected** → add the tag rule `v*`. Add these secrets to it:
+
+| Secret | What to put there |
+|---|---|
+| `MACOS_APP_CERT_P12` | `base64 -i app.p12`: your "Developer ID Application" certificate and private key, exported from Keychain Access as .p12 |
+| `MACOS_INSTALLER_CERT_P12` | `base64 -i installer.p12`: the "Developer ID Installer" certificate and key |
+| `MACOS_CERT_PASSWORD` | the password you gave both .p12 exports |
+| `APPLE_API_KEY_P8` | `base64 -i AuthKey_XXXX.p8`: an App Store Connect API key (Users and Access → Integrations → Team Keys, role Developer) |
+| `APPLE_API_KEY_ID` | that key's ID |
+| `APPLE_API_ISSUER_ID` | the issuer ID shown above the keys list |
+
+Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
+
+**Each release**:
+1. Set `version` in `[workspace.package]` of `Cargo.toml` (it shows in the menu and installer)
+   and merge.
+2. Optional, on a Mac with the identities in the login keychain: `scripts/macos/package.sh`
+   with the three `APPLE_API_*` variables (see the script header) to try signing locally.
+3. `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag must equal `v` + the version, or the
+   workflow stops before building (`scripts/release/check-version.sh`).
+4. The workflow publishes release `vX.Y.Z` with `MinuxKey-X.Y.Z.pkg`, its `.sha256`, and notes
+   from [docs/macos/release-notes.md](docs/macos/release-notes.md). Run the "Installer" rows of
+   the [manual checklist](docs/macos/manual-test.md) on the downloaded file.
+
+Without credentials, `scripts/macos/package.sh --unsigned` builds the same installer layout for
+testing (macOS warns about it, as expected).
+
 ## Privacy
 
 MinuxKey never logs, stores or sends typed text (constitution IV). That applies to tests,

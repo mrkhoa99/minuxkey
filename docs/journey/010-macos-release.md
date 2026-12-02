@@ -52,3 +52,50 @@ polish: 2), within the 15-task budget, so the combined item didn't need splittin
 Rust (`settings.rs`, the session's config switch) gets red-first unit tests; the window and the
 installer are checked with new rows in the manual checklist and an unsigned package built
 locally. Tagging v0.1.0 is the maintainer's step after merge.
+
+## Step 4 — `/speckit-implement` (2026-12-02)
+
+All 13 tasks done in five commits (settings; installer and uninstall; release workflow; docs).
+
+**What implementation found:**
+1. **VNI couldn't have worked on the Mac.** 005's key classifier sent only *letters* to the
+   engine; digits ended the word. The session now sends letters and digits (`KeyInput::Char`)
+   and lets the engine decide: in VNI a digit is a tone key, in Telex the engine ends the word
+   and the session commits it, exactly as before. The test for this was written before the fix.
+2. **The home-folder installer works as planned**: `installer -target CurrentUserHomeDirectory`
+   needed no password, replaced the source build in place, kept the settings and stopped the
+   running copy. Its receipt goes to `~/Library/Receipts`, so uninstalling needs
+   `pkgutil --volume "$HOME" --forget …`, not plain `--forget`.
+3. **A Unicode ellipsis broke a bash script**: in `"Building for $target…"` bash read `…` as part
+   of the variable name (`target�: unbound variable`). Writing `${target}…` fixed it.
+4. **`actionlint`** (which runs `shellcheck` on `run:` blocks) caught an unquoted `$( … )` in
+   the keychain step; the list is now read into an array.
+5. **Running the uninstall test removed the maintainer's working copy**, so MinuxKey was
+   reinstalled from the package right after. Removing the bundle can drop MinuxKey from the
+   enabled input sources (the 005 lesson), so it may need adding again once.
+
+Not verified yet: the signed path (needs the certificates and API key) and the GUI Installer.
+Both get checked on the first real tag, with the "Installer" rows of the manual checklist.
+
+Rust concepts used:
+- **`Cell<T>` for `Copy` values**: `get` returns a copy, `set` replaces the value; no reference
+  into the cell ever exists, so it needs neither `RefCell`'s runtime borrow checks nor `unsafe`.
+  Combined with `thread_local!` it holds the current settings for the main thread.
+- **`match` on `Option<&str>` with string literals**: `Some("vni") => …, _ => …` parses a saved
+  value and makes every unknown value fall back to the default; no error type is needed.
+- **Struct update syntax on `Copy` structs**: `Settings { method, ..current.get() }` changes one
+  field and copies the rest.
+- **`define_class!` targets and `tag`**: one Objective-C action method serves both radio
+  buttons of a group; each button's integer `tag` says which one was clicked.
+- **`MainThreadOnly::mtm()`**: an object that can only exist on the main thread can hand out
+  the `MainThreadMarker` proving it, so the menu action can open a window without `unsafe`.
+- **`#[allow(deprecated, reason = …)]`**: `activateIgnoringOtherApps` is deprecated on macOS 14
+  but its replacement doesn't exist on 13, our minimum.
+
+macOS release concepts:
+- **Developer ID + hardened runtime + secure timestamp** are what notarization requires;
+  **stapling** attaches Apple's ticket to the file so Gatekeeper accepts it offline.
+- **`pkgbuild` + `productbuild`**: the first makes a component package (files, install location,
+  scripts), the second wraps it with the installer window, OS check and install domain.
+- **GitHub environments**: secrets scoped to an environment whose rules allow only `v*` tags,
+  so pull requests can't reach them.

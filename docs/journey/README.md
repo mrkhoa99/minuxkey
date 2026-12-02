@@ -16,7 +16,7 @@ and the Rust concepts encountered.
 | 007 | [Free mark placement](007-free-mark-placement.md) | specify → plan → tasks → implement (1 decision) ✅ |
 | 008 | [VNI input method](008-vni-input-method.md) | specify → plan → tasks → implement ✅ |
 | 009 | [Old-style tone placement](009-old-style-tone.md) | specify → plan → tasks → implement ✅ |
-| 010 | [macOS release](010-macos-release.md) | specify |
+| 010 | [macOS release](010-macos-release.md) | specify → plan → tasks → implement ✅ (v0.1.0 tag pending) |
 
 ## Roadmap decisions
 

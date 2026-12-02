@@ -82,8 +82,8 @@ None: US1 (settings) and US2–US4 (release) touch different files and can start
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T012 [P] Docs: `ROADMAP.md` (010 ✅ once merged and released, until then 🚧 "merged, v0.1.0 tag pending"), `README.md` privacy line (stores three settings: on/off, method, tone style), `CONTRIBUTING.md` (how to cut a release: secrets, tag), `docs/journey/010-macos-release.md` (steps 3–4, surprises, Rust concepts: `Cell` for `Copy` values, `define_class!` targets with `tag`, string ↔ enum with `match`, plus the macOS packaging and notarization steps), `docs/journey/README.md` row
-- [ ] T013 Run every gate in [quickstart.md](quickstart.md) §1–3 (fmt, clippy, deny, tests, `check-version.sh`, `package.sh --unsigned`, manual rows); §4 too if the maintainer's certificates and API key are available locally; install the result on the Mac; check off every task; set the spec status to Implemented; commit, and (with the maintainer's go-ahead) push and open a PR (`ci` must be green). Tagging `v0.1.0` (quickstart §5) is the maintainer's step after merge and after 005's dogfooding
+- [X] T012 [P] Docs: `ROADMAP.md` (010 ✅ once merged and released, until then 🚧 "merged, v0.1.0 tag pending"), `README.md` privacy line (stores three settings: on/off, method, tone style), `CONTRIBUTING.md` (how to cut a release: secrets, tag), `docs/journey/010-macos-release.md` (steps 3–4, surprises, Rust concepts: `Cell` for `Copy` values, `define_class!` targets with `tag`, string ↔ enum with `match`, plus the macOS packaging and notarization steps), `docs/journey/README.md` row
+- [X] T013 Run every gate in [quickstart.md](quickstart.md) §1–3 (fmt, clippy, deny, tests, `check-version.sh`, `package.sh --unsigned`, manual rows); §4 too if the maintainer's certificates and API key are available locally; install the result on the Mac; check off every task; set the spec status to Implemented; commit, and (with the maintainer's go-ahead) push and open a PR (`ci` must be green). Tagging `v0.1.0` (quickstart §5) is the maintainer's step after merge and after 005's dogfooding
 
 ---
 
