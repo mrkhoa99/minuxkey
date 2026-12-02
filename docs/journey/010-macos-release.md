@@ -44,3 +44,11 @@ Key decisions ([research.md](../../specs/010-macos-release/research.md)):
 What you need before tagging v0.1.0: a "Developer ID Application" and a "Developer ID Installer"
 certificate (exported as .p12) and an App Store Connect API key, stored as six secrets in a
 `release` environment (list in research R8).
+
+## Step 3 — `/speckit-tasks` (2026-12-02)
+
+[tasks.md](../../specs/010-macos-release/tasks.md): **13 tasks** (US1: 4, US2: 4, US3: 1, US4: 2,
+polish: 2), within the 15-task budget, so the combined item didn't need splitting. Only the pure
+Rust (`settings.rs`, the session's config switch) gets red-first unit tests; the window and the
+installer are checked with new rows in the manual checklist and an unsigned package built
+locally. Tagging v0.1.0 is the maintainer's step after merge.
