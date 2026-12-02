@@ -182,3 +182,24 @@ All unknowns resolved; no open clarifications.
 at base path `$HOME`, replaced the source build's `~/Library/Input Methods/MinuxKey.app` in
 place, kept the saved settings, stopped the running copy (postinstall), and wrote its receipt to
 `~/Library/Receipts`. No R5 fallback needed.
+
+## R14 — Found during review: the icon stayed when another input source was selected
+
+- **Finding**: With ABC or Simple Telex selected, MinuxKey's VI/EN icon (005) stayed in the menu
+  bar, suggesting MinuxKey was typing. macOS keeps the input method's process running, and 005
+  never hid the icon.
+- **Decision**: The controller reports `activateServer:` / `deactivateServer:` to `status.rs`. The
+  icon shows on activation and hides 0.5 s after a deactivation unless another activation comes
+  first (moving between fields sends deactivate + activate) or the Settings window is open.
+  Checked: selecting ABC hides it.
+
+## R15 — Found during review: an installer can't add MinuxKey to Input Sources
+
+- **Question**: Could the installer (or `install.sh`) add MinuxKey to Input Sources, as some
+  open-source input methods do with `TISRegisterInputSource` + `TISEnableInputSource`?
+- **Spike** (macOS 27.2, a Swift script, 2026-12-02): after the maintainer removed MinuxKey in
+  System Settings, `TISRegisterInputSource` and `TISEnableInputSource` on both MinuxKey sources
+  returned `noErr`, yet MinuxKey did not come back in the input menu or System Settings.
+  `kTISPropertyInputSourceIsEnabled` read `1` even while it was removed, so that property can't be
+  used to check either. The same silent no-op as 005's research R5 for a second input mode.
+- **Decision**: Keep the manual step (installer conclusion page, release notes, README). No code.

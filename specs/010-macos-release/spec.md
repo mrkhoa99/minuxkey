@@ -132,6 +132,7 @@ installer and checksum, and the downloaded file passes US2 scenario 2.
 - **FR-013**: Signing credentials MUST never be committed, printed in logs, or used by pull-request runs.
 - **FR-014**: The first release MUST be v0.1.0; the menu, the installer and the release MUST show the same version.
 - **FR-015**: The source build (`scripts/macos/install.sh`) MUST keep working for developers.
+- **FR-017**: MinuxKey's menu-bar icon MUST show only while MinuxKey is the selected input source (added during review: it stayed visible with other sources selected).
 - **FR-016**: All engine tests from 001–009 and the 006 checks MUST keep passing; the engine itself doesn't change.
 
 ### Key Entities

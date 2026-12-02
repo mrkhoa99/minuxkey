@@ -4,8 +4,14 @@
 //! and the version.
 //! (The input menu's own icon can't show the mode: macOS won't let an app enable a second input
 //! mode for itself, see research.md R5.)
+//!
+//! The icon shows only while MinuxKey is the selected input source (010): macOS keeps our process
+//! running after the user picks another source, and the icon must not suggest MinuxKey is typing.
+//! IMK tells each controller when it is activated and deactivated; moving between text fields
+//! sends a quick deactivate + activate, so hiding waits [`HIDE_DELAY`] and an activation in
+//! between cancels it (no flicker).
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, Sel};
@@ -13,14 +19,19 @@ use objc2::{MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSImage, NSMenu, NSMenuItem, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
 };
-use objc2_foundation::{NSObject, NSString};
+use objc2_foundation::{NSObject, NSObjectNSDelayedPerforming, NSString};
 
 use super::{mode, settings_window};
+
+/// How long after a deactivation the icon is hidden, unless MinuxKey is activated again (seconds).
+const HIDE_DELAY: f64 = 0.5;
 
 // `thread_local!` gives each thread its own copy of a value. AppKit objects may only be used on
 // the main thread, and only the main thread ever touches this, so no lock is needed.
 thread_local! {
     static STATUS: RefCell<Option<Status>> = const { RefCell::new(None) };
+    /// Whether some text field currently has MinuxKey active.
+    static ACTIVE: Cell<bool> = const { Cell::new(false) };
 }
 
 /// The menu-bar item and the object that receives its menu clicks. Both must stay alive.
@@ -54,6 +65,16 @@ define_class!(
             // hand out the marker that proves it.
             settings_window::show(self.mtm());
         }
+
+        /// Delayed action of [`input_deactivated`]: hide the icon if MinuxKey wasn't activated
+        /// again meanwhile. Kept while the Settings window is open (opening it takes focus away
+        /// from the text field, which deactivates MinuxKey there).
+        #[unsafe(method(hideIfInactive:))]
+        fn hide_if_inactive(&self, _sender: Option<&AnyObject>) {
+            if !ACTIVE.with(Cell::get) && !settings_window::is_visible() {
+                set_visible(false);
+            }
+        }
     }
 );
 
@@ -64,6 +85,54 @@ pub(super) fn install(mtm: MainThreadMarker) {
     let target: Retained<MenuTarget> = unsafe { msg_send![MenuTarget::alloc(mtm), init] };
     STATUS.with(|status| *status.borrow_mut() = Some(Status { item, target }));
     refresh();
+}
+
+/// MinuxKey became the active input method in a text field: show the icon now.
+pub(super) fn input_activated() {
+    ACTIVE.with(|active| active.set(true));
+    with_target(|target| {
+        // SAFETY: cancels only our own pending `hideIfInactive:` request on `target`, a live
+        // object; `None` matches the `None` argument it was scheduled with.
+        unsafe {
+            NSObject::cancelPreviousPerformRequestsWithTarget_selector_object(
+                target,
+                sel!(hideIfInactive:),
+                None,
+            );
+        }
+    });
+    set_visible(true);
+}
+
+/// MinuxKey stopped being active in a text field: hide the icon after [`HIDE_DELAY`], unless
+/// another field activates it first.
+pub(super) fn input_deactivated() {
+    ACTIVE.with(|active| active.set(false));
+    with_target(|target| {
+        // SAFETY: `target` implements `hideIfInactive:` (taking one optional object) and lives in
+        // `STATUS` until the process exits, so it is alive when the run loop performs the call.
+        unsafe {
+            target.performSelector_withObject_afterDelay(sel!(hideIfInactive:), None, HIDE_DELAY)
+        };
+    });
+}
+
+/// Runs `f` with the menu target, if the icon is installed.
+fn with_target(f: impl FnOnce(&MenuTarget)) {
+    STATUS.with(|status| {
+        if let Some(status) = status.borrow().as_ref() {
+            f(&status.target);
+        }
+    });
+}
+
+/// Shows or hides the icon in the menu bar.
+fn set_visible(visible: bool) {
+    STATUS.with(|status| {
+        if let Some(status) = status.borrow().as_ref() {
+            status.item.setVisible(visible);
+        }
+    });
 }
 
 /// Shows the current mode: the icon and the menu's toggle title.

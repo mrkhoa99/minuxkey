@@ -99,3 +99,20 @@ macOS release concepts:
   scripts), the second wraps it with the installer window, OS check and install domain.
 - **GitHub environments**: secrets scoped to an environment whose rules allow only `v*` tags,
   so pull requests can't reach them.
+
+## Review on the Mac (2026-12-02)
+
+Trying the build turned up three things:
+1. **iTerm draws its cursor at the start of the underlined word.** MinuxKey asks for the caret
+   after the word (TextEdit and Terminal show it there), so it's iTerm's choice. Recorded under
+   "Known macOS behavior"; a per-app "insert directly" option went into roadmap 013.
+2. **MinuxKey's icon stayed in the menu bar with other input sources selected** (a 005 bug). It
+   now shows on `activateServer:` and hides half a second after `deactivateServer:`, unless
+   another text field activates MinuxKey first: moving between fields sends both calls back to
+   back, and the delay avoids a flicker. `performSelector:withObject:afterDelay:` schedules the
+   hide on the run loop; `cancelPreviousPerformRequestsWithTarget:` cancels it.
+3. **An installer can't add MinuxKey to Input Sources.** The maintainer removed MinuxKey, a
+   small Swift script called `TISRegisterInputSource` + `TISEnableInputSource`: every call
+   returned "success" and nothing changed. Even the "is enabled" property kept saying yes while
+   it was removed, so macOS has to be checked on screen, not through that API. Lesson: a spike
+   in a 20-line script answered in minutes what would have been a day of Rust FFI.

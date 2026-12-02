@@ -70,6 +70,10 @@ Open **Settings…** from MinuxKey's VI/EN icon. Reset to defaults before starti
 | S10 | VNI + Old, log out and in (×3), then restart the Mac once | Settings still VNI + Old; `hoa2␣` → `hòa ` | | | |
 | S11 | `defaults write io.github.mrkhoa99.inputmethod.MinuxKey inputMethod foo`, switch input source away and back (or `pkill -x minuxkey-macos`) | Settings shows Telex; typing is Telex | | n/a | n/a |
 | S12 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | only `vietnameseEnabled`, `inputMethod`, `toneStyle` | n/a | n/a | n/a |
+| S13 | Switch the input menu to ABC (or another source) | MinuxKey's VI/EN icon disappears within a second | n/a | n/a | n/a |
+| S14 | Switch back to MinuxKey and click in a text field | the icon reappears | | | |
+| S15 | With MinuxKey selected, click between two text fields and switch apps with ⌘Tab | the icon stays, no flicker | | | |
+| S16 | Open Settings… from the icon | the icon stays while the window is open |  | n/a | n/a |
 
 ### Installer (feature 010)
 
