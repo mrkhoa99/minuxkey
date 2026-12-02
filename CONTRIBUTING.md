@@ -72,11 +72,12 @@ Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
    with the three `APPLE_API_*` variables (see the script header) to try signing locally.
 3. `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag must equal `v` + the version, or the
    workflow stops before building (`scripts/release/check-version.sh`).
-4. The workflow publishes release `vX.Y.Z` with `MinuxKey-X.Y.Z.pkg`, its `.sha256`, and notes
+4. The workflow publishes release `vX.Y.Z` with `MinuxKey-X.Y.Z.dmg`, `MinuxKey-X.Y.Z.pkg`,
+   a `.sha256` for each, and notes
    from [docs/macos/release-notes.md](docs/macos/release-notes.md). Run the "Installer" rows of
    the [manual checklist](docs/macos/manual-test.md) on the downloaded file.
 
-Without credentials, `scripts/macos/package.sh --unsigned` builds the same installer layout for
+Without credentials, `scripts/macos/package.sh --unsigned` builds the same installer and disk image for
 testing (macOS warns about it, as expected).
 
 ## Privacy

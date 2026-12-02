@@ -124,11 +124,11 @@ installer and checksum, and the downloaded file passes US2 scenario 2.
 - **FR-005**: The defaults MUST stay Telex and new style, so a user who never opens Settings types exactly as in 005.
 - **FR-006**: With VNI or old style chosen, typing in apps MUST give the same text as the command-line demo with `--method vni` / `--tone-style old` for the same keys.
 - **FR-007**: Settings MUST store only the method, tone style and on/off state; never typed text. MinuxKey MUST make no network requests (constitution IV).
-- **FR-008**: The project MUST publish a macOS installer for macOS 13 or later that is signed with the project's Developer ID and notarized by Apple, so it opens with no Gatekeeper warning.
+- **FR-008**: The project MUST publish a macOS installer for macOS 13 or later that is signed with the project's Developer ID and notarized by Apple, so it opens with no Gatekeeper warning. It MUST also be offered inside a disk image (`.dmg`), signed and notarized the same way, holding the installer and a read-me (maintainer request after the first review, 2026-12-02).
 - **FR-009**: The installer MUST install MinuxKey where macOS finds input methods, replace an older installed version, keep the user's saved settings, and tell the user how to enable MinuxKey in Input Sources (and whether logging out is needed).
 - **FR-010**: The installer MUST NOT request Accessibility, Input Monitoring, Full Disk Access or network permissions.
 - **FR-011**: Uninstall MUST be documented (README and release notes) and remove MinuxKey's files; the documentation MUST also cover moving from the 005 source build to a release.
-- **FR-012**: Pushing a tag `vX.Y.Z` MUST build, sign, notarize and publish a GitHub release `vX.Y.Z` with the installer and its SHA-256 checksum, using credentials kept as repository secrets; a tag that doesn't match the source version MUST fail without publishing.
+- **FR-012**: Pushing a tag `vX.Y.Z` MUST build, sign, notarize and publish a GitHub release `vX.Y.Z` with the disk image, the installer and a SHA-256 checksum for each, using credentials kept as repository secrets; a tag that doesn't match the source version MUST fail without publishing.
 - **FR-013**: Signing credentials MUST never be committed, printed in logs, or used by pull-request runs.
 - **FR-014**: The first release MUST be v0.1.0; the menu, the installer and the release MUST show the same version.
 - **FR-015**: The source build (`scripts/macos/install.sh`) MUST keep working for developers.
@@ -138,7 +138,7 @@ installer and checksum, and the downloaded file passes US2 scenario 2.
 ### Key Entities
 
 - **Settings**: input method (Telex | VNI), tone style (new | old); with the existing on/off state, the only things MinuxKey remembers.
-- **Release**: a version number, a tag `vX.Y.Z`, one signed and notarized installer, its checksum, and release notes (install, enable, update, uninstall).
+- **Release**: a version number, a tag `vX.Y.Z`, one signed and notarized installer, a signed and notarized disk image holding it, a checksum for each, and release notes (install, enable, update, uninstall).
 
 ## Success Criteria *(mandatory)*
 
@@ -155,7 +155,7 @@ installer and checksum, and the downloaded file passes US2 scenario 2.
 
 - The maintainer has (or will get) a paid Apple Developer account with a Developer ID certificate and can store it, with the notarization credentials, as GitHub repository secrets before the first tag.
 - One installer for Apple silicon and Intel Macs, macOS 13 or later (005's minimum).
-- The installer is the standard macOS package format, the usual way to install input methods; a drag-to-folder disk image is not needed.
+- The installer is the standard macOS package format, the usual way to install input methods. The disk image only wraps it: a drag-to-folder image can't work, because input methods go into each user's own `~/Library/Input Methods`.
 - Users enable MinuxKey in System Settings themselves; macOS doesn't let an installer do it silently (005 found the same for input modes).
 - No automatic updates or update checks: constitution IV forbids network requests. Users update by downloading a newer release; the release page is the announcement.
 - Settings has only the two choices in this feature; the other settings (on/off shortcut, restore switch, strict/free placement, composing underline, split-vowel tone target) and settings on Windows and Linux are roadmap 013. Windows is 011 and Linux 012.

@@ -3,7 +3,8 @@
 #
 # How to cut a release: bump `version` in Cargo.toml, merge, then
 #   git tag v0.1.0 && git push origin v0.1.0
-# This workflow then creates the GitHub release v0.1.0 with MinuxKey-0.1.0.pkg and its checksum.
+# This workflow then creates the GitHub release v0.1.0 with MinuxKey-0.1.0.dmg (a disk image
+# holding the installer), MinuxKey-0.1.0.pkg (the installer itself) and their checksums.
 #
 # Secrets: they live in the GitHub *environment* `release` (Settings → Environments), whose
 # deployment rule allows only `v*` tags. Pull requests and branch pushes never run this file
@@ -84,7 +85,7 @@ jobs:
           echo "$API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
 
-      - name: build, sign and notarize the installer
+      - name: build, sign and notarize the installer and the disk image
         env:
           APPLE_API_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
@@ -100,14 +101,17 @@ jobs:
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
           pkg="MinuxKey-$version.pkg"
+          dmg="MinuxKey-$version.dmg"
           cd target
-          # Run inside target/ so the checksum file names the package without a path.
+          # Run inside target/ so each checksum file names its file without a path. One checksum
+          # file per download, so `shasum -c` works with only the file you downloaded.
           shasum -a 256 "$pkg" > "$pkg.sha256"
+          shasum -a 256 "$dmg" > "$dmg.sha256"
           sed "s/@VERSION@/$version/g" ../docs/macos/release-notes.md > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "MinuxKey $version" \
             --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
-            "$pkg" "$pkg.sha256"
+            "$dmg" "$dmg.sha256" "$pkg" "$pkg.sha256"
 
       # Always remove the keys from the runner, even after a failure.
       - name: clean up signing material

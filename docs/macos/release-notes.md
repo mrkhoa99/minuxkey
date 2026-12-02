@@ -4,10 +4,13 @@ Vietnamese typing for macOS 13 or later (Apple silicon and Intel), with **Telex*
 
 ### Install
 
-1. Download **MinuxKey-@VERSION@.pkg** below. Optional: check it with the checksum file,
-   `shasum -a 256 -c MinuxKey-@VERSION@.pkg.sha256` (in the folder holding both files).
-2. Open it and follow the steps. MinuxKey installs for you only, into
-   `~/Library/Input Methods`; no administrator password is needed.
+1. Download **MinuxKey-@VERSION@.dmg** below and open it, then double-click
+   **Install MinuxKey.pkg** inside. (Or download **MinuxKey-@VERSION@.pkg**, the same installer
+   on its own.) Optional: check the download with its checksum file, e.g.
+   `shasum -a 256 -c MinuxKey-@VERSION@.dmg.sha256` (in the folder holding both files).
+2. Follow the installer's steps. MinuxKey installs for you only, into
+   `~/Library/Input Methods`; no administrator password is needed. You can then eject the
+   disk image.
 3. First install only: **System Settings → Keyboard → Text Input → Input Sources → Edit… → +**,
    choose **Vietnamese → MinuxKey**, then **Add**. If MinuxKey isn't listed, log out and back in
    once.

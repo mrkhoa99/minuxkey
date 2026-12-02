@@ -208,3 +208,20 @@ place, kept the saved settings, stopped the running copy (postinstall), and wrot
   `kTISPropertyInputSourceIsEnabled` read `1` even while it was removed, so that property can't be
   used to check either. The same silent no-op as 005's research R5 for a second input mode.
 - **Decision**: Keep the manual step (installer conclusion page, release notes, README). No code.
+
+## R16 — A disk image around the installer (added after merge)
+
+- **Request**: The maintainer asked for a `.dmg`, the download format Mac users expect.
+- **Decision**: `package.sh` puts the finished (notarized, stapled) `.pkg` and a plain-text
+  `Read Me.txt` into a compressed read-only image (`hdiutil create -format UDZO`), volume name
+  "MinuxKey <version>". Signed builds sign the image with the **Developer ID Application**
+  identity (disk images take the application certificate, not the installer one), notarize and
+  staple it, and check it with `spctl --assess --type open --context context:primary-signature`.
+  The release offers both the `.dmg` and the bare `.pkg` (for scripted installs), each with its
+  own `.sha256`.
+- **Alternatives considered**: a drag-to-folder image (input methods go into each user's own
+  `~/Library/Input Methods`, which a disk image can't link to); replacing the `.pkg` with the
+  `.dmg` (scripted installs, e.g. `installer -pkg`, want the package itself).
+- **Cost**: a second notarization per release (a few minutes); no new secrets or tools.
+- **Checked**: `package.sh --unsigned` builds `MinuxKey-0.1.0.dmg` (≈0.9 MB); mounted, it holds
+  `Install MinuxKey.pkg` (payload `./MinuxKey.app`) and `Read Me.txt`.

@@ -129,3 +129,13 @@ More Rust concepts from the review:
   owned pointer is released exactly once, after the last borrow of its property.
 - **Toll-free bridging**: a `CFStringRef` can be read as `&NSString`, because they are the same
   object in memory.
+
+## After merge — a `.dmg` too (2026-12-02)
+
+#12 was merged; the maintainer then asked for a `.dmg`. A drag-to-Applications image doesn't fit
+an input method (it must go into each user's `~/Library/Input Methods`), so the disk image holds
+the installer and a read-me, the pattern several input methods use. `package.sh` now
+notarizes both files with one shell function, `notarize file`, instead of a copied block. Disk
+images are signed with the *Application* certificate, packages with the *Installer* one. The
+release offers both downloads. Because #12 was squash-merged, the branch was first reset to
+`main` (its files were identical) so the follow-up PR shows only the new work.
