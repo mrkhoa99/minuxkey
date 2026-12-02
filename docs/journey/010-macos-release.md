@@ -23,3 +23,24 @@ Apple Developer account were settled before the spec).
 
 One constraint from the constitution shaped it: principle IV forbids network requests, so there
 is **no automatic update check**; users update by downloading a newer release.
+
+## Step 2 — `/speckit-plan` (2026-12-02)
+
+Key decisions ([research.md](../../specs/010-macos-release/research.md)):
+1. **No engine change.** The session keeps the `Config` its engine was built with and builds a
+   new engine only when no word is in progress, so a change applies from the next word.
+2. **Settings are two strings in `NSUserDefaults`** (`inputMethod` = `telex|vni`, `toneStyle` =
+   `new|old`), next to 005's on/off mode, with the same names as the CLI options. Parsing lives
+   in a pure `settings.rs` tested on every OS; a bad value falls back to the default.
+3. **The installer goes into the user's own `~/Library/Input Methods`**, where the source build
+   already lives: no admin password, and installing over the source build replaces it in place
+   (005 found that replacing in place keeps MinuxKey enabled).
+4. **Signing only happens in a tag-triggered workflow** whose secrets sit in a GitHub
+   environment that only `v*` tags can use; pull requests never see them. Notarization uses an
+   App Store Connect API key rather than an Apple ID password.
+5. **One universal binary** (Apple silicon + Intel) joined with `lipo`.
+6. **No new crates**; the window is built in code with `objc2-app-kit`.
+
+What you need before tagging v0.1.0: a "Developer ID Application" and a "Developer ID Installer"
+certificate (exported as .p12) and an App Store Connect API key, stored as six secrets in a
+`release` environment (list in research R8).
