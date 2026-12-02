@@ -100,5 +100,5 @@ Also, once per release: log out and in with mode **EN**; it must still be **EN**
 
 | Date | Version | Tester | TextEdit | Safari | Terminal | Notes |
 |---|---|---|---|---|---|---|
-| 2026-12-02 | 0.1.0 (010) | maintainer | Settings window S1–S2; VNI `tieng61` → `tiếng`, old style `hoa2` → `hòa`; settings kept after switching input source | iTerm (not in the list) shows its cursor at the start of the composing word: known behavior | n/a | 010 Settings checked; `.pkg` installed with `installer -target CurrentUserHomeDirectory`, no password. |
+| 2026-12-02 | 0.1.0 (010) | maintainer | Settings window S1–S2; VNI `tieng61` → `tiếng`, old style `hoa2` → `hòa`; settings kept after switching input source | not yet run | not yet run | 010 Settings checked; `.pkg` installed with `installer -target CurrentUserHomeDirectory`, no password. iTerm (not in the list) shows its cursor at the start of the composing word: known behavior. |
 | 2026-12-01 | 0.1.0 | maintainer | rows 1, 5, 7, 21–23, 26–27 pass | row 28 passes; rest not yet run | not yet run | Typing, restore, Backspace, ⌃⇧ toggle, status icon and menu checked in TextEdit; fn switching fixed (install in place). Full run in all three apps continues during dogfooding (SC-002). |
