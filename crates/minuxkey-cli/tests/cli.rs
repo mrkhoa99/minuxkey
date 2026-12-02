@@ -243,3 +243,58 @@ fn help_lists_method() {
     let output = run_with(&["--help"], b"");
     assert!(String::from_utf8_lossy(&output.stdout).contains("--method telex|vni"));
 }
+
+// ---- Feature 009: --tone-style ----
+
+#[test]
+fn tone_style_old_moves_the_tone() {
+    for args in [&["--tone-style", "old"][..], &["--tone-style=old"][..]] {
+        let output = run_with(args, b"hoaf khoer thuyr hoanf\n");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "hòa khỏe thủy hoàn\n"
+        );
+        assert!(output.status.success(), "exit status: {}", output.status);
+    }
+}
+
+#[test]
+fn tone_style_new_is_the_default_and_can_be_named() {
+    for args in [
+        &[][..],
+        &["--tone-style", "new"][..],
+        &["--tone-style=new"][..],
+    ] {
+        let output = run_with(args, b"hoaf\n");
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "hoà\n");
+    }
+}
+
+#[test]
+fn tone_style_combines_with_vni() {
+    let output = run_with(&["--method", "vni", "--tone-style", "old"], b"hoa2\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "hòa\n");
+}
+
+#[test]
+fn bad_or_missing_tone_style_is_a_usage_error() {
+    for args in [
+        &["--tone-style", "foo"][..],
+        &["--tone-style"][..],
+        &["--tone-style="][..],
+    ] {
+        // No input: the program exits before reading stdin (see the 008 lesson in the journey).
+        let output = run_with(args, b"");
+        assert_eq!(output.status.code(), Some(2), "args: {args:?}");
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains("--tone-style"),
+            "usage on stderr: {args:?}"
+        );
+    }
+}
+
+#[test]
+fn help_lists_tone_style() {
+    let output = run_with(&["--help"], b"");
+    assert!(String::from_utf8_lossy(&output.stdout).contains("--tone-style new|old"));
+}

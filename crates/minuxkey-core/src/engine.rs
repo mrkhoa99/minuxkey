@@ -7,7 +7,7 @@
 use crate::letter::Letter;
 use crate::marks::{self, MarkOutcome};
 use crate::method::InputMethod;
-use crate::placement;
+use crate::placement::{self, ToneStyle};
 use crate::spelling;
 use crate::tone::{Tone, ToneKey};
 
@@ -49,6 +49,8 @@ pub struct Config {
     pub restore: bool,
     /// The typing method (feature 008). Default: [`InputMethod::Telex`].
     pub method: InputMethod,
+    /// Where the tone goes in open `oa`, `oe`, `uy` (feature 009). Default: [`ToneStyle::New`].
+    pub tone_style: ToneStyle,
 }
 
 // `Default` is the standard trait for "a sensible starting value". We write it by hand because
@@ -58,6 +60,7 @@ impl Default for Config {
         Config {
             restore: true,
             method: InputMethod::Telex,
+            tone_style: ToneStyle::New,
         }
     }
 }
@@ -190,7 +193,7 @@ impl Engine {
         }
         // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
         // Each arm is one row of the tone-key table in specs/003-…/data-model.md.
-        let has_vowel = placement::tone_position(&self.letters).is_some();
+        let has_vowel = self.has_vowel();
         match method.tone_key(key) {
             // A new or different tone replaces the current one (002 FR-001, FR-004).
             Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
@@ -254,7 +257,8 @@ impl Engine {
 
     /// Whether the word has a vowel (and so could carry a tone).
     fn has_vowel(&self) -> bool {
-        placement::tone_position(&self.letters).is_some()
+        // Having a vowel doesn't depend on the tone style (009 research R3).
+        placement::first_vowel_group(&self.letters).is_some()
     }
 
     /// Keys that would type the word shown, in the usual order: each letter's keys, then the
@@ -262,7 +266,7 @@ impl Engine {
     fn canonical_keys(&self) -> Vec<char> {
         // The tone key takes the case of the letter that shows the tone, so an all-caps word
         // stays all caps (`VIỆ` → `VIEEJ`). The typed key's own case is not recorded.
-        let upper = placement::tone_position(&self.letters)
+        let upper = placement::tone_position(&self.letters, self.config.tone_style)
             .and_then(|index| self.letters.get(index))
             .is_some_and(|letter| letter.upper);
         let method = self.config.method;
@@ -323,7 +327,7 @@ impl Engine {
     /// rendered text does not exist inside the engine; it is built on demand.
     pub fn preedit(&self) -> String {
         // `iter()` yields `&Letter`; `collect()` builds a `String` from the `char`s.
-        let tone_at = placement::tone_position(&self.letters);
+        let tone_at = placement::tone_position(&self.letters, self.config.tone_style);
         // `enumerate()` pairs each item with its index: (0, first), (1, second), ...
         self.letters
             .iter()

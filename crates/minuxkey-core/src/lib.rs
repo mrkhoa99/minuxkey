@@ -52,3 +52,4 @@ mod vni;
 
 pub use engine::{BACKSPACE, Config, Engine, KeyOutcome, transform_text, transform_text_with};
 pub use method::InputMethod;
+pub use placement::ToneStyle;

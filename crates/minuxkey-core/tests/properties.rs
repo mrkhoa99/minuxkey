@@ -34,7 +34,7 @@ proptest! {
     #[test]
     fn never_panics(keys in prop::collection::vec(any::<char>(), 0..=32), restore in any::<bool>(), method in any_method()) {
         let input: String = keys.into_iter().collect();
-        let _ = transform_text_with(&input, Config { restore, method });
+        let _ = transform_text_with(&input, Config { restore, method, ..Config::default() });
     }
 
     /// NFC text without combining marks (what a keyboard sends) gives NFC output.
@@ -50,7 +50,7 @@ proptest! {
             .collect::<String>()
             .nfc()
             .collect();
-        let output = transform_text_with(&input, Config { restore, method });
+        let output = transform_text_with(&input, Config { restore, method, ..Config::default() });
         prop_assert!(is_nfc(&output), "not NFC: {output:?} (input {input:?})");
     }
 
@@ -67,7 +67,7 @@ proptest! {
     /// keys that would type what was left (FR-007), and the case of a typed tone key isn't kept.
     #[test]
     fn output_chars_come_from_input_or_marked_letters(input in "[a-zA-Z0-9 .\\x08]{0,32}", restore in any::<bool>(), method in any_method()) {
-        let output = transform_text_with(&input, Config { restore, method });
+        let output = transform_text_with(&input, Config { restore, method, ..Config::default() });
         let typed = input.to_ascii_lowercase();
         for c in output.chars() {
             prop_assert!(
@@ -83,7 +83,7 @@ proptest! {
     /// + combining marks, and the five tone marks are counted per word.
     #[test]
     fn at_most_one_tone_per_word(input in "[a-zA-Z0-9 .\\x08]{0,32}", restore in any::<bool>(), method in any_method()) {
-        let output = transform_text_with(&input, Config { restore, method });
+        let output = transform_text_with(&input, Config { restore, method, ..Config::default() });
         // Split where the engine ends words: in Telex a digit ends the word too (008).
         let ends_word = |c: char| c == ' ' || c == '.' || (method == InputMethod::Telex && c.is_ascii_digit());
         for word in output.split(ends_word) {
@@ -101,7 +101,7 @@ proptest! {
     /// Backspace is passed through (Q2: Backspace removes the last character shown).
     #[test]
     fn backspace_per_character_empties_the_word(input in "[a-zA-Z]{1,16}", restore in any::<bool>(), method in any_method()) {
-        let mut engine = Engine::with_config(Config { restore, method });
+        let mut engine = Engine::with_config(Config { restore, method, ..Config::default() });
         for key in input.chars() {
             engine.process_key(key);
         }
@@ -136,15 +136,15 @@ proptest! {
     /// exactly as typed, with restore on or off.
     #[test]
     fn vni_text_without_digits_is_unchanged(input in "[a-zA-Z .,]{0,32}", restore in any::<bool>()) {
-        let vni = Config { restore, method: InputMethod::Vni };
+        let vni = Config { restore, method: InputMethod::Vni, ..Config::default() };
         prop_assert_eq!(transform_text_with(&input, vni), input);
     }
 
     /// Feature 008: in VNI too, restore either changes nothing or gives back the typed keys.
     #[test]
     fn vni_restore_gives_vni_output_or_the_typed_keys(word in "[a-z0-9]{1,16}") {
-        let on = Config { restore: true, method: InputMethod::Vni };
-        let off = Config { restore: false, method: InputMethod::Vni };
+        let on = Config { restore: true, method: InputMethod::Vni, ..Config::default() };
+        let off = Config { restore: false, method: InputMethod::Vni, ..Config::default() };
         let restored = transform_text_with(&word, on);
         let plain = transform_text_with(&word, off);
         prop_assert!(
