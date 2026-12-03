@@ -17,7 +17,7 @@ and the Rust concepts encountered.
 | 008 | [VNI input method](008-vni-input-method.md) | specify → plan → tasks → implement ✅ |
 | 009 | [Old-style tone placement](009-old-style-tone.md) | specify → plan → tasks → implement ✅ |
 | 010 | [macOS release](010-macos-release.md) | specify → plan → tasks → implement ✅ (v0.1.0 tag pending) |
-| 011 | [Homebrew cask](011-homebrew-cask.md) | specify → plan → tasks → implement (first tap update with the next release) |
+| 011 | [Homebrew cask](011-homebrew-cask.md) | specify → plan → tasks → implement → released in v0.1.0 |
 
 ## Roadmap decisions
 

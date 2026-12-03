@@ -103,6 +103,10 @@ through `brew style` (2026-12-02).
   - If macOS blocks the launch, we fix it in the app's signing, not by stripping quarantine in
     the cask. Homebrew no longer offers `--no-quarantine` for that reason.
   - Until checked, README presents Homebrew next to the `.dmg`, not instead of it.
+- **Result (v0.1.0, 2026-12-03)**: on an Intel Mac that had never had MinuxKey,
+  `brew install --cask mrkhoa99/tap/minuxkey` installed it, MinuxKey was added in Input Sources,
+  and it ran with **no Gatekeeper prompt**; Telex typing worked. The risk is closed, and README
+  now offers Homebrew as the first install route.
 
 ## R8 — Keeping the cask in the main repository, rendering it into the tap
 

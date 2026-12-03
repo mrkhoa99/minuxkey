@@ -106,6 +106,15 @@ your daily account can confuse its Input Sources list). Before the first signed 
 | H5 | Reinstall, then `brew uninstall --zap --cask minuxkey` | settings gone (`defaults read …` fails) |
 | H6 | A release run without `HOMEBREW_TAP_TOKEN`, then `scripts/release/update-tap.sh vX.Y.Z` by hand, twice | the run fails at the tap step but the release and its six files are published; the script updates the tap, the second run prints "tap already at X.Y.Z" |
 
+Results for v0.1.0 (2026-12-03):
+- **H1 passed** on an Intel Mac new to MinuxKey: no password, no Gatekeeper prompt, Telex typing
+  works.
+- **H2, first half, seen** in the maintainer's daily account (an earlier copy was present):
+  "It seems there is already an Input Method at …", nothing changed.
+- **H6, in effect**: the tap step failed for a different reason (GitHub API rate limit, research
+  R14), the release stayed published, and `update-tap.sh v0.1.0` by hand updated the tap.
+- H3–H5 still to run (H3 needs the next release).
+
 ## Known macOS behavior (not bugs)
 
 - **Spotlight shows an empty floating box** under its search field while typing. macOS shows this
