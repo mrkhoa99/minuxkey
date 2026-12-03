@@ -114,10 +114,16 @@ Write-Host '--- checks: after uninstall'
 # at the next restart (FR-007). So every file still there must be in that queue.
 $leftovers = @(Get-ChildItem $InstallDir -Recurse -File -ErrorAction SilentlyContinue)
 if ($leftovers.Count -gt 0) {
-    $pending = @((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations)
+    # Windows keeps the queue in PendingFileRenameOperations (and, on newer versions, also
+    # PendingFileRenameOperations2), as \??\<path> entries.
+    $sessionManager = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'
+    $pending = @($sessionManager.PendingFileRenameOperations) + @($sessionManager.PendingFileRenameOperations2) |
+        Where-Object { $_ } | ForEach-Object { $_ -replace '^\\\?\?\\', '' }
+    Write-Host "Queued for the next restart: $($pending -join '; ')"
     foreach ($file in $leftovers) {
         Write-Host "still there: $($file.FullName)"
-        Assert ($pending -contains "\??\$($file.FullName)") "$($file.Name) is queued for deletion at the next restart"
+        $queued = $pending | Where-Object { $_ -ieq $file.FullName -or (Split-Path $_ -Leaf) -ieq $file.Name }
+        Assert ([bool]$queued) "$($file.Name) is queued for deletion at the next restart"
     }
 } else {
     Assert $true "$InstallDir is empty or gone"

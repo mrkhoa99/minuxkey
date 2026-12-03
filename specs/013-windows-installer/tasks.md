@@ -32,7 +32,7 @@ merge; then the v0.2.0 tag (T014).
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Write the **forwarder inputs** in `packaging/windows/forwarder/`:
+- [X] T001 [P] Write the **forwarder inputs** in `packaging/windows/forwarder/`:
   `minuxkey_arm64.def` and `minuxkey_x64.def` (`EXPORTS` with `DllGetClassObject`,
   `DllCanUnloadNow`, `DllRegisterServer`, `DllUnregisterServer` = `minuxkey_arm64.<name>` /
   `minuxkey_x64.<name>`) and an empty `empty.cpp` with a one-line comment (research R2).
@@ -41,7 +41,7 @@ merge; then the v0.2.0 tag (T014).
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T002 **Forwarder-aware registration, tests first** in
+- [X] T002 **Forwarder-aware registration, tests first** in
   `crates/minuxkey-windows/src/tsf/register.rs`: a pure function
   `inproc_server_path(module: &Path, forwarder_exists: impl Fn(&Path) -> bool) -> PathBuf`
   (or the UTF-16 equivalent the code already uses) that returns the sibling `minuxkey.dll` when
@@ -52,7 +52,7 @@ merge; then the v0.2.0 tag (T014).
   x64-under-arm64 → forwarder, no sibling → unchanged, other names unchanged. Then use it for
   `InprocServer32` in `register_class`; the profile's icon file stays `module_path()` (comment
   why). Update 012's `contracts/tip.md` note and the module docs. Clippy for all three targets.
-- [ ] T003 [P] **`scripts/windows/user-setup.ps1`** per contracts/user-setup.md: `-Install`,
+- [X] T003 [P] **`scripts/windows/user-setup.ps1`** per contracts/user-setup.md: `-Install`,
   `-MakeDefault`, `-Uninstall`; the logic moved from `dev-install.ps1`/`dev-uninstall.ps1`
   (012 `d3a76c9`) unchanged in behavior, plus: never overwrite an existing
   `PreviousLayoutHotkey`; restore the hot key only if it's still `3`; remove the leftover
@@ -60,7 +60,7 @@ merge; then the v0.2.0 tag (T014).
   (`-MakeDefault` passes through) and `dev-uninstall.ps1` call it with
   `powershell.exe -NoProfile -ExecutionPolicy Bypass -File` (as the current user: document that
   the dev scripts run elevated as the signed-in admin).
-- [ ] T004 [P] **`scripts/windows/build-forwarder.ps1`** (research R2): parameters for the Arm64
+- [X] T004 [P] **`scripts/windows/build-forwarder.ps1`** (research R2): parameters for the Arm64
   and x64 DLL folders and the output folder; enters the MSVC Arm64 developer environment if `cl`
   isn't on `PATH` (via `vswhere` → `Launch-VsDevShell.ps1 -Arch arm64 -HostArch amd64`); runs the
   documented `cl`/`link /lib`/`link /dll /noentry /machine:arm64x` commands in a temp folder;
@@ -80,7 +80,7 @@ the default-keyboard checkbox.
 **Independent test**: CI installs the artifact silently and the checks pass (T008); quickstart
 Q3 steps 1–5 and 8 on the laptop.
 
-- [ ] T005 [US1] **`packaging/windows/minuxkey.iss`** per contracts/installer.md and research
+- [X] T005 [US1] **`packaging/windows/minuxkey.iss`** per contracts/installer.md and research
   R1, R3, R8: `[Setup]` (fixed new `AppId` GUID, `AppVersion={#AppVersion}`, publisher,
   `ArchitecturesAllowed`/`ArchitecturesInstallIn64BitMode=x64compatible or arm64`,
   `PrivilegesRequired=admin`, `MinVersion=10.0`, `{autopf}\MinuxKey`, `DisableDirPage=yes`,
@@ -92,17 +92,17 @@ Q3 steps 1–5 and 8 on the laptop.
   checkbox entry `-Install -MakeDefault` with research R8's text and `Check:
   not HasNoDefaultKeyboardSwitch` (`/NODEFAULTKEYBOARD`); `[UninstallRun]` `-Uninstall`
   (`runhidden`, `RunOnceId`). Comments explain each section for a first-time reader.
-- [ ] T006 [US1] **`scripts/windows/package.ps1`** per contracts/release.md: reads the version
+- [X] T006 [US1] **`scripts/windows/package.ps1`** per contracts/release.md: reads the version
   from Cargo.toml (same rule as `check-version.sh`), builds the three targets
   (`--release --locked`, `rustup target add` first), stages
   `target\windows-package\{x64,x86,arm64}\` (arm64 via `build-forwarder.ps1`), finds `ISCC.exe`
   (`PATH`, then `${env:ProgramFiles(x86)}\Inno Setup 6`), compiles with `/DAppVersion=…`
   `/DStageDir=…`, and prints the output path. Non-zero exit on any failure.
-- [ ] T007 [P] [US1] **`crates/minuxkey-windows/examples/load-tip.rs`**: `CoInitializeEx`,
+- [X] T007 [P] [US1] **`crates/minuxkey-windows/examples/load-tip.rs`**: `CoInitializeEx`,
   `CoCreateInstance::<IUnknown>(&CLSID_MINUXKEY, None, CLSCTX_INPROC_SERVER)`; exit 0 on
   success, 1 if it fails (prints the HRESULT and the process architecture); non-Windows `main`
   that exits 2 like `check-profile`. `unsafe` blocks with `// SAFETY:` comments.
-- [ ] T008 [US1] **CI x64 install test** in `.github/workflows/ci.yml`: the `windows` job moves
+- [X] T008 [US1] **CI x64 install test** in `.github/workflows/ci.yml`: the `windows` job moves
   to `runs-on: windows-2025`, keeps the 012 registration test, then runs `package.ps1`, builds
   `load-tip` for x86_64, i686 and aarch64, uploads `windows-installer` (the `.exe`) and
   `load-tip` builds as artifacts (`actions/upload-artifact`, pinned SHA), installs with
@@ -123,7 +123,7 @@ changed.
 **Independent test**: quickstart Q3 steps 6–7 (repair keeps VNI; uninstall restores the three
 settings); CI's uninstall checks (T008).
 
-- [ ] T009 [US2] **Upgrade and downgrade logic** in `packaging/windows/minuxkey.iss` `[Code]`
+- [X] T009 [US2] **Upgrade and downgrade logic** in `packaging/windows/minuxkey.iss` `[Code]`
   (research R4): `InitializeSetup` reads the installed version from the uninstall key
   (`{AppId}_is1`, `DisplayVersion`) and refuses an older installer with a message (silent: exit
   code non-zero, no change); `CurStepChanged(ssInstall)` renames every existing
@@ -144,11 +144,11 @@ Arm64 path is tested in CI.
 
 **Independent test**: CI's `windows-arm64` job passes; on the v0.2.0 tag, quickstart Q4.
 
-- [ ] T010 [US3] **CI Arm64 job** `windows-arm64` in `.github/workflows/ci.yml` (research R6):
+- [X] T010 [US3] **CI Arm64 job** `windows-arm64` in `.github/workflows/ci.yml` (research R6):
   `runs-on: windows-11-arm`, `needs: windows`, downloads both artifacts, silent install, runs
   `load-tip` for aarch64, x86_64 (emulated) and i686 (all must exit 0), checks `InprocServer32`
   points at `arm64\minuxkey.dll` (the forwarder), silent uninstall. Add it to `ci`'s `needs`.
-- [ ] T011 [US3] **Release workflow** `.github/workflows/release.yml` per contracts/release.md: a
+- [X] T011 [US3] **Release workflow** `.github/workflows/release.yml` per contracts/release.md: a
   `windows` job (`windows-2025`, `contents: read`, no environment) running `check-version.sh`
   (in Git Bash), `cargo test --workspace --locked`, `package.ps1`, and uploading
   `windows-installer`; the `macos` job gets `needs: windows`, downloads it into `target/`, adds
@@ -156,7 +156,7 @@ Arm64 path is tested in CI.
   `shasum -a 256`, appends `docs/windows/release-notes.md` to the notes (`@VERSION@` replaced),
   and passes the `.exe` and its `.sha256` to `gh release create`. Update the header comment
   (files published, Windows job, no secrets in it).
-- [ ] T012 [P] [US3] **Release notes and docs**: new `docs/windows/release-notes.md` (FR-009:
+- [X] T012 [P] [US3] **Release notes and docs**: new `docs/windows/release-notes.md` (FR-009:
   install, SmartScreen "More info → Run anyway" and why, the checkbox and its two side effects,
   verifying with `Get-FileHash` and `gh attestation verify`, adding the keyboard by hand,
   Ctrl+Shift note, uninstall, removing settings with `reg delete HKCU\Software\MinuxKey /f`,
