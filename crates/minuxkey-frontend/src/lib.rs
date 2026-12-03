@@ -6,11 +6,13 @@
 //! between lives here, written once and tested on every OS, so the two frontends behave alike:
 //! - [`session`]: routes keys to the engine and says what to show or insert;
 //! - [`toggle`]: recognizes the on/off shortcut (Control+Shift pressed and released alone);
-//! - [`settings`]: the user's choices (input method, tone style) and their saved names.
+//! - [`settings`]: the user's choices (input method, tone style) and their saved names;
+//! - [`about`]: what "About MinuxKey…" shows.
 //!
 //! No Vietnamese rule lives here either (constitution I): that is `minuxkey-core`'s job.
 //! Privacy: nothing here stores or logs typed text (constitution IV).
 
+pub mod about;
 pub mod session;
 pub mod settings;
 pub mod toggle;

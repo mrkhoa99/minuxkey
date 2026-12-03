@@ -1,7 +1,7 @@
 //! MinuxKey's own menu-bar icon: **VI** when Vietnamese is on, **EN** when off (FR-008).
 //!
 //! An `NSStatusItem` with a small menu: "Turn Vietnamese Off/On (⌃⇧)", "Settings…" (feature 010)
-//! and the version.
+//! and "About MinuxKey…" (version, author, license, project page).
 //! (The input menu's own icon can't show the mode: macOS won't let an app enable a second input
 //! mode for itself, see research.md R5.)
 //!
@@ -17,7 +17,8 @@ use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, Sel};
 use objc2::{MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSImage, NSMenu, NSMenuItem, NSStatusBar, NSStatusItem, NSVariableStatusItemLength,
+    NSAlert, NSApplication, NSImage, NSMenu, NSMenuItem, NSStatusBar, NSStatusItem,
+    NSVariableStatusItemLength,
 };
 use objc2_foundation::{
     NSDistributedNotificationCenter, NSNotificationSuspensionBehavior, NSObject, NSString,
@@ -61,6 +62,12 @@ define_class!(
             // `mtm()`: a `MainThreadOnly` object can only exist on the main thread, so it can
             // hand out the marker that proves it.
             settings_window::show(self.mtm());
+        }
+
+        /// Menu action: "About MinuxKey…": version, author, license and project page.
+        #[unsafe(method(showAbout:))]
+        fn show_about(&self, _sender: Option<&AnyObject>) {
+            show_about(self.mtm());
         }
 
         /// macOS posted "selected input source changed" (registered in [`install`]).
@@ -134,7 +141,7 @@ pub(super) fn refresh() {
     });
 }
 
-/// "Turn Vietnamese Off/On (⌃⇧)", "Settings…", a separator, and the version.
+/// "Turn Vietnamese Off/On (⌃⇧)", "Settings…", a separator, and "About MinuxKey…".
 fn build_menu(mtm: MainThreadMarker, target: &MenuTarget, enabled: bool) -> Retained<NSMenu> {
     let menu = NSMenu::new(mtm);
     let title = if enabled {
@@ -152,11 +159,23 @@ fn build_menu(mtm: MainThreadMarker, target: &MenuTarget, enabled: bool) -> Reta
     unsafe { settings.setTarget(Some(target)) };
     menu.addItem(&settings);
     menu.addItem(&NSMenuItem::separatorItem(mtm));
-    let version = format!("MinuxKey {}", env!("CARGO_PKG_VERSION"));
-    let about = menu_item(mtm, &version, None);
-    about.setEnabled(false);
+    let about = menu_item(mtm, "About MinuxKey…", Some(sel!(showAbout:)));
+    // SAFETY: as above; `target` implements `showAbout:`.
+    unsafe { about.setTarget(Some(target)) };
     menu.addItem(&about);
     menu
+}
+
+/// Shows the About box (the text is shared with Windows: `minuxkey_frontend::about`).
+fn show_about(mtm: MainThreadMarker) {
+    // An input method runs in the background: come to the front first, or the alert would open
+    // behind the app the user is typing in (as the Settings window does).
+    #[allow(deprecated, reason = "NSApplication.activate() needs macOS 14")]
+    NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
+    let alert = NSAlert::new(mtm);
+    alert.setMessageText(&NSString::from_str(&minuxkey_frontend::about::title()));
+    alert.setInformativeText(&NSString::from_str(&minuxkey_frontend::about::details()));
+    alert.runModal();
 }
 
 /// One menu item without a key equivalent.

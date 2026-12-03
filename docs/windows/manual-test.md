@@ -61,7 +61,8 @@ Apps:
 
 | # | Do | Expect |
 |---|---|---|
-| 25 | Right-click the VI/EN icon | menu: Turn Vietnamese Off, Telex ●/VNI, Tone style new ●/old, MinuxKey X.Y.Z (grayed) |
+| 25 | Right-click the VI/EN icon | menu: Turn Vietnamese Off, Telex ●/VNI, Tone style new ●/old, About MinuxKey… |
+| 25a | Choose **About MinuxKey…** | a box titled `MinuxKey X.Y.Z` with "Made by Khoa Dinh Truong", the license and the project link; OK closes it |
 | 26 | Choose **VNI**, type `tie6ng1 vie65t␣` | `tiếng việt ` |
 | 27 | Choose **Tone style: old**, type `hoa2␣` (VNI) or `hoaf␣` (Telex) | `hòa ` |
 | 28 | Open another app without touching the menu | same method and tone style there |

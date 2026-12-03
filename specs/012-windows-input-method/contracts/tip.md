@@ -49,7 +49,8 @@ would orphan existing installs.
   - separator;
   - `Tone style: new (hoà)` ● / `Tone style: old (hòa)`;
   - separator;
-  - `MinuxKey X.Y.Z` (disabled).
+  - `About MinuxKey…`: a message box with the version, "Made by Khoa Dinh Truong", the license
+    and the project link (text shared with macOS: `minuxkey_frontend::about`).
 - **Choosing a menu item**: sets the global compartment (all apps follow from the next word),
   then writes the registry value (a failure is ignored, R8).
 

@@ -237,7 +237,8 @@ Each app process loads the DLL built for its own architecture.
     - Turn Vietnamese Off (or On);
     - Telex / VNI (radio);
     - Tone style: new `hoà` / old `hòa` (radio);
-    - About MinuxKey X.Y.Z (disabled, shows the version).
+    - About MinuxKey… (version, "Made by Khoa Dinh Truong", license, project link; added at the
+      maintainer's request, the same on macOS).
 - **Icons**:
   - Drawn by a small script (`scripts/windows/make-icons.py`, standard library only, writes
     `.ico` bytes). They're committed as `crates/minuxkey-windows/res/*.ico`, so a build needs

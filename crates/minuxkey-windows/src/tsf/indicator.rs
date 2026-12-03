@@ -22,8 +22,9 @@ use windows::Win32::UI::TextServices::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, DestroyMenu, GetSystemMetrics, HICON, IMAGE_ICON,
-    LR_DEFAULTCOLOR, LoadImageW, MENU_ITEM_FLAGS, MF_CHECKED, MF_GRAYED, MF_SEPARATOR, MF_STRING,
-    SM_CXSMICON, TPM_BOTTOMALIGN, TPM_LEFTALIGN, TPM_NONOTIFY, TPM_RETURNCMD, TrackPopupMenuEx,
+    LR_DEFAULTCOLOR, LoadImageW, MB_ICONINFORMATION, MB_OK, MENU_ITEM_FLAGS, MF_CHECKED, MF_GRAYED,
+    MF_SEPARATOR, MF_STRING, MessageBoxW, SM_CXSMICON, TPM_BOTTOMALIGN, TPM_LEFTALIGN,
+    TPM_NONOTIFY, TPM_RETURNCMD, TrackPopupMenuEx,
 };
 use windows_core::{
     BOOL, BSTR, ComObject, GUID, HSTRING, IUnknown, IUnknownImpl, Interface, PCWSTR, Ref, Result,
@@ -39,7 +40,7 @@ const CMD_TELEX: u32 = 2;
 const CMD_VNI: u32 = 3;
 const CMD_TONE_NEW: u32 = 4;
 const CMD_TONE_OLD: u32 = 5;
-const CMD_VERSION: u32 = 6;
+const CMD_ABOUT: u32 = 6;
 /// A separator line in [`MENU`].
 const SEPARATOR: u32 = 0;
 
@@ -53,7 +54,7 @@ const MENU: [u32; 9] = [
     CMD_TONE_NEW,
     CMD_TONE_OLD,
     SEPARATOR,
-    CMD_VERSION,
+    CMD_ABOUT,
 ];
 
 /// How one menu entry looks right now.
@@ -87,11 +88,7 @@ fn entry(command: u32, enabled: bool, settings: Settings) -> Entry {
             "Tone style: old (hòa)",
             settings.tone_style == ToneStyle::Old,
         ),
-        _ => Entry {
-            label: format!("MinuxKey {}", env!("CARGO_PKG_VERSION")),
-            checked: false,
-            grayed: true,
-        },
+        _ => plain("About MinuxKey…"),
     }
 }
 
@@ -178,6 +175,10 @@ impl IndicatorItem_Impl {
             CMD_VNI => settings.method = InputMethod::Vni,
             CMD_TONE_NEW => settings.tone_style = ToneStyle::New,
             CMD_TONE_OLD => settings.tone_style = ToneStyle::Old,
+            CMD_ABOUT => {
+                show_about();
+                return Ok(());
+            }
             _ => return Ok(()),
         }
         service.set_settings(settings);
@@ -377,5 +378,17 @@ impl ITfSource_Impl for IndicatorItem_Impl {
     fn UnadviseSink(&self, _cookie: u32) -> Result<()> {
         *self.sink.borrow_mut() = None;
         Ok(())
+    }
+}
+
+/// "About MinuxKey…": version, author, license and project page (the text is shared with macOS:
+/// `minuxkey_frontend::about`), in a standard Windows message box.
+fn show_about() {
+    let title = HSTRING::from(minuxkey_frontend::about::title());
+    let text = HSTRING::from(minuxkey_frontend::about::details());
+    // SAFETY: zero-terminated strings alive for the call; the box belongs to the focused window
+    // of this thread (or none).
+    unsafe {
+        MessageBoxW(Some(GetFocus()), &text, &title, MB_OK | MB_ICONINFORMATION);
     }
 }

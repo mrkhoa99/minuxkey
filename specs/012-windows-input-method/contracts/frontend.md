@@ -55,6 +55,20 @@ pub fn tone_style_name(ToneStyle) -> &'static str; // "new" | "old"
   they're `NSUserDefaults` names.
 - Windows has its own registry value names (data-model.md).
 
+## `about` (added in 012, at the maintainer's request)
+
+```rust
+pub const VERSION: &str;      // the workspace version
+pub const AUTHOR: &str;       // "Khoa Dinh Truong"
+pub const LICENSE: &str;      // "MIT OR Apache-2.0"
+pub const PROJECT_URL: &str;  // "https://github.com/mrkhoa99/minuxkey"
+pub fn title() -> String;     // "MinuxKey 0.1.0"
+pub fn details() -> String;   // description, "Made by …", license, link
+```
+
+Both frontends' "About MinuxKey…" menu items show exactly this text: an `NSAlert` on macOS, and
+a `MessageBoxW` on Windows.
+
 ## What stays per OS
 
 - **Key classification**, from native events to `KeyInput`:
