@@ -31,7 +31,7 @@
     - "Input language hot keys" → "Switch Keyboard Layout" → Not Assigned. With per-window input
       on, Windows' own Ctrl+Shift takes the key before MinuxKey's VI/EN toggle sees it.
     Off unless you ask: they're your settings. dev-uninstall.ps1 clears the default, and puts
-    the other two back only if this script changed them.
+    the other two back only if this script changed them. The steps are in user-setup.ps1.
 #>
 [CmdletBinding()]
 param(
@@ -39,13 +39,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# MinuxKey's identity (contracts/tip.md): the COM class and the Vietnamese profile.
-$Clsid = '{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}'
-$ProfileGuid = '{A486F0D5-12E4-4619-8AC5-F3D661682E09}'
-$InputTip = "042A:$Clsid$ProfileGuid"
 $InstallDir = Join-Path $env:ProgramFiles 'MinuxKey'
-# MinuxKey's own settings; -MakeDefault notes there whether it turned the per-window setting on.
-$SettingsKey = 'HKCU:\Software\MinuxKey'
 
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -95,48 +89,11 @@ foreach ($build in $builds) {
     Write-Host "  registered $dll"
 }
 
-# Add the MinuxKey keyboard to the user's Vietnamese language (adding Vietnamese if needed).
-$languages = Get-WinUserLanguageList
-$vietnamese = $languages | Where-Object LanguageTag -eq 'vi'
-if (-not $vietnamese) {
-    $languages.Add('vi')
-    $vietnamese = $languages | Where-Object LanguageTag -eq 'vi'
-}
-if ($vietnamese.InputMethodTips -notcontains $InputTip) {
-    $vietnamese.InputMethodTips.Add($InputTip)
-    Set-WinUserLanguageList $languages -Force
-}
-
-if ($MakeDefault) {
-    # The same as choosing MinuxKey under "Override for default input method".
-    Set-WinDefaultInputMethodOverride -InputTip $InputTip
-    # "Let me use a different input method for each app window" (see .PARAMETER MakeDefault).
-    # Set-WinLanguageBarOption sets both of its switches, so pass the language bar one through.
-    $options = Get-WinLanguageBarOption
-    # (New-Item -Force would empty an existing key, so create MinuxKey's only if it's missing.)
-    if (-not (Test-Path $SettingsKey)) { New-Item $SettingsKey | Out-Null }
-    if (-not $options.IsLegacySwitchingMode) {
-        Set-WinLanguageBarOption -UseLegacySwitchMode -UseLegacyLanguageBar:$options.IsLegacyLanguageBar
-        Set-ItemProperty -Path $SettingsKey -Name 'TurnedOnPerWindowInput' -Value 1 -Type DWord
-    }
-    # Windows' "Switch Keyboard Layout" hot key (Ctrl+Shift by default) → Not Assigned ('3').
-    # Its old value ('' = Windows' default) is noted for dev-uninstall.ps1.
-    $toggleKey = 'HKCU:\Keyboard Layout\Toggle'
-    if (-not (Test-Path $toggleKey)) { New-Item $toggleKey | Out-Null }
-    $layoutHotkey = [string](Get-ItemProperty -Path $toggleKey -Name 'Layout Hotkey' -ErrorAction SilentlyContinue).'Layout Hotkey'
-    if ($layoutHotkey -ne '3') {
-        Set-ItemProperty -Path $SettingsKey -Name 'PreviousLayoutHotkey' -Value $layoutHotkey
-        Set-ItemProperty -Path $toggleKey -Name 'Layout Hotkey' -Value '3'
-        # Tell Windows to reread the hot keys (SPI_SETLANGTOGGLE), as Settings does.
-        Add-Type -Namespace MinuxKeySetup -Name User32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint param, System.IntPtr value, uint flags);'
-        [void][MinuxKeySetup.User32]::SystemParametersInfo(0x5B, 0, [IntPtr]::Zero, 2)
-    }
-    # An earlier version of this script switched the session back at sign-in through a
-    # `rundll32 minuxkey.dll,ActivateForSession` entry. The DLL no longer has that function.
-    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'MinuxKey' -ErrorAction SilentlyContinue
-    Write-Host 'MinuxKey is now your default keyboard, kept after sign-in, unlock and UAC prompts'
-    Write-Host '(each app window keeps its own keyboard). Windows'' Ctrl+Shift layout hot key is off.'
-}
+# The per-user steps (language list; with -MakeDefault the default-keyboard settings) live in
+# user-setup.ps1, which the 013 installer uses too. This script runs elevated as you (the usual
+# case for a developer), so its HKCU is yours.
+& (Join-Path $PSScriptRoot 'user-setup.ps1') -Install -MakeDefault:$MakeDefault
+if ($LASTEXITCODE -ne 0) { throw 'user-setup.ps1 failed (see the message above).' }
 
 Write-Host ''
 Write-Host 'MinuxKey is installed. Next:'
@@ -145,5 +102,5 @@ Write-Host '  2. Type in Notepad: tieesng vieetj -> tieng viet with marks (docs/
 Write-Host '  3. Press and release Ctrl+Shift to switch Vietnamese off and on (VI/EN icon).'
 if ($native.Folder -eq 'arm64') {
     Write-Host ''
-    Write-Host 'Note (ARM64): x64 apps running under emulation need the installer of feature 013.'
+    Write-Host 'Note (ARM64): x64 apps running under emulation need the installer (feature 013).'
 }
