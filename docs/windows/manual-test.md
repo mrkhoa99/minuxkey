@@ -27,7 +27,7 @@ Apps:
 
 | # | Type | Expect | Notepad | WordPad/Word | Browser | Terminal | 32-bit |
 |---|---|---|---|---|---|---|---|
-| 1 | `Tieengs Vieetj laf mootj ngoon nguwx.` | `Tiếng Việt là một ngôn ngữ.` | | | | | |
+| 1 | `Tieengs Vieetj laf mootj ngoon nguwx.` | `Tiếng Việt là một ngôn ngữ.` | 2026-12-03 | Windows 11 | ThinkPad T490 (x64) | Setup; MinuxKey listed under Vietnamese with its VI icon; 18–19 (Ctrl+Shift VI ↔ EN, after removing the other Vietnamese keyboards and a restart); 22 (left click), 25–25a (menu, About) | First device test. Ctrl+Shift reaches MinuxKey (research R6's fallback not needed). Remaining rows still to run. |
 | 2 | `dduowcj nguowif khuyur quoocs giuwax␣` | `được người khuỷu quốc giữa ` | | | | | |
 | 3 | `VIEETJ NAM␣` (with Shift) | `VIỆT NAM ` | | | | | |
 | 4 | Caps Lock on, `vieetj␣`, Caps Lock off | `VIỆT ` | | | | | |
@@ -86,7 +86,13 @@ Assigned**.
 
 ## Known Windows behavior
 
-(Filled in from the first device test: anything that differs from macOS goes here.)
+- **Other Vietnamese keyboards take Ctrl+Shift.** With Microsoft's *Vietnamese Telex* or
+  *Vietnamese* keyboard installed next to MinuxKey, Windows' own Ctrl+Shift ("switch keyboard
+  layout") moves to the next Vietnamese keyboard before MinuxKey sees the keys. Remove the other
+  Vietnamese keyboards, or set that Windows shortcut to *Not Assigned* (see above). Seen in the
+  first device test.
+- **A removed keyboard can stay in the taskbar list until a restart** (or sign-out). Windows'
+  behavior, not MinuxKey's.
 
 ## Results
 

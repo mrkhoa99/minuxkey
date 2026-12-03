@@ -169,8 +169,9 @@ Each app process loads the DLL built for its own architecture.
 - **Toggle**: `OnKeyDown`/`OnKeyUp` also see `VK_CONTROL`/`VK_SHIFT`. The modifier state goes to
   the shared `ToggleDetector`, which fires when Ctrl+Shift are released with no other key in
   between.
-  - **Verify on device**: TSF delivers the modifier events to the key sink. If it doesn't,
-    the fallback is `ITfKeystrokeMgr::PreserveKey` for Ctrl+Shift (with a note in the docs).
+  - **Verified on device (2026-12-03, Windows 11)**: TSF delivers the modifier events to the key
+    sink, and Ctrl+Shift toggles VI ↔ EN. The `PreserveKey` fallback isn't needed. With another
+    Vietnamese keyboard installed, Windows' own Ctrl+Shift layout switch acts first (as expected).
   - Where Windows' own Ctrl+Shift layout switch is enabled and the user has a second keyboard
     *in Vietnamese*, Windows may act first. The docs show how to turn that hotkey off (spec
     Q1).

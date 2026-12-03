@@ -10,6 +10,12 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
+    // The MSVC linker suggests marking COM's four entry points (`DllGetClassObject`, …) PRIVATE
+    // (warning LNK4104): that only keeps them out of the import library, which nobody uses for
+    // a COM DLL. Rust writes the export list itself, so we can't mark them; silence the advice.
+    if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        println!("cargo::rustc-cdylib-link-arg=/IGNORE:4104");
+    }
     compile_resources();
 }
 
