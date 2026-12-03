@@ -103,6 +103,12 @@ Setting up signing and cutting the first tag surfaced four things that no test c
 Then the open risk (R7) was checked on an Intel Mac new to MinuxKey. The Homebrew install worked,
 but the first run showed macOS's "downloaded from the Internet" confirmation. Notarization
 stops macOS from *blocking* an app; it doesn't skip that one-time question for a quarantined
-download. Homebrew quarantines on purpose, so the fix is to tell users (cask caveats, README),
-not to strip the flag. The `.dmg`/`.pkg` stays the first route in README because Installer
-doesn't quarantine and so never asks.
+download. Homebrew quarantines on purpose: the mark makes macOS check the app on first launch.
+
+The fix keeps that check but runs it in the cask, before installing: `codesign` confirms the app
+is signed by *this* developer's Developer ID and unmodified, and `stapler` confirms Apple's
+notarization ticket. Only if both pass does the cask remove the mark, and then there's nothing
+left for macOS to ask. Homebrew runs cask steps in a sandbox, which taught two things: `spctl`
+(the usual Gatekeeper check) can't run there at all, and a step that needs the network must say
+so (`network_access: true`), or it fails with a confusing "host unknown" (exit 68). Research R15
+has the details.

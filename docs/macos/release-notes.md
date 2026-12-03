@@ -22,8 +22,7 @@ Vietnamese typing for macOS 13 or later (Apple silicon and Intel), with **Telex*
 brew install --cask mrkhoa99/tap/minuxkey
 ```
 
-Then step 3 above (Homebrew prints it too). The first time MinuxKey runs, macOS asks once
-whether to open an app downloaded from the Internet: choose **Open**. `brew upgrade` brings later versions. Use one route,
+Then step 3 above (Homebrew prints it too). `brew upgrade` brings later versions. Use one route,
 the installer or Homebrew: if the installer's copy is already there, Homebrew stops; add
 `--force` to let it take over (settings are kept). **MinuxKey-@VERSION@.zip** below is the app
 alone, the file Homebrew downloads.

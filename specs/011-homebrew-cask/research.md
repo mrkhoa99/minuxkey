@@ -109,14 +109,10 @@ through `brew style` (2026-12-02).
   Nothing was *blocked*: that is what notarization prevents. The confirmation itself is what
   macOS shows for every quarantined app on first launch, notarized or not, and the `.pkg` route
   avoids it only because Installer doesn't quarantine what it installs.
-- **Decision after the result**:
-  - Accept it and say so: the cask's caveats, README and release notes tell Homebrew users to
-    choose Open. We do **not** strip the quarantine flag in the cask (R7's original decision;
-    Homebrew deliberately removed `--no-quarantine`).
-  - README keeps the `.dmg`/`.pkg` as the first route (no prompt) and Homebrew as the
-    alternative.
-  - Still open: whether the prompt comes back after `brew upgrade` (a new quarantined copy).
-    Checked with manual row H3 on the next release.
+- **Decision after the result**: the maintainer asked to remove the prompt. The cask now runs the
+  check itself and clears the mark only when it passes (R15). This replaces R7's original "don't
+  strip quarantine": the original worry was skipping the check, and R15 doesn't skip it.
+  README keeps the `.dmg`/`.pkg` first until a fresh Mac confirms no prompt with the next release.
 
 ## R8 — Keeping the cask in the main repository, rendering it into the tap
 
@@ -215,3 +211,35 @@ through `brew style` (2026-12-02).
 - **Decision**: the workflow step sets `HOMEBREW_GITHUB_API_TOKEN` to the job's read-only
   `github.token`; `update-tap.sh` falls back to `gh auth token` when it isn't set, so the manual
   fallback gets the same, higher limit.
+
+## R15 — Check the app in the cask, then clear the quarantine mark (after v0.1.0)
+
+- **Problem**: R7's result: Homebrew quarantines its downloads, so macOS asks "downloaded from the
+  Internet, open?" when the system first runs MinuxKey, typically at a moment the user didn't
+  open anything. The `.pkg` route never asks (Installer doesn't quarantine).
+- **What the quarantine mark is for**: on first launch macOS checks the app (a valid Developer ID
+  signature, notarized by Apple) and asks the user to confirm. Removing the mark *without* that
+  check would let anything through; removing it *after* the same checks keeps the protection
+  and only drops the question.
+- **Decision**: `preflight_steps` in the cask, on the staged copy, before Homebrew moves it into
+  `~/Library/Input Methods`. Each step must succeed or the install stops:
+  1. `codesign --verify --deep --strict` with the requirement "Apple-issued Developer ID
+     Application certificate (`1.2.840.113635.100.6.1.13`) of team `X4QPH78765`". This is
+     stricter than Gatekeeper, which accepts any Developer ID: only this developer's apps pass.
+  2. `xcrun stapler validate`: Apple's notarization ticket is attached and still valid. It asks
+     Apple about revocation, so this one step has `network_access: true` (Homebrew's step
+     sandbox blocks the network by default; without it, stapler exits 68, "host unknown").
+  3. `xattr -dr com.apple.quarantine` on the app.
+  Homebrew has already checked the download's SHA-256 against the cask, so the file is the one
+  the release workflow published.
+- **Found while testing** (Homebrew 7.0.19, real v0.1.0 app, installed with `--input-methoddir`
+  into a scratch folder):
+  - `spctl --assess` can't run inside the step sandbox ("internal error in Code Signing
+    subsystem"); `codesign -R=notarized` fails there too. Hence codesign plus stapler.
+  - The checks reject a modified app (exit 1), another team's signature (3), and an ad hoc
+    re-signed copy (3; stapler 65).
+  - `brew style` accepts the structured `run` steps (no Ruby `preflight do` block, R4).
+- **Upgrades**: Homebrew stages each new version the same way, so `brew upgrade` runs the same
+  checks.
+- **Users already on 0.1.0**: they have answered the prompt once; nothing changes for them.
+- **Still to confirm**: on a fresh Mac or account with the next release, no prompt (manual row H1).
