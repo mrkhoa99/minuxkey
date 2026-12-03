@@ -79,6 +79,8 @@ function Test-Installed([string]$When) {
     Assert ((Get-InprocServer 'Registry64') -eq (Join-Path $InstallDir "$nativeFolder\minuxkey.dll")) "64-bit apps load $nativeFolder\minuxkey.dll"
     Assert ((Get-InprocServer 'Registry32') -eq (Join-Path $InstallDir 'x86\minuxkey.dll')) '32-bit apps load x86\minuxkey.dll'
     $state = Get-UserState
+    Write-Host "User settings: $($state | ConvertTo-Json -Compress)"
+    powershell.exe -NoProfile -Command 'Get-WinUserLanguageList | Format-Table LanguageTag, InputMethodTips -AutoSize | Out-String -Width 200'
     Assert ($state.Tips -contains $InputTip) 'MinuxKey is in the user''s Vietnamese keyboards'
     Assert ($state.Override -eq $InputTip) 'MinuxKey is the default input method (checkbox ticked in silent installs)'
     Assert ($state.PerWindow -eq $true) 'each window keeps its own keyboard'
