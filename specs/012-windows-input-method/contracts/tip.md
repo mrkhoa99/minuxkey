@@ -2,15 +2,15 @@
 
 ## Identity (fixed forever, never reused)
 
-The GUIDs are generated once during implementation and recorded here and in
-`src/tsf/mod.rs`. Changing one would orphan existing installs.
+The GUIDs were generated once in 012 and are recorded here and in `src/tsf/mod.rs`. Changing one
+would orphan existing installs.
 
 | Item | Value |
 |---|---|
-| CLSID (COM class of the TIP) | `{…}` generated at implementation (T: "GUIDs") |
-| Profile GUID | `{…}` generated |
-| Display-attribute GUID (underline) | `{…}` generated |
-| Global compartment GUIDs | three, generated: on/off, method, tone |
+| CLSID (COM class of the TIP) | `{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}` |
+| Profile GUID | `{A486F0D5-12E4-4619-8AC5-F3D661682E09}` |
+| Display-attribute GUID (underline) | `{90DF875D-4D86-4321-A6F6-85366CEAB38C}` |
+| Global compartment GUIDs | on/off `{D1379D14-1BA2-421E-BEBC-625A7D6F1F55}`, method `{1540E369-CC1F-4524-89E6-7B6427EFF9D0}`, tone `{23D98799-63CC-45D3-9299-2735CF0643A6}` |
 | Language | `0x042A` Vietnamese (Vietnam) |
 | Profile description | `MinuxKey` |
 | DLL file name | `minuxkey.dll` |

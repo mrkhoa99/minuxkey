@@ -14,8 +14,8 @@ use objc2_foundation::{NSNotFound, NSObject, NSRange, NSString};
 use objc2_input_method_kit::{IMKInputController, IMKServer};
 
 use super::{event, mode, preferences, status};
-use crate::keymap::ToggleDetector;
-use crate::session::{ClientAction, KeyInput, Response, Session};
+use minuxkey_frontend::session::{ClientAction, KeyInput, Response, Session};
+use minuxkey_frontend::toggle::ToggleDetector;
 
 /// The controller's own data ("instance variables").
 ///
@@ -74,7 +74,7 @@ define_class!(
                     .ivars()
                     .toggle
                     .borrow_mut()
-                    .flags_changed(event::modifiers(event), event.timestamp());
+                    .modifiers_changed(event::modifiers(event).for_toggle(), event.timestamp());
                 if fire {
                     self.handle(client, KeyInput::Toggle);
                 }

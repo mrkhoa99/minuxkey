@@ -3,8 +3,10 @@
 //! It runs as a background app inside `MinuxKey.app` in `~/Library/Input Methods/`; macOS starts
 //! it when the user selects MinuxKey as an input source. Install with `scripts/macos/install.sh`.
 //!
-//! Two layers (specs/005-macos-input-method/plan.md):
-//! - [`session`]: pure Rust, on every OS: routes keys to the engine and says what to show.
+//! Layers (specs/005-macos-input-method/plan.md, specs/012-windows-input-method/plan.md):
+//! - `minuxkey_frontend` (a shared crate since 012): routes keys to the engine and says what to
+//!   show; recognizes the on/off shortcut; the settings' saved names.
+//! - [`keymap`]: pure Rust, on every OS: what a macOS key press means.
 //! - `imk` (macOS only): the `unsafe` bridge to Apple's InputMethodKit.
 //!
 //! Privacy: nothing typed is logged, stored or sent anywhere (constitution IV).
@@ -16,16 +18,6 @@
     allow(dead_code, reason = "used only by the macOS adapter")
 )]
 mod keymap;
-#[cfg_attr(
-    not(target_os = "macos"),
-    allow(dead_code, reason = "used only by the macOS adapter")
-)]
-mod session;
-#[cfg_attr(
-    not(target_os = "macos"),
-    allow(dead_code, reason = "used only by the macOS adapter")
-)]
-mod settings;
 
 // `#[cfg(...)]` is *conditional compilation*: the item below only exists when building for
 // macOS. On Windows and Linux the module isn't compiled at all, so its macOS-only dependencies

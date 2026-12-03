@@ -1,0 +1,38 @@
+// Resources compiled into minuxkey.dll (specs/012-windows-input-method/research.md R9).
+// This is a template: build.rs fills in the @…@ values and compiles the result.
+
+#include <winver.h>
+
+// The input-mode icons (contracts/tip.md, "Input indicator item"). The numbers are the resource
+// IDs that src/tsf/mod.rs uses; the profile's tray icon is the first one (index 0).
+101 ICON "@VI_ICO@"
+102 ICON "@EN_ICO@"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @VERSION_COMMA@
+PRODUCTVERSION @VERSION_COMMA@
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "MinuxKey contributors"
+            VALUE "FileDescription", "MinuxKey Vietnamese input method"
+            VALUE "FileVersion", "@VERSION@"
+            VALUE "InternalName", "minuxkey"
+            VALUE "LegalCopyright", "MIT OR Apache-2.0"
+            VALUE "OriginalFilename", "minuxkey.dll"
+            VALUE "ProductName", "MinuxKey"
+            VALUE "ProductVersion", "@VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

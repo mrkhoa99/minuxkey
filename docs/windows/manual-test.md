@@ -1,0 +1,94 @@
+# MinuxKey for Windows — manual test checklist
+
+The Text Services Framework adapter (`crates/minuxkey-windows/src/tsf/`) can't be unit-tested,
+so this checklist is its test (constitution II; spec 012, quickstart W3–W6). CI checks that the
+DLLs build for x64, 32-bit and ARM64 and that registration works; typing needs a real Windows
+desktop. Run it after every change to `tsf/`.
+
+## Setup
+
+1. An administrator PowerShell in the repository: `scripts\windows\dev-install.ps1`.
+2. Pick **MinuxKey** in the taskbar's input indicator (or Win+Space). The indicator shows
+   MinuxKey's **VI** icon next to the keyboard.
+
+`Ctrl+Shift` = press and release Control and Shift together, with no other key.
+
+Apps:
+- **Notepad**;
+- **WordPad**, or **Word** if installed;
+- **Edge** or **Chrome**: a search field on any page, and the address bar where noted;
+- **Windows Terminal**, at a PowerShell prompt; press Esc after each row to clear the line;
+- a **32-bit app**, for example the 32-bit `C:\Windows\SysWOW64\notepad.exe` on Windows 10, or
+  any 32-bit editor.
+
+`␣` = Space, `⌫` = Backspace, `⏎` = Enter. "Expect" is the text in the field afterwards.
+
+## Typing (User Story 1)
+
+| # | Type | Expect | Notepad | WordPad/Word | Browser | Terminal | 32-bit |
+|---|---|---|---|---|---|---|---|
+| 1 | `Tieengs Vieetj laf mootj ngoon nguwx.` | `Tiếng Việt là một ngôn ngữ.` | | | | | |
+| 2 | `dduowcj nguowif khuyur quoocs giuwax␣` | `được người khuỷu quốc giữa ` | | | | | |
+| 3 | `VIEETJ NAM␣` (with Shift) | `VIỆT NAM ` | | | | | |
+| 4 | Caps Lock on, `vieetj␣`, Caps Lock off | `VIỆT ` | | | | | |
+| 5 | `text class fix address␣` | `text class fix address ` (restore) | | | | | |
+| 6 | `tieeng⌫␣` | `tiên ` | | | | | |
+| 7 | `xy␣ba⌫⌫⌫` | `xy` (two ⌫ empty the word; the 3rd reaches the app and deletes the space) | | | | | |
+| 8 | While typing `vieetj` the word is underlined; after `␣` it isn't | underline only while composing | | | | | |
+| 9 | `hoaf⏎` | `hoà` then a new line (Terminal: runs `hoà`) | | | | | |
+| 10 | `ddi,` `hocj!` `(vaf)` | `đi,` `học!` `(và)` | | | | | |
+| 11 | `nawm 2026␣` | `năm 2026 ` | | | | | |
+| 12 | `keep` then click elsewhere in the text | `keep` (committed with restore, not `kêp`, not lost) | | | | n/a | |
+| 13 | `vieetj` then Alt+Tab to another app and back | `việt` committed | | | | | |
+| 14 | Notepad: `vieetj` then Ctrl+S | `việt` committed, then the Save dialog | | n/a | n/a | n/a | |
+| 15 | `vieetj` then Esc | `việt` committed; Esc does what the app does with it | | | | | |
+| 16 | A password field (for example a browser login page) | MinuxKey stays out of the way: plain letters | n/a | n/a | | n/a | n/a |
+| 17 | Hold `a` (key repeat), then type fast: `tieengs vieetj` ×3 | no lost, doubled or reordered characters | | | | | |
+
+## On/off and the indicator (User Story 2)
+
+| # | Do | Expect |
+|---|---|---|
+| 18 | `Ctrl+Shift`, then type `vieetj␣` | indicator shows **EN**; text is `vieetj ` |
+| 19 | `Ctrl+Shift` again, then `vieetj␣` | indicator shows **VI**; text is `việt ` |
+| 20 | Type `vieetj` (no space), then `Ctrl+Shift` | `việt` committed first, then EN |
+| 21 | Switch EN in Notepad, then click into the browser | EN there too (same mode in every app) |
+| 22 | Left-click the VI/EN icon | toggles, like `Ctrl+Shift` |
+| 23 | Ctrl+Shift+S (or any Ctrl+Shift+key) | the app's shortcut works; MinuxKey doesn't toggle |
+| 24 | Choose EN, sign out and back in | still EN |
+
+## Settings (User Story 3)
+
+| # | Do | Expect |
+|---|---|---|
+| 25 | Right-click the VI/EN icon | menu: Turn Vietnamese Off, Telex ●/VNI, Tone style new ●/old, MinuxKey X.Y.Z (grayed) |
+| 26 | Choose **VNI**, type `tie6ng1 vie65t␣` | `tiếng việt ` |
+| 27 | Choose **Tone style: old**, type `hoa2␣` (VNI) or `hoaf␣` (Telex) | `hòa ` |
+| 28 | Open another app without touching the menu | same method and tone style there |
+| 29 | Sign out and back in | still VNI and old style |
+| 30 | Choose **Telex** and **new** again | back to the defaults |
+
+## ARM64 (quickstart W8, if an ARM64 PC is available)
+
+| # | Do | Expect |
+|---|---|---|
+| 31 | `dev-install.ps1` on the ARM64 PC, rows 1–3 in Notepad (native ARM64) | as above |
+| 32 | An x64 app under emulation | not yet: needs the 013 installer (Arm64X forwarder) |
+
+## If Ctrl+Shift switches keyboards instead
+
+Windows has its own Ctrl+Shift shortcut that switches between keyboards *of the same language*.
+If you have a second Vietnamese keyboard, Windows may act first. Turn that Windows shortcut off:
+Settings → Time & language → Typing → Advanced keyboard settings → **Input language hot keys** →
+"Between input languages" / "To Keyboard Layout…" → set the keyboard-layout switch to **Not
+Assigned**.
+
+## Known Windows behavior
+
+(Filled in from the first device test: anything that differs from macOS goes here.)
+
+## Results
+
+| Date | Windows | PC | Rows passed | Notes |
+|---|---|---|---|---|
+| | | | | |

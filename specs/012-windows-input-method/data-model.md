@@ -11,12 +11,12 @@
 - **Reading**: `Settings::from_saved(Option<&str>, Option<&str>)`, unchanged from 010. A
   missing or unknown value gives that field's default. A missing `Enabled` means on.
 - **Across processes**: three TSF global compartments carry the same values while Windows runs:
-  - `on/off`: 1 = on;
-  - `method`: 0 = Telex, 1 = VNI;
-  - `tone`: 0 = new, 1 = old.
+  - `on/off`: 1 = on, 2 = off;
+  - `method`: 1 = Telex, 2 = VNI;
+  - `tone`: 1 = new, 2 = old.
 
-  The value 0 means the compartment was never set; the on/off compartment stores 2 for "off",
-  so that 0 still means "unset" (R8).
+  The value 0 means the compartment was never set (read the registry instead), so no setting
+  uses it (R8).
 - **Never stored**: typed text, words in progress, key history.
 
 ## KeyInput (shared) and the Windows classification

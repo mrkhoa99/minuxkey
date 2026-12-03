@@ -1,7 +1,7 @@
 //! The current settings (input method, tone style) for the whole app, saved in `NSUserDefaults`
 //! (specs/010-macos-release/data-model.md, "Current config").
 //!
-//! The meaning of the saved strings lives in the pure `crate::settings`; this file only reads and
+//! The meaning of the saved strings lives in the pure `minuxkey_frontend::settings`; this file only reads and
 //! writes them. Stored next to 005's on/off mode, in
 //! `~/Library/Preferences/io.github.mrkhoa99.inputmethod.MinuxKey.plist`. Only these two choices
 //! are stored, never typed text (FR-007).
@@ -11,7 +11,12 @@ use std::cell::Cell;
 use minuxkey_core::{Config, InputMethod, ToneStyle};
 use objc2_foundation::{NSString, NSUserDefaults};
 
-use crate::settings::{self, METHOD_KEY, Settings, TONE_STYLE_KEY};
+use minuxkey_frontend::settings::{self, Settings};
+
+/// `NSUserDefaults` key of the input method (`"telex"` or `"vni"`).
+const METHOD_KEY: &str = "inputMethod";
+/// `NSUserDefaults` key of the tone style (`"new"` or `"old"`).
+const TONE_STYLE_KEY: &str = "toneStyle";
 
 // `Cell` lets a value change behind a shared reference without `unsafe`, for `Copy` types: `get`
 // returns a copy and `set` replaces it, so no reference into the cell ever exists. Only the main

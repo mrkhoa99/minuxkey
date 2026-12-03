@@ -37,7 +37,7 @@ the results (T014).
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the shared crate `crates/minuxkey-frontend` and move the macOS adapter's pure
+- [X] T001 Create the shared crate `crates/minuxkey-frontend` and move the macOS adapter's pure
   logic into it, unchanged in behavior (research R3, [contracts/frontend.md](contracts/frontend.md)).
   - **Manifest**: `Cargo.toml` with workspace package fields and `[lints] workspace = true`
     (`unsafe` forbidden), depending on `minuxkey-core`.
@@ -59,7 +59,7 @@ the results (T014).
   - **Check**: `cargo test --workspace` passes with the same number of tests, and
     `cargo clippy --workspace -- -D warnings` is clean.
 
-- [ ] T002 Create `crates/minuxkey-windows` as an empty, building crate (plan "Source Code",
+- [X] T002 Create `crates/minuxkey-windows` as an empty, building crate (plan "Source Code",
   research R2, R13).
   - **`Cargo.toml`**:
     - `crate-type = ["cdylib", "rlib"]` (rlib so tests can use the pure modules);
@@ -82,7 +82,7 @@ the results (T014).
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T003 [P] Windows key classification in `crates/minuxkey-windows/src/keymap.rs` (pure,
+- [X] T003 [P] Windows key classification in `crates/minuxkey-windows/src/keymap.rs` (pure,
   every OS; data-model.md "KeyInput").
   - **Tests first**, then `pub fn classify(vk: u16, typed: Option<char>, mods: Modifiers) -> KeyInput`:
     - `typed` `a`/`A` gives `Char` with its case (Shift or Caps Lock is already applied in
@@ -97,17 +97,17 @@ the results (T014).
     with `other` = Alt or Win.
   - **Constants**: plain `u16` with doc comments, no `windows` import.
 
-- [ ] T004 [P] Settings encoding in `crates/minuxkey-windows/src/settings_store.rs` (pure, every
+- [X] T004 [P] Settings encoding in `crates/minuxkey-windows/src/settings_store.rs` (pure, every
   OS; data-model.md "Settings", research R8).
   - **Tests first**:
     - registry value names `Enabled`, `InputMethod`, `ToneStyle`;
     - a missing `Enabled` means on;
     - unknown strings give the defaults, through `Settings::from_saved`;
-    - compartment encoding round-trips: on = 1, off = 2, 0 = unset; method Telex = 0 / VNI = 1;
-      tone new = 0 / old = 1.
+    - compartment encoding round-trips: on = 1, off = 2, 0 = unset; method Telex = 1 / VNI = 2;
+      tone new = 1 / old = 2.
   - **Then** the functions. No registry calls here: `tsf/compartments.rs` (T011) does the I/O.
 
-- [ ] T005 Icons and Windows resources (research R9).
+- [X] T005 Icons and Windows resources (research R9).
   - **`scripts/windows/make-icons.py`** (Python stdlib only): draws 16×16 and 32×32 "VI" and
     "EN" glyphs, white on a dark rounded square, and writes `crates/minuxkey-windows/res/vi.ico`
     and `res/en.ico`. Run it and commit the `.ico` files.
@@ -118,7 +118,7 @@ the results (T014).
   - **`build.rs`** compiles the `.rc` file with `embed_resource::compile` when targeting
     Windows.
 
-- [ ] T006 COM entry points and registration in `crates/minuxkey-windows/src/tsf/` (research R4,
+- [X] T006 COM entry points and registration in `crates/minuxkey-windows/src/tsf/` (research R4,
   [contracts/tip.md](contracts/tip.md) "Identity" and "DLL exports").
   - **`mod.rs`**:
     - `#![allow(unsafe_code)]`;
@@ -143,7 +143,7 @@ the results (T014).
     "not registered", exiting 0 or 1 accordingly.
   - **Rules**: every `unsafe` block has `// SAFETY:`, and nothing is logged.
 
-- [ ] T007 CI for Windows in `.github/workflows/ci.yml` (FR-017, research R12).
+- [X] T007 CI for Windows in `.github/workflows/ci.yml` (FR-017, research R12).
   - **Targets**: the Windows lint job adds `i686-pc-windows-msvc` and
     `aarch64-pc-windows-msvc` and runs
     `cargo clippy -p minuxkey-windows --target <t> -- -D warnings` for all three.
@@ -167,7 +167,7 @@ underlined while composing.
 
 **Independent test**: quickstart W3–W4.
 
-- [ ] T008 [US1] The text input processor and the key path (research R6, contracts/tip.md
+- [X] T008 [US1] The text input processor and the key path (research R6, contracts/tip.md
   "Behavior").
   - **`tsf/tip.rs`**: an `#[implement(ITfTextInputProcessorEx, ITfThreadMgrEventSink, ITfTextEditSink, ITfCompositionSink, ITfKeyEventSink)]`
     object.
@@ -190,7 +190,7 @@ underlined while composing.
     - `OnCompositionTerminated` runs `Session::cancel`.
   - **Rules**: no registry or file access, no logging, nothing blocking (constitution IV, VI).
 
-- [ ] T009 [US1] The underline (FR-007, research R7) in `tsf/display_attr.rs`.
+- [X] T009 [US1] The underline (FR-007, research R7) in `tsf/display_attr.rs`.
   - `#[implement(ITfDisplayAttributeProvider, IEnumTfDisplayAttributeInfo, ITfDisplayAttributeInfo)]`
     with one attribute: `TF_ATTR_INPUT`, solid underline, default colors.
   - `composition.rs` sets `GUID_PROP_ATTRIBUTE` on the composition range for `SetMarked`, and
@@ -198,7 +198,7 @@ underlined while composing.
   - The class factory hands out the provider when TSF asks for it, using the TIP's CLSID as
     Microsoft's sample does.
 
-- [ ] T010 [US1] Developer install and the manual checklist (FR-018, quickstart W3).
+- [X] T010 [US1] Developer install and the manual checklist (FR-018, quickstart W3).
   - **`scripts/windows/dev-install.ps1`** (requires admin, says so if not):
     - builds `x86_64` and `i686` (plus `aarch64` on an ARM64 host) with `--release --locked`;
     - copies to `C:\Program Files\MinuxKey\{x64,x86,arm64}\minuxkey.dll`, renaming an in-use
@@ -226,7 +226,7 @@ the same in every app and remembered.
 
 **Independent test**: quickstart W5.
 
-- [ ] T011 [US2] Mode, toggle and indicator (FR-008, FR-009; research R8, R9).
+- [X] T011 [US2] Mode, toggle and indicator (FR-008, FR-009; research R8, R9).
   - **`tsf/compartments.rs`**:
     - the on/off global compartment (`ITfThreadMgr::GetGlobalCompartment`), with an
       `ITfCompartmentEventSink` that updates the TIP;
@@ -258,7 +258,7 @@ from the next word in every app, and remembered.
 
 **Independent test**: quickstart W6.
 
-- [ ] T012 [US3] Settings menu and propagation (FR-010; research R8, R9).
+- [X] T012 [US3] Settings menu and propagation (FR-010; research R8, R9).
   - **`tsf/compartments.rs`** adds the method and tone global compartments, read and written
     the same way as on/off (registry `InputMethod` and `ToneStyle` through
     `settings_store`/`Settings::from_saved`).
