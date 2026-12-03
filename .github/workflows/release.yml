@@ -160,6 +160,9 @@ jobs:
         env:
           # Read-only use: downloading the .zip checksum from this repository's release.
           GH_TOKEN: ${{ github.token }}
+          # `brew audit --online` calls the GitHub API; without a token it shares the runner's
+          # 60-requests-an-hour anonymous limit and fails with "API rate limit exceeded".
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # The commit author: GitHub's standard identity for workflow commits.

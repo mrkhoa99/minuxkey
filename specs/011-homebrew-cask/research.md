@@ -191,3 +191,13 @@ through `brew style` (2026-12-02).
   temporary check tap and runs `brew untrust` + `brew untap` on exit.
 - **Also**: `brew audit … | tail` exits 0 even when the audit fails (a pipe reports its last
   command). The scripts don't pipe checks.
+
+## R14 — Found in the first release (v0.1.0): the audit needs a GitHub token
+
+- **Finding**: the v0.1.0 run published the release, then the tap step failed: `brew audit
+  --online` calls the GitHub API, and without a token it uses the anonymous limit of 60
+  requests an hour per IP address, which a shared CI runner had already used up ("API rate
+  limit exceeded"). The release stayed published, as designed (FR-010).
+- **Decision**: the workflow step sets `HOMEBREW_GITHUB_API_TOKEN` to the job's read-only
+  `github.token`; `update-tap.sh` falls back to `gh auth token` when it isn't set, so the manual
+  fallback gets the same, higher limit.
