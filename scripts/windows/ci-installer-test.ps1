@@ -105,11 +105,23 @@ Test-Installed 'after installing again (repair)'
 
 Invoke-Silently (Join-Path $InstallDir 'unins000.exe') 'minuxkey-uninstall.log'
 # The uninstaller hands over to a copy of itself in a temp folder; wait for it to finish.
-$deadline = (Get-Date).AddSeconds(120)
+$deadline = (Get-Date).AddSeconds(60)
 while ((Test-Path $InstallDir) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
 
 Write-Host '--- checks: after uninstall'
-Assert (-not (Test-Path $InstallDir)) "$InstallDir is gone"
+# A DLL that a running process still has loaded (on a desktop, Windows may load the default
+# keyboard into its own processes) can't be deleted now: the uninstaller queues it for deletion
+# at the next restart (FR-007). So every file still there must be in that queue.
+$leftovers = @(Get-ChildItem $InstallDir -Recurse -File -ErrorAction SilentlyContinue)
+if ($leftovers.Count -gt 0) {
+    $pending = @((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations)
+    foreach ($file in $leftovers) {
+        Write-Host "still there: $($file.FullName)"
+        Assert ($pending -contains "\??\$($file.FullName)") "$($file.Name) is queued for deletion at the next restart"
+    }
+} else {
+    Assert $true "$InstallDir is empty or gone"
+}
 Assert (-not (Test-ProfileRegistered)) 'the TSF profile is gone'
 Assert ($null -eq (Get-InprocServer 'Registry64')) 'the 64-bit COM class is gone'
 Assert ($null -eq (Get-InprocServer 'Registry32')) 'the 32-bit COM class is gone'
