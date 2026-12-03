@@ -159,6 +159,9 @@ for now it is installed from source:
   or old `hòa`). They apply in every app and are remembered.
 - **If Ctrl+Shift switches keyboards instead**: turn off Windows' own Ctrl+Shift shortcut
   ([docs/windows/manual-test.md](docs/windows/manual-test.md) shows where).
+- **To start with MinuxKey after sign-in**: Windows starts with its *default input method*
+  (often English). Choose MinuxKey under Settings → Time & language → Typing → Advanced keyboard
+  settings → *Override for default input method*.
 
 **Uninstall**: `scripts\windows\dev-uninstall.ps1` (administrator). Settings stay in
 `HKCU\Software\MinuxKey`; `reg delete HKCU\Software\MinuxKey /f` removes them.

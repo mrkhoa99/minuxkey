@@ -97,6 +97,11 @@ Assigned**.
 - **Each app draws the word in progress its own way.** Notepad, browsers and Word underline it;
   Notepad++ (Scintilla) draws it boxed. Either way it becomes plain text when the word ends.
 - **A new keyboard icon may only appear after a restart** (Windows caches it).
+- **After sign-in (and on the lock screen) Windows starts with its default input method**, the
+  first language in the list (often English, shown as `ENG`), not with MinuxKey. MinuxKey's own
+  VI/EN mode is kept. To start with MinuxKey: Settings → Time & language → Typing → Advanced
+  keyboard settings → *Override for default input method* → Vietnamese – MinuxKey (or move
+  Vietnamese to the top of Language & region). Seen in the first device test.
 
 ## Results
 
