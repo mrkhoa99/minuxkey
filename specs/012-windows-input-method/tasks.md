@@ -292,7 +292,7 @@ from the next word in every app, and remembered.
   - **Status**: `ROADMAP.md` 012 → "built" and spec status → Implemented.
   - **Tasks**: mark the tasks `[X]`.
 
-- [ ] T014 Validation.
+- [ ] T014 Validation. *(Automated part done 2026-12-03: fmt, clippy, 190 tests, cargo deny, clippy for the three Windows targets from macOS, CI all green including `windows (32-bit, ARM64, registration)`. Remaining: the maintainer's device test, quickstart W3–W6.)*
   - **Automated, every OS**: `cargo fmt --all --check`, `cargo clippy --workspace -- -D warnings`,
     `cargo test --workspace --locked` and `cargo deny check`.
   - **From macOS**: `cargo clippy -p minuxkey-windows --target {x86_64,i686,aarch64}-pc-windows-msvc -- -D warnings`.
