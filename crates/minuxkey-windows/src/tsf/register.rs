@@ -117,7 +117,8 @@ fn register_profile() -> Result<()> {
     let description: Vec<u16> = DESCRIPTION.encode_utf16().collect();
     let icon_file = module_path()?;
     // SAFETY: the GUID pointers point to constants; the slices are valid for the call. Icon
-    // index 0 is the first icon in the DLL (VI). No substitute keyboard layout.
+    // index 0 is the first icon in the DLL: the bamboo leaf (`IDI_LEAF`, the lowest resource ID).
+    // No substitute keyboard layout.
     unsafe {
         manager.RegisterProfile(
             &CLSID_MINUXKEY,

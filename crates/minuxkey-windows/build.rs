@@ -1,5 +1,5 @@
-//! Build script: on Windows, compile the DLL's resources (the VI/EN icons and the version, research
-//! R9) into it.
+//! Build script: on Windows, compile the DLL's resources (the bamboo leaf and VI/EN icons, and the
+//! version, research R9) into it.
 //!
 //! A build script runs on the machine doing the build, so it checks the *target* OS through
 //! Cargo's `CARGO_CFG_TARGET_OS` variable rather than `cfg!(windows)` (which describes the build
@@ -47,6 +47,7 @@ fn compile_resources() {
     let rc = template
         .replace("@VERSION_COMMA@", &numbers.join(","))
         .replace("@VERSION@", &version)
+        .replace("@LEAF_ICO@", &path_of("leaf.ico"))
         .replace("@VI_ICO@", &path_of("vi.ico"))
         .replace("@EN_ICO@", &path_of("en.ico"));
     let rc_path = out_dir.join("minuxkey.rc");

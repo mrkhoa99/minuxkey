@@ -59,7 +59,7 @@ composing --app ends composition (OnCompositionTerminated)--> reset session → 
 |---|---|
 | CLSID | one fixed GUID for MinuxKey's TIP (contracts/tip.md) |
 | `InprocServer32` | full DLL path, `ThreadingModel=Apartment`. In the 64-bit view for x64/ARM64 DLLs, the 32-bit view for x86. |
-| Profile | language `0x042A` (Vietnamese), profile GUID (fixed), description "MinuxKey", icon = DLL path + VI icon index |
+| Profile | language `0x042A` (Vietnamese), profile GUID (fixed), description "MinuxKey", icon = DLL path + index 0, the bamboo leaf (as on macOS: no letters in the keyboard lists) |
 | Categories | `GUID_TFCAT_TIP_KEYBOARD`, `…DISPLAYATTRIBUTEPROVIDER`, `…TIPCAP_IMMERSIVESUPPORT`, `…TIPCAP_SYSTRAYSUPPORT`, `…TIPCAP_UIELEMENTENABLED` |
 
 ## Installer (013)

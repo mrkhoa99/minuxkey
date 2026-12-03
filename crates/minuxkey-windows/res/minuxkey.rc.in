@@ -3,8 +3,11 @@
 
 #include <winver.h>
 
-// The input-mode icons (contracts/tip.md, "Input indicator item"). The numbers are the resource
-// IDs that src/tsf/mod.rs uses; the profile's tray icon is the first one (index 0).
+// The numbers are the resource IDs that src/tsf/mod.rs uses. Windows sorts icons by ID, so the
+// bamboo leaf (100) is icon index 0: the keyboard's own icon, which the profile registers
+// (Settings' keyboard list, the Win+Space list). VI and EN are the input-mode icons
+// (contracts/tip.md, "Input indicator item").
+100 ICON "@LEAF_ICO@"
 101 ICON "@VI_ICO@"
 102 ICON "@EN_ICO@"
 

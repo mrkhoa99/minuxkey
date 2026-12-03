@@ -53,7 +53,10 @@ pub const GUID_COMPARTMENT_TONE: GUID = GUID::from_u128(0x23d98799_63cc_45d3_929
 pub const LANGID_VIETNAMESE: u16 = 0x042A;
 /// The name Windows shows for the keyboard.
 pub const DESCRIPTION: &str = "MinuxKey";
-/// Resource IDs of the icons in `res/minuxkey.rc.in`.
+/// Resource ID of the bamboo leaf: the keyboard's own icon (index 0 in the DLL, as registered).
+/// No letters, so in Windows' keyboard lists it never looks like a mode (as on macOS).
+pub const IDI_LEAF: u16 = 100;
+/// Resource ID of the VI input-mode icon (`res/minuxkey.rc.in`).
 pub const IDI_VI: u16 = 101;
 /// Resource ID of the EN icon.
 pub const IDI_EN: u16 = 102;

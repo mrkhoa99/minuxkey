@@ -244,7 +244,10 @@ Each app process loads the DLL built for its own architecture.
   - Drawn by a small script (`scripts/windows/make-icons.py`, standard library only, writes
     `.ico` bytes). They're committed as `crates/minuxkey-windows/res/*.ico`, so a build needs
     no image tools.
-  - The profile's tray (branding) icon is the VI icon.
+  - The profile's icon (Settings' keyboard list, the Win+Space list) is the **bamboo leaf**, the
+    same as macOS's input-source icon and the README logo: no letters, so it never looks like a
+    mode. (First drafted as the VI icon; changed after the first device test showed "VI" in the
+    keyboard list even with MinuxKey off.)
   - Microsoft: mode icons are 16×16 at 100%, and "you shouldn't declare a DPI awareness level
     for your IME".
 - **Resources**: `res/minuxkey.rc` (icons, plus a `VERSIONINFO` with the Cargo version),
