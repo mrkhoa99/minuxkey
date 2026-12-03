@@ -4,12 +4,16 @@
 # How to cut a release: bump `version` in Cargo.toml, merge, then
 #   git tag v0.1.0 && git push origin v0.1.0
 # This workflow then creates the GitHub release v0.1.0 with MinuxKey-0.1.0.dmg (a disk image
-# holding the installer), MinuxKey-0.1.0.pkg (the installer itself) and their checksums.
+# holding the installer), MinuxKey-0.1.0.pkg (the installer itself), MinuxKey-0.1.0.zip (the
+# app alone, for Homebrew) and their checksums, and then updates the Homebrew tap
+# mrkhoa99/homebrew-tap to the new version (spec: specs/011-homebrew-cask).
 #
 # Secrets: they live in the GitHub *environment* `release` (Settings → Environments), whose
 # deployment rule allows only `v*` tags. Pull requests and branch pushes never run this file
 # (see `on:`), and could not read the environment's secrets anyway (FR-013). GitHub masks secret
-# values in logs; no step prints them, and no step uses `set -x`.
+# values in logs; no step prints them, and no step uses `set -x`. HOMEBREW_TAP_TOKEN (011) can
+# write to the tap repository only; if the tap step fails, the release stays published and
+# `scripts/release/update-tap.sh vX.Y.Z` updates the tap by hand (CONTRIBUTING.md).
 name: Release
 
 on:
@@ -98,7 +102,7 @@ jobs:
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: scripts/macos/package.sh
 
-      # A signed, public statement that these two files were built by this workflow from this
+      # A signed, public statement that these three files were built by this workflow from this
       # tag's commit (research R17). Anyone can check a download with
       #   gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey
       # It runs before the release is created, so a failure here publishes nothing.
@@ -108,6 +112,7 @@ jobs:
           subject-path: |
             target/MinuxKey-*.pkg
             target/MinuxKey-*.dmg
+            target/MinuxKey-*.zip
 
       # The release is created only after notarization succeeded, so a failed run publishes
       # nothing (US4 scenario 3).
@@ -119,16 +124,48 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           pkg="MinuxKey-$version.pkg"
           dmg="MinuxKey-$version.dmg"
+          zip="MinuxKey-$version.zip"
           cd target
           # Run inside target/ so each checksum file names its file without a path. One checksum
           # file per download, so `shasum -c` works with only the file you downloaded.
           shasum -a 256 "$pkg" > "$pkg.sha256"
           shasum -a 256 "$dmg" > "$dmg.sha256"
+          shasum -a 256 "$zip" > "$zip.sha256"
           sed "s/@VERSION@/$version/g" ../docs/macos/release-notes.md > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "MinuxKey $version" \
             --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
-            "$dmg" "$dmg.sha256" "$pkg" "$pkg.sha256"
+            "$dmg" "$dmg.sha256" "$pkg" "$pkg.sha256" "$zip" "$zip.sha256"
+
+      # Homebrew (011, research R10). After the release on purpose: if anything here fails, the
+      # release is already published and stays so; the run shows the failure.
+      - name: check the Homebrew tap token
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [[ -z "$HOMEBREW_TAP_TOKEN" ]]; then
+            echo "::error::The release environment is missing a secret (HOMEBREW_TAP_TOKEN); the release is published, update the tap with scripts/release/update-tap.sh $GITHUB_REF_NAME (CONTRIBUTING.md)."
+            exit 1
+          fi
+
+      # The token only works on the tap repository (a fine-grained token, CONTRIBUTING.md).
+      - name: check out the Homebrew tap
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: mrkhoa99/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+
+      - name: update the Homebrew tap
+        env:
+          # Read-only use: downloading the .zip checksum from this repository's release.
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The commit author: GitHub's standard identity for workflow commits.
+          git -C tap config user.name "github-actions[bot]"
+          git -C tap config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/release/update-tap.sh "$GITHUB_REF_NAME" tap
 
       # Always remove the keys from the runner, even after a failure.
       - name: clean up signing material

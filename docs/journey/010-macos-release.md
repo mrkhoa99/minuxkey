@@ -5,11 +5,11 @@
 ## Before the spec — reordering the roadmap (2026-12-02)
 
 After 009 the next item was the Windows frontend. The maintainer chose to finish the Mac first:
-a downloadable release, then Windows (now 011) and Linux (012). Asked what the Mac release
+a downloadable release, then Windows (now 012) and Linux (013). Asked what the Mac release
 needs, they chose **one combined item**: the Settings window (so VNI and old style, until now
 CLI-only, reach real apps) and a signed, notarized installer published from a tag. The other
 settings (shortcut, restore switch, strict/free placement, underline, split-vowel tone target)
-moved to 013. As agreed in 003, the reorder renumbered every reference in one commit (28 files).
+moved to 014. As agreed in 003, the reorder renumbered every reference in one commit (28 files).
 
 ## Step 1 — `/speckit-specify` (2026-12-02)
 
@@ -105,7 +105,7 @@ macOS release concepts:
 Trying the build turned up three things:
 1. **iTerm draws its cursor at the start of the underlined word.** MinuxKey asks for the caret
    after the word (TextEdit and Terminal show it there), so it's iTerm's choice. Recorded under
-   "Known macOS behavior"; a per-app "insert directly" option went into roadmap 013.
+   "Known macOS behavior"; a per-app "insert directly" option went into roadmap 014.
 2. **MinuxKey's icon stayed in the menu bar with other input sources selected** (a 005 bug).
    The first fix followed `activateServer:`/`deactivateServer:`, and the maintainer found the
    icon then vanished whenever no text field had focus: those calls follow *focus*, not the

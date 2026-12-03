@@ -16,6 +16,17 @@ Vietnamese typing for macOS 13 or later (Apple silicon and Intel), with **Telex*
    once.
 4. Pick **MinuxKey** in the input menu in the menu bar.
 
+### Or with Homebrew
+
+```bash
+brew install --cask mrkhoa99/tap/minuxkey
+```
+
+Then step 3 above (Homebrew prints it too). `brew upgrade` brings later versions. Use one route,
+the installer or Homebrew: if the installer's copy is already there, Homebrew stops; add
+`--force` to let it take over (settings are kept). **MinuxKey-@VERSION@.zip** below is the app
+alone, the file Homebrew downloads.
+
 ### Verify your download (optional)
 
 - **Signed by the MinuxKey developer and notarized by Apple:**
@@ -24,10 +35,11 @@ Vietnamese typing for macOS 13 or later (Apple silicon and Intel), with **Telex*
   says `accepted` with `source=Notarized Developer ID`.
 - **Built from this repository's public source by its release workflow** (needs the GitHub CLI,
   `gh`): `gh attestation verify MinuxKey-@VERSION@.dmg --repo mrkhoa99/minuxkey` (or the
-  `.pkg`) must end with a ✓ "Verification succeeded".
-- **Not damaged in transit:** `shasum -a 256 -c MinuxKey-@VERSION@.dmg.sha256` in the folder
-  holding both files. (A checksum only catches a broken download: anyone who could replace the
-  file could replace the checksum too. The two checks above are the ones that prove origin.)
+  `.pkg`, `.zip`) must end with a ✓ "Verification succeeded".
+- **Not damaged in transit:** `shasum -a 256 -c MinuxKey-@VERSION@.dmg.sha256` (or `.pkg`,
+  `.zip`) in the folder holding both files. (A checksum only catches a broken download: anyone
+  who could replace the file could replace the checksum too. The two checks above are the ones
+  that prove origin.)
 
 Download MinuxKey only from this page.
 
@@ -41,12 +53,14 @@ Download MinuxKey only from this page.
 
 ### Update
 
-Open the newer installer. It replaces the old version in place and keeps your settings. Then
-switch to another input source and back to MinuxKey.
+Open the newer installer, or run `brew upgrade` if you used Homebrew. Either replaces the old
+version in place and keeps your settings. Then switch to another input source and back to
+MinuxKey.
 
 ### Uninstall
 
-In Terminal:
+With Homebrew: `brew uninstall --cask minuxkey` (keeps your settings), or
+`brew uninstall --zap --cask minuxkey` (removes them too). Otherwise, in Terminal:
 
 ```bash
 pkill -x minuxkey-macos

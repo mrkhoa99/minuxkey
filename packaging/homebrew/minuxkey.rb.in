@@ -1,0 +1,42 @@
+# Homebrew cask for MinuxKey (spec: specs/011-homebrew-cask, data-model.md "Cask").
+#
+# This is a TEMPLATE. scripts/release/render-cask.sh fills in the version and checksum, and the
+# release workflow pushes the result to https://github.com/mrkhoa99/homebrew-tap as
+# Casks/minuxkey.rb. Edit this file, never the copy in the tap.
+cask "minuxkey" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "https://github.com/mrkhoa99/minuxkey/releases/download/v#{version}/MinuxKey-#{version}.zip"
+  name "MinuxKey"
+  desc "Vietnamese input method (Telex and VNI)"
+  homepage "https://github.com/mrkhoa99/minuxkey"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  depends_on macos: :ventura
+
+  # Moved into ~/Library/Input Methods: per user, no administrator password (research R1).
+  input_method "MinuxKey.app"
+
+  # After an upgrade the old version may still be running; stop it so macOS starts the new one
+  # the next time it needs the input method (research R4).
+  postflight_steps do
+    terminate_process "minuxkey-macos"
+  end
+
+  uninstall signal: [["TERM", "io.github.mrkhoa99.inputmethod.MinuxKey"]]
+
+  # MinuxKey's only saved state: on/off, input method, tone style (never typed text).
+  zap trash: "~/Library/Preferences/io.github.mrkhoa99.inputmethod.MinuxKey.plist"
+
+  caveats <<~EOS
+    To type Vietnamese, add MinuxKey once in:
+      System Settings → Keyboard → Text Input → Input Sources → Edit… → + → Vietnamese → MinuxKey
+    If MinuxKey isn't listed there, log out and back in once.
+    After uninstalling, remove MinuxKey from that list too (select it, click −).
+  EOS
+end

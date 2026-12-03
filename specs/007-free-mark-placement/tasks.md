@@ -121,4 +121,4 @@ Suggested commits: `refactor(core): mark_key candidate list` · `feat(core): fre
 ## Notes
 
 - Total: **11 tasks**.
-- Don't add a strict/free setting (roadmap 013) or VNI (008).
+- Don't add a strict/free setting (roadmap 014) or VNI (008).

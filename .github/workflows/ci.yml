@@ -125,6 +125,29 @@ jobs:
       # `+1.85` overrides rust-toolchain.toml; `--locked` uses the committed Cargo.lock.
       - run: cargo +1.85 test --workspace --locked
 
+  # The Homebrew cask template still renders and passes Homebrew's style rules (spec:
+  # specs/011-homebrew-cask, research R9). Homebrew comes pre-installed on GitHub's Ubuntu
+  # runners but isn't on PATH; `brew shellenv` prints the lines that put it there. `brew style`
+  # applies the cask rules because the file sits in a folder named `Casks`.
+  cask:
+    name: cask
+    runs-on: ubuntu-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: render the cask and check its style
+        run: |
+          set -euo pipefail
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          mkdir -p "$RUNNER_TEMP/Casks"
+          # A dummy checksum: style checks don't download anything.
+          scripts/release/render-cask.sh "$version" "$(printf '0%.0s' {1..64})" \
+            > "$RUNNER_TEMP/Casks/minuxkey.rb"
+          brew style "$RUNNER_TEMP/Casks/minuxkey.rb"
+
   # The one overall result to require before merging (FR-007). It runs even when other jobs
   # failed (`if: always()`) and passes only if *every* job it needs is exactly `success`.
   # The `macos` job is deliberately not in `needs` (see above).
@@ -133,7 +156,7 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
-    needs: [format, dependencies, lint, test, msrv]
+    needs: [format, dependencies, lint, test, msrv, cask]
     if: always()
     steps:
       - name: all checks passed

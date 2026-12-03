@@ -56,7 +56,7 @@ less than about 10 letters, so the cost should stay in nanoseconds. The benchmar
 
 **Post-design re-check (after Phase 1)**: ✅ No new violations. Making the vowel group
 configurable (clarification Q2) is deliberately **not** built now. It is isolated in one function
-(`first_vowel_group`), so roadmap item 013 can add a setting without restructuring.
+(`first_vowel_group`), so roadmap item 014 can add a setting without restructuring.
 
 ## Project Structure
 

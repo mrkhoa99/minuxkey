@@ -14,7 +14,7 @@ No engine change: `minuxkey_core::Config { restore, method, tone_style }` (008, 
 - **Reading**: each key separately; missing, not a string, or an unknown value → that field's
   default (never an error, never a panic).
 - **Converting**: `Settings::config()` → `Config { method, tone_style, ..Config::default() }`
-  (restore stays on: its switch is roadmap 013).
+  (restore stays on: its switch is roadmap 014).
 - **Never stored**: typed text, words, keys (FR-007).
 
 ## Current config (macOS only, `imk/preferences.rs`)

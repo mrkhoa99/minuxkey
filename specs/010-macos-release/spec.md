@@ -6,7 +6,7 @@
 
 **Status**: Implemented (2026-12-02; v0.1.0 tag pending)
 
-**Input**: User description: "for 010 macOS release: make MinuxKey a downloadable macOS release. MinuxKey's menu-bar icon (from 005) gains a "Settings…" item that opens a Settings window where the user chooses the input method (Telex or VNI, from 008) and the tone style (new hoà or old hòa, from 009); changes apply from the next word and are remembered across restarts and logins. Defaults stay Telex and new style. The icon menu also shows the version. A Developer ID–signed and Apple-notarized installer (opens without Gatekeeper warnings on macOS 13+) is attached to a GitHub release created from a version tag, built by CI with the signing credentials kept as repository secrets; installing over an older version updates it, and there is a documented uninstall. The first release is v0.1.0. Out of scope (roadmap 013): changing the on/off shortcut, the restore switch, strict/free placement, the composing underline, the split-vowel tone target; Windows (011) and Linux (012)."
+**Input**: User description: "for 010 macOS release: make MinuxKey a downloadable macOS release. MinuxKey's menu-bar icon (from 005) gains a "Settings…" item that opens a Settings window where the user chooses the input method (Telex or VNI, from 008) and the tone style (new hoà or old hòa, from 009); changes apply from the next word and are remembered across restarts and logins. Defaults stay Telex and new style. The icon menu also shows the version. A Developer ID–signed and Apple-notarized installer (opens without Gatekeeper warnings on macOS 13+) is attached to a GitHub release created from a version tag, built by CI with the signing credentials kept as repository secrets; installing over an older version updates it, and there is a documented uninstall. The first release is v0.1.0. Out of scope (roadmap 013): changing the on/off shortcut, the restore switch, strict/free placement, the composing underline, the split-vowel tone target; Windows (011) and Linux (012)." (Renumbered in 011: Windows is now 012, Linux 013, settings 014.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,7 +88,7 @@ The maintainer publishes a new version by pushing a version tag. The automated p
 signs, notarizes and attaches the installer to a GitHub release; no signing step runs on the
 maintainer's own Mac.
 
-**Why this priority**: Makes every later release (and 011/012's) repeatable and keeps the signing
+**Why this priority**: Makes every later release (and 012/013's) repeatable and keeps the signing
 credentials off personal machines, but v0.1.0 could in principle be published by hand.
 
 **Independent Test**: Push the tag `v0.1.0`; within the pipeline's run the release page shows the
@@ -159,6 +159,6 @@ installer and checksum, and the downloaded file passes US2 scenario 2.
 - The installer is the standard macOS package format, the usual way to install input methods. The disk image only wraps it: a drag-to-folder image can't work, because input methods go into each user's own `~/Library/Input Methods`.
 - Users enable MinuxKey in System Settings themselves; macOS doesn't let an installer do it silently (005 found the same for input modes).
 - No automatic updates or update checks: constitution IV forbids network requests. Users update by downloading a newer release; the release page is the announcement.
-- Settings has only the two choices in this feature; the other settings (on/off shortcut, restore switch, strict/free placement, composing underline, split-vowel tone target) and settings on Windows and Linux are roadmap 013. Windows is 011 and Linux 012.
+- Settings has only the two choices in this feature; the other settings (on/off shortcut, restore switch, strict/free placement, composing underline, split-vowel tone target) and settings on Windows and Linux are roadmap 014. Windows is 012 and Linux 013.
 - English is the only interface language for the menu, the Settings window and the release notes in this feature.
 - 005's five-day dogfooding finishes before v0.1.0 is tagged.

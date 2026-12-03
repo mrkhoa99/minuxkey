@@ -167,6 +167,6 @@ The other mark keys work the same way: `d` makes the word's initial `d` into `đ
 ## Assumptions
 
 - Behavior follows Unikey's free typing where this spec doesn't say otherwise.
-- Free placement is always on; making it a setting (strict vs free) belongs to roadmap 013.
+- Free placement is always on; making it a setting (strict vs free) belongs to roadmap 014.
 - Telex only (VNI is roadmap 008); new-style tone placement (002) unchanged.
 - The macOS input method needs no change: it shows whatever the engine produces (005 design).
