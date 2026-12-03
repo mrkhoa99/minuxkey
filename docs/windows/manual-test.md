@@ -28,6 +28,7 @@ Apps:
 | # | Type | Expect | Notepad | WordPad/Word | Browser | Terminal | 32-bit |
 |---|---|---|---|---|---|---|---|
 | 1 | `Tieengs Vieetj laf mootj ngoon nguwx.` | `Tiếng Việt là một ngôn ngữ.` | 2026-12-03 | Windows 11 | ThinkPad T490 (x64) | Setup; MinuxKey listed under Vietnamese with its VI icon; 18–19 (Ctrl+Shift VI ↔ EN, after removing the other Vietnamese keyboards and a restart); 22 (left click), 25–25a (menu, About) | First device test. Ctrl+Shift reaches MinuxKey (research R6's fallback not needed). Remaining rows still to run. |
+| 2026-12-03 | Windows 11 | ThinkPad T490 (x64) | Notepad++ (extra app, Scintilla): Vietnamese words with tones and marks correct; English words (`Test`, `Khoa`) restored; the word in progress shown boxed (Notepad++'s composition style) and plain after Space; bamboo-leaf keyboard icon after a restart | Rows 1–17 in Notepad, the browser, Terminal and a 32-bit app, and 26–30, still to run. |
 | 2 | `dduowcj nguowif khuyur quoocs giuwax␣` | `được người khuỷu quốc giữa ` | | | | | |
 | 3 | `VIEETJ NAM␣` (with Shift) | `VIỆT NAM ` | | | | | |
 | 4 | Caps Lock on, `vieetj␣`, Caps Lock off | `VIỆT ` | | | | | |
@@ -93,6 +94,9 @@ Assigned**.
   first device test.
 - **A removed keyboard can stay in the taskbar list until a restart** (or sign-out). Windows'
   behavior, not MinuxKey's.
+- **Each app draws the word in progress its own way.** Notepad, browsers and Word underline it;
+  Notepad++ (Scintilla) draws it boxed. Either way it becomes plain text when the word ends.
+- **A new keyboard icon may only appear after a restart** (Windows caches it).
 
 ## Results
 
