@@ -54,7 +54,10 @@ function Test-ProfileRegistered {
 # Per-user state, read with Windows PowerShell (the International cmdlets the installer uses).
 function Get-UserState {
     $json = powershell.exe -NoProfile -Command @'
-$vi = Get-WinUserLanguageList | Where-Object LanguageTag -eq 'vi'
+# (Get-WinUserLanguageList writes the whole list as one object: assign it first, so the pipe
+# goes through each language.)
+$languages = Get-WinUserLanguageList
+$vi = $languages | Where-Object LanguageTag -eq 'vi'
 $toggle = Get-ItemProperty 'HKCU:\Keyboard Layout\Toggle' -Name 'Layout Hotkey' -ErrorAction SilentlyContinue
 [pscustomobject]@{
     Tips = @(if ($vi) { $vi.InputMethodTips } else { @() })
