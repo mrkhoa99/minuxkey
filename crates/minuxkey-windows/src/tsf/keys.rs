@@ -6,7 +6,11 @@
 //! `Session` decides, and `composition.rs` writes the result.
 //!
 //! The modifier keys (Ctrl, Shift, Alt, Win) are never eaten; they only feed the toggle
-//! detector, which recognizes Ctrl+Shift pressed and released alone (FR-008).
+//! detector, which recognizes Ctrl+Shift pressed and released alone (FR-008). They feed it from
+//! all four callbacks: most apps let TSF ask first (`OnTestKey…`), but Chromium apps (Chrome,
+//! Edge, Electron apps) deliver keys straight to `OnKeyDown`/`OnKeyUp` (device test,
+//! 2026-12-03). The detector only looks at which modifiers are held, so seeing the same change
+//! twice does no harm.
 //!
 //! Nothing here logs or stores keys (constitution IV), and nothing blocks (constitution VI).
 
@@ -33,7 +37,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
 
     fn OnTestKeyDown(
         &self,
-        _context: Ref<ITfContext>,
+        context: Ref<ITfContext>,
         wparam: WPARAM,
         lparam: LPARAM,
     ) -> Result<BOOL> {
@@ -41,7 +45,7 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         if keymap::is_modifier(vk) {
             // TSF won't call `OnKeyDown` for a key we don't claim here, so the toggle detector
             // gets the modifier change now. It never eats the key.
-            self.modifier_changed(None, vk, true);
+            self.modifier_changed(context.as_ref(), vk, true);
             return Ok(BOOL::from(false));
         }
         self.state.borrow_mut().toggle.cancel();
@@ -64,8 +68,11 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
     fn OnKeyDown(&self, context: Ref<ITfContext>, wparam: WPARAM, lparam: LPARAM) -> Result<BOOL> {
         let vk = virtual_key(wparam);
         if keymap::is_modifier(vk) {
+            // Chromium apps call this without asking `OnTestKeyDown` first (see the top).
+            self.modifier_changed(context.as_ref(), vk, true);
             return Ok(BOOL::from(false));
         }
+        self.state.borrow_mut().toggle.cancel();
         let key = classify(wparam, lparam);
         let response = {
             let mut state = self.state.borrow_mut();
@@ -91,7 +98,12 @@ impl ITfKeyEventSink_Impl for TextService_Impl {
         Ok(BOOL::from(false))
     }
 
-    fn OnKeyUp(&self, _context: Ref<ITfContext>, _wparam: WPARAM, _lparam: LPARAM) -> Result<BOOL> {
+    fn OnKeyUp(&self, context: Ref<ITfContext>, wparam: WPARAM, _lparam: LPARAM) -> Result<BOOL> {
+        // Chromium apps call this without asking `OnTestKeyUp` first (see the top).
+        let vk = virtual_key(wparam);
+        if keymap::is_modifier(vk) {
+            self.modifier_changed(context.as_ref(), vk, false);
+        }
         Ok(BOOL::from(false))
     }
 

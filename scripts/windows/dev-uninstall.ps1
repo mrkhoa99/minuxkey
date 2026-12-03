@@ -35,7 +35,32 @@ if ($override -eq $InputTip) {
     Remove-ItemProperty -Path $userProfile -Name InputMethodOverride
     Write-Host 'MinuxKey is no longer the default input method.'
 }
-# ... and the sign-in entry that switches the session to MinuxKey (dev-install.ps1 -MakeDefault).
+# ... and "Let me use a different input method for each app window", only if -MakeDefault
+# turned it on (it noted that in MinuxKey's settings); if you had it on already, it stays.
+$settingsKey = 'HKCU:\Software\MinuxKey'
+if ((Get-ItemProperty -Path $settingsKey -Name TurnedOnPerWindowInput -ErrorAction SilentlyContinue).TurnedOnPerWindowInput -eq 1) {
+    $options = Get-WinLanguageBarOption
+    Set-WinLanguageBarOption -UseLegacySwitchMode:$false -UseLegacyLanguageBar:$options.IsLegacyLanguageBar
+    Remove-ItemProperty -Path $settingsKey -Name TurnedOnPerWindowInput
+    Write-Host 'Turned off "different input method for each app window" again.'
+}
+# ... and Windows' "Switch Keyboard Layout" hot key, if -MakeDefault unassigned it ('' = it was
+# Windows' default, so remove the value).
+$previous = Get-ItemProperty -Path $settingsKey -Name PreviousLayoutHotkey -ErrorAction SilentlyContinue
+if ($previous) {
+    $toggleKey = 'HKCU:\Keyboard Layout\Toggle'
+    if ($previous.PreviousLayoutHotkey) {
+        Set-ItemProperty -Path $toggleKey -Name 'Layout Hotkey' -Value $previous.PreviousLayoutHotkey
+    } else {
+        Remove-ItemProperty -Path $toggleKey -Name 'Layout Hotkey' -ErrorAction SilentlyContinue
+    }
+    Remove-ItemProperty -Path $settingsKey -Name PreviousLayoutHotkey
+    # Tell Windows to reread the hot keys (SPI_SETLANGTOGGLE), as Settings does.
+    Add-Type -Namespace MinuxKeySetup -Name User32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint param, System.IntPtr value, uint flags);'
+    [void][MinuxKeySetup.User32]::SystemParametersInfo(0x5B, 0, [IntPtr]::Zero, 2)
+    Write-Host 'Put back the Windows "Switch Keyboard Layout" hot key.'
+}
+# ... and the sign-in entry an earlier dev-install.ps1 -MakeDefault added.
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if (Get-ItemProperty -Path $runKey -Name 'MinuxKey' -ErrorAction SilentlyContinue) {
     Remove-ItemProperty -Path $runKey -Name 'MinuxKey'

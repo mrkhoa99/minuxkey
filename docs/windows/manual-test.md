@@ -91,20 +91,32 @@ Assigned**.
   *Vietnamese* keyboard installed next to MinuxKey, Windows' own Ctrl+Shift ("switch keyboard
   layout") moves to the next Vietnamese keyboard before MinuxKey sees the keys. Remove the other
   Vietnamese keyboards, or set that Windows shortcut to *Not Assigned* (see above). Seen in the
-  first device test.
+  first device test. With *a different input method for each app window* on, Windows' shortcut
+  takes Ctrl+Shift even with MinuxKey as the only Vietnamese keyboard; `dev-install.ps1
+  -MakeDefault` sets it to *Not Assigned* (2026-12-03).
+- **Chromium apps (Chrome, Edge, the Claude app) send keys to MinuxKey differently.** They skip
+  the step where Windows asks the input method first. Until 2026-12-03 MinuxKey only watched
+  Ctrl+Shift at that step, so the VI/EN toggle worked in Notepad but not in Chrome; fixed and
+  checked in Chrome the same day. Test row 18 in a browser covers it.
 - **A removed keyboard can stay in the taskbar list until a restart** (or sign-out). Windows'
   behavior, not MinuxKey's.
 - **Each app draws the word in progress its own way.** Notepad, browsers and Word underline it;
   Notepad++ (Scintilla) draws it boxed. Either way it becomes plain text when the word ends.
 - **A new keyboard icon may only appear after a restart** (Windows caches it).
-- **After sign-in Windows starts with English (`ENG`), not with MinuxKey**, even when MinuxKey
-  is the *default input method* (Settings → Typing → Advanced keyboard settings → *Override for
-  default input method*) and even with Vietnamese first in the language list. The sign-in
-  screen's password field can't use any input method, so Windows switches to the plain keyboard
-  there and keeps it. MinuxKey's own VI/EN mode is kept. **Fix**: install with
-  `dev-install.ps1 -MakeDefault`, which sets the default *and* adds a sign-in entry ("MinuxKey"
-  in Task Manager → Startup apps) that switches the session to MinuxKey. Found in the device
-  test of 2026-12-03 (a sign-in log showed English from the first second).
+- **After sign-in, after unlocking and after a UAC prompt, Windows switches to English
+  (`ENG`)**, even when MinuxKey is the *default input method* and Vietnamese is first in the
+  language list. Those screens have a password field (or are the UAC prompt) where no input
+  method can run, so Windows switches the whole session to the plain keyboard and keeps it.
+  MinuxKey's own VI/EN mode is kept. **Fix**: in Settings → Time & language → Typing → Advanced
+  keyboard settings, set *Override for default input method* → Vietnamese – MinuxKey **and**
+  turn on *Let me use a different input method for each app window* (or install with
+  `dev-install.ps1 -MakeDefault`, which sets both). Then each window keeps its keyboard and new
+  ones start with MinuxKey. Found in the device test of 2026-12-03 (research R10).
+  - To see which keyboard the front window uses, run `scripts/windows/watch-keyboard.ps1`
+    (`-KeepLogs` keeps one log per run): it logs layouts and app names to
+    `%LOCALAPPDATA%\MinuxKey\`, never keys or text.
+  - Run the scripts from a normal PowerShell window, not a packaged app's terminal (such as the
+    Claude app's): Windows gives packaged apps their own copy of `HKCU` and `%LOCALAPPDATA%`.
 - **Password fields (including the sign-in screen) can't use MinuxKey.** Windows turns every
   input method off there, so MinuxKey is listed but can't be picked. That's by design: passwords
   never pass through an input method.

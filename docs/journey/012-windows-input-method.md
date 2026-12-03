@@ -82,31 +82,46 @@ that off where it clashes.
 - **`cfg(windows)` stubs.** `#[cfg(windows)] pub mod tsf;` compiles the TSF glue only for Windows.
   On macOS and Linux the crate is just its two pure modules, so `cargo test --workspace` runs
   their tests everywhere.
-- **A function for `rundll32`.** `rundll32 minuxkey.dll,ActivateForSession` loads the DLL and
-  calls an export with the fixed shape `(window, instance, command line, show flag)`. In Rust
-  that's `extern "system" fn ActivateForSession(_: *mut c_void, _: *mut c_void, _: *const u8,
-  _: i32)`. The parameters start with `_` because MinuxKey uses none of them, and the function
-  isn't `unsafe` because it never reads the raw pointers. It lets the sign-in entry run
-  MinuxKey's code without shipping a separate program.
 - **Checking other targets.** `rustup target add x86_64-pc-windows-msvc` installs the standard
   library for that target. `cargo check`/`clippy --target …` then type-check without a Windows
   linker. Only building the DLL and running it needs Windows.
 
-## Finding: Windows starts on English after sign-in (2026-12-03)
+## Finding: Windows keeps switching to English (2026-12-03)
 
-On the laptop, every sign-in started with `ENG`, even after making MinuxKey the default input
-method and moving Vietnamese to the top. Ruled out one step at a time:
+On the laptop, sign-ins started on `ENG` even with MinuxKey as the default input method and
+Vietnamese first. A small watcher (`scripts/windows/watch-keyboard.ps1`) logged the keyboard
+of the front window every 0.3 s, never what was typed. What it showed, one step at a time:
 
-1. The override was set correctly (`Get-WinDefaultInputMethodOverride`).
-2. No startup app switched it: disabling AnyDesk (entry and service) changed nothing.
-3. A small watcher started at sign-in logged the keyboard language of the front window every
-   0.3 s (never what was typed): English from the first second, in Explorer.
-4. The sign-in screen's password field can't use an input method, so Windows switches to the
-   plain keyboard there and keeps it.
+1. **Sign-in**: English from the first second. The sign-in screen's password field can't use an
+   input method, so Windows switches the session to the plain keyboard and keeps it.
+2. **First fix, a sign-in entry**: a `rundll32` export calling TSF's `ActivateProfile` "for the
+   whole session". Sign-ins went to VI, about 35 s late. (A Rust note from that version: a
+   `rundll32` export is an `extern "system" fn` with the fixed shape `(window, instance,
+   command line, show flag)`.)
+3. **Unlock**: `ENG` again later. The lock screen does the same as the sign-in screen, and the
+   entry only ran at sign-in. A Task Scheduler task at sign-in *and* unlock fixed that…
+4. **UAC prompt**: …but opening an administrator PowerShell went to `ENG` too. The UAC prompt
+   is on the same protected desktop, and nothing triggers on it.
+5. **Windows' own setting**: *Let me use a different input method for each app window*. With
+   it on, every window keeps its keyboard and new ones start with the default. All three cases
+   stayed on VI, with nothing of MinuxKey's running. So `-MakeDefault` turns it on, and the
+   export and the task were removed again.
+6. **Ctrl+Shift stopped toggling.** With per-window input on, Windows' own "Switch Keyboard
+   Layout" hot key (Ctrl+Shift) took the key first; `-MakeDefault` now sets it to Not Assigned.
+   That fixed Notepad but not Chrome or the Claude app, with or without the setting: Chromium
+   apps hand keys to MinuxKey's `OnKeyDown`/`OnKeyUp` without the `OnTestKey…` question first,
+   and MinuxKey only watched Ctrl and Shift in the question. It now watches them in all four.
 
-A test from PowerShell showed that TSF's `ActivateProfile` with "for the whole session" switches
-every app to MinuxKey. So `-MakeDefault` now adds a sign-in entry that runs it once through
-`rundll32` (research R10); the 013 installer's checkbox will do the same.
+Rust note from that fix: TSF passes the text field as `Ref<ITfContext>`, a *borrowed* COM pointer
+that may be null (the windows crate's version of a nullable `&T`). `context.as_ref()` turns it
+into an `Option<&ITfContext>`, so the compiler makes us handle "no text field" before using it,
+and nothing is released when the callback returns, because we never owned it.
+
+**A trap on the way: packaged apps.** The first sign-in watcher never ran: its `RunOnce` entry
+was added from the Claude desktop app's terminal, and that app is an MSIX package. Windows gives
+packaged apps (and everything they start) their own copy of `HKCU` and `%LOCALAPPDATA%`, which
+the sign-in never reads. Task Scheduler is a system service, so tasks registered from inside the
+package are real.
 
 ## Status
 

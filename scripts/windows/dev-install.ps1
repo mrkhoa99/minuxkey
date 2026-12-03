@@ -19,15 +19,19 @@
     deleted on a later run.
 
 .PARAMETER MakeDefault
-    Also start every sign-in with MinuxKey instead of the first language's keyboard. Two steps
-    (research R10, "Default keyboard"):
-    - MinuxKey becomes your default input method (Settings → Time & language → Typing →
-      Advanced keyboard settings → "Override for default input method");
-    - a sign-in entry ("MinuxKey" in Task Manager → Startup apps) runs
-      `rundll32 minuxkey.dll,ActivateForSession`, which switches the session to MinuxKey. Windows
-      alone often starts on English anyway: the sign-in screen's password field can't use an
-      input method, and Windows keeps the keyboard it switched to there.
-    Off unless you ask: it's your setting. dev-uninstall.ps1 undoes both.
+    Also keep MinuxKey after sign-in, unlock and UAC prompts, instead of English. Two settings,
+    both under Settings → Time & language → Typing → Advanced keyboard settings (research R10,
+    "Default keyboard"):
+    - "Override for default input method" → MinuxKey;
+    - "Let me use a different input method for each app window" → on. Without it, the password
+      field of the sign-in and lock screens and the UAC prompt (which can't use an input method)
+      switch every app to English, and Windows keeps that. With it, each window keeps its own
+      keyboard and new windows start with the default, MinuxKey. Choosing a keyboard in one
+      window then no longer changes the others; MinuxKey's VI/EN mode still applies everywhere.
+    - "Input language hot keys" → "Switch Keyboard Layout" → Not Assigned. With per-window input
+      on, Windows' own Ctrl+Shift takes the key before MinuxKey's VI/EN toggle sees it.
+    Off unless you ask: they're your settings. dev-uninstall.ps1 clears the default, and puts
+    the other two back only if this script changed them.
 #>
 [CmdletBinding()]
 param(
@@ -40,8 +44,8 @@ $Clsid = '{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}'
 $ProfileGuid = '{A486F0D5-12E4-4619-8AC5-F3D661682E09}'
 $InputTip = "042A:$Clsid$ProfileGuid"
 $InstallDir = Join-Path $env:ProgramFiles 'MinuxKey'
-# Programs Windows starts at sign-in for this user (-MakeDefault adds MinuxKey's activation).
-$RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+# MinuxKey's own settings; -MakeDefault notes there whether it turned the per-window setting on.
+$SettingsKey = 'HKCU:\Software\MinuxKey'
 
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -106,14 +110,32 @@ if ($vietnamese.InputMethodTips -notcontains $InputTip) {
 if ($MakeDefault) {
     # The same as choosing MinuxKey under "Override for default input method".
     Set-WinDefaultInputMethodOverride -InputTip $InputTip
-    # Windows may still start the session on English (see .PARAMETER MakeDefault), so also switch
-    # the session to MinuxKey at every sign-in, and once now.
-    $rundll32 = Join-Path $env:WINDIR 'System32\rundll32.exe'
-    $nativeDll = Join-Path $InstallDir "$($native.Folder)\minuxkey.dll"
-    $activate = "`"$rundll32`" `"$nativeDll`",ActivateForSession"
-    Set-ItemProperty -Path $RunKey -Name 'MinuxKey' -Value $activate
-    Start-Process $rundll32 -ArgumentList "`"$nativeDll`",ActivateForSession" -Wait
-    Write-Host 'MinuxKey is now your default keyboard: every sign-in starts with it.'
+    # "Let me use a different input method for each app window" (see .PARAMETER MakeDefault).
+    # Set-WinLanguageBarOption sets both of its switches, so pass the language bar one through.
+    $options = Get-WinLanguageBarOption
+    # (New-Item -Force would empty an existing key, so create MinuxKey's only if it's missing.)
+    if (-not (Test-Path $SettingsKey)) { New-Item $SettingsKey | Out-Null }
+    if (-not $options.IsLegacySwitchingMode) {
+        Set-WinLanguageBarOption -UseLegacySwitchMode -UseLegacyLanguageBar:$options.IsLegacyLanguageBar
+        Set-ItemProperty -Path $SettingsKey -Name 'TurnedOnPerWindowInput' -Value 1 -Type DWord
+    }
+    # Windows' "Switch Keyboard Layout" hot key (Ctrl+Shift by default) → Not Assigned ('3').
+    # Its old value ('' = Windows' default) is noted for dev-uninstall.ps1.
+    $toggleKey = 'HKCU:\Keyboard Layout\Toggle'
+    if (-not (Test-Path $toggleKey)) { New-Item $toggleKey | Out-Null }
+    $layoutHotkey = [string](Get-ItemProperty -Path $toggleKey -Name 'Layout Hotkey' -ErrorAction SilentlyContinue).'Layout Hotkey'
+    if ($layoutHotkey -ne '3') {
+        Set-ItemProperty -Path $SettingsKey -Name 'PreviousLayoutHotkey' -Value $layoutHotkey
+        Set-ItemProperty -Path $toggleKey -Name 'Layout Hotkey' -Value '3'
+        # Tell Windows to reread the hot keys (SPI_SETLANGTOGGLE), as Settings does.
+        Add-Type -Namespace MinuxKeySetup -Name User32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint param, System.IntPtr value, uint flags);'
+        [void][MinuxKeySetup.User32]::SystemParametersInfo(0x5B, 0, [IntPtr]::Zero, 2)
+    }
+    # An earlier version of this script switched the session back at sign-in through a
+    # `rundll32 minuxkey.dll,ActivateForSession` entry. The DLL no longer has that function.
+    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'MinuxKey' -ErrorAction SilentlyContinue
+    Write-Host 'MinuxKey is now your default keyboard, kept after sign-in, unlock and UAC prompts'
+    Write-Host '(each app window keeps its own keyboard). Windows'' Ctrl+Shift layout hot key is off.'
 }
 
 Write-Host ''

@@ -23,7 +23,6 @@ would orphan existing installs.
 | `DllCanUnloadNow` | `S_OK` when no objects or locks are alive. |
 | `DllRegisterServer` | Registers the COM class (its own path, `Apartment`), the profile (enabled), and the categories (data-model.md). Idempotent. Returns a failing `HRESULT` without leaving half the registration behind. |
 | `DllUnregisterServer` | Removes the categories, the profile and the COM class. Succeeds if they're already gone. |
-| `ActivateForSession` | `rundll32` entry point (`(HWND, HINSTANCE, LPSTR, int)`, arguments unused). Switches the whole sign-in session to MinuxKey (`ActivateProfile` with `TF_IPPMF_FORSESSION`). Run at sign-in only when the user chose MinuxKey as the default keyboard (research R10). Errors are ignored. |
 
 ## Behavior (spec FRs)
 
@@ -33,7 +32,7 @@ would orphan existing installs.
 | Deactivated | Commits any word. Removes the item and all sinks. Drops the session. |
 | Key down, MinuxKey on | `keymap::classify`, then `Session::handle`. Applies the actions in one edit session. `pfEaten = consumed`. |
 | Key down, MinuxKey off | Not eaten, except Ctrl/Shift tracking for the toggle. |
-| Ctrl+Shift tap | Commits the word. Flips on/off in the global compartment. Writes `Enabled`. Updates the icon. |
+| Ctrl+Shift tap (seen in `OnTestKeyDown`/`OnTestKeyUp` and in `OnKeyDown`/`OnKeyUp`, since Chromium apps skip the test calls; never eaten) | Commits the word. Flips on/off in the global compartment. Writes `Enabled`. Updates the icon. |
 | Focus moves (`OnSetFocus`) or the selection leaves the composition | `Session::commit`, applied. |
 | App ends the composition | `Session::cancel`. |
 | Password field | Windows doesn't activate input methods there; MinuxKey does nothing special. |

@@ -159,10 +159,12 @@ for now it is installed from source:
   or old `hòa`). They apply in every app and are remembered.
 - **If Ctrl+Shift switches keyboards instead**: turn off Windows' own Ctrl+Shift shortcut
   ([docs/windows/manual-test.md](docs/windows/manual-test.md) shows where).
-- **To start with MinuxKey after sign-in**: Windows starts with English, even when MinuxKey is
-  the default input method. Install with `scripts\windows\dev-install.ps1 -MakeDefault`: it
-  makes MinuxKey the default and adds a sign-in entry ("MinuxKey" in Task Manager → Startup apps)
-  that switches to it. `dev-uninstall.ps1` removes both.
+- **To stay on MinuxKey after sign-in, unlock and UAC prompts**: Windows switches every app to
+  English at those screens. Install with `scripts\windows\dev-install.ps1 -MakeDefault`, or set
+  both under Settings → Time & language → Typing → Advanced keyboard settings: *Override for
+  default input method* → MinuxKey, and *Let me use a different input method for each app
+  window* → on. With the second, each window keeps its own keyboard, and Windows' own
+  Ctrl+Shift shortcut must be off (the script does that too; see the line above).
 
 **Uninstall**: `scripts\windows\dev-uninstall.ps1` (administrator). Settings stay in
 `HKCU\Software\MinuxKey`; `reg delete HKCU\Software\MinuxKey /f` removes them.

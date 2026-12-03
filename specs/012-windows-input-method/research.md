@@ -128,12 +128,11 @@ Each app process loads the DLL built for its own architecture.
     ones.
   - It's built with the MSVC linker:
     `link /dll /noentry /machine:arm64x /defArm64Native:arm64.def /def:x64.def …`.
-  - The exports are the four COM entry points, plus the sign-in entry point (R10):
+  - The exports are the four COM entry points:
     - `DllGetClassObject`
     - `DllCanUnloadNow`
     - `DllRegisterServer`
     - `DllUnregisterServer`
-    - `ActivateForSession`
   - The `windows-2025` runner has the ARM64 and ARM64EC MSVC toolsets.
 - **Rust targets**:
   - `x86_64-pc-windows-msvc`
@@ -175,7 +174,15 @@ Each app process loads the DLL built for its own architecture.
     Vietnamese keyboard installed, Windows' own Ctrl+Shift layout switch acts first (as expected).
   - Where Windows' own Ctrl+Shift layout switch is enabled and the user has a second keyboard
     *in Vietnamese*, Windows may act first. The docs show how to turn that hotkey off (spec
-    Q1).
+    Q1). With *a different input method for each app window* on (R10), it acts first even with
+    MinuxKey as the only Vietnamese keyboard, so `-MakeDefault` turns it off too.
+  - **Chromium apps skip the test callbacks (device, 2026-12-03)**: Ctrl+Shift toggled in
+    Notepad but not in Chrome or the Claude app (Electron), with or without per-window input.
+    Most apps let TSF ask first (`OnTestKeyDown`/`OnTestKeyUp`), and MinuxKey only fed the
+    detector there; Chromium apps deliver keys straight to `OnKeyDown`/`OnKeyUp`. The detector
+    is now fed from all four callbacks (it only looks at which modifiers are held, so a change
+    seen twice fires once), and a non-modifier key in `OnKeyDown` cancels it, as in
+    `OnTestKeyDown`. Verified in Chrome after the change.
 - **Composition**: changes to the text happen inside an edit session
   (`ITfContext::RequestEditSession`, `TF_ES_SYNC | TF_ES_READWRITE`, from the key handler):
   - `ClientAction::SetMarked(s)` starts or updates an `ITfComposition` and sets its range's
@@ -299,19 +306,31 @@ Each app process loads the DLL built for its own architecture.
   MinuxKey. MinuxKey itself never changes this setting while running: it's the user's choice
   (Microsoft's IME guidance), and the DLL runs in every app. The developer script has the same
   option: `dev-install.ps1 -MakeDefault`.
-  - **Device finding (2026-12-03)**: the override alone wasn't enough. With it set (and even with
-    Vietnamese first in the language list) the session started on `ENG`: a sign-in watcher
-    logged English (`0409`) from the first second, before any app ran. The sign-in screen's
-    password field can't use an input method, so Windows switches to the plain keyboard there
-    and keeps it.
-  - **So the checkbox also adds a sign-in entry**: `HKCU\…\CurrentVersion\Run` value
-    `MinuxKey` = `rundll32.exe "<dir>\minuxkey.dll",ActivateForSession`. The export calls
-    `ITfInputProcessorProfileMgr::ActivateProfile` with `TF_IPPMF_FORSESSION`, which switches
-    every app of the session to MinuxKey (verified on the device). Nothing keeps running
-    afterwards. Uninstall removes the entry. Unticked: neither is written.
-  - **Rejected**: moving Vietnamese to the top of the user's language list (also not enough on
-    the device, and it changes which language apps and websites prefer); a resident program
-    that keeps switching back (MinuxKey would override the user's own choice).
+  - **Device finding (2026-12-03)**: the default alone isn't enough. Windows switches the whole
+    session to English at the sign-in screen, the lock screen and the UAC prompt (no input
+    method can run there) and keeps it. A sign-in watcher logged English from the first second,
+    and Win+L / unlock and a UAC prompt each went from VI to English.
+  - **So the checkbox also turns on** *Let me use a different input method for each app
+    window* (`Set-WinLanguageBarOption -UseLegacySwitchMode`). With it, each window keeps its
+    own keyboard and new windows start with the default: on the device, sign-in, unlock and a
+    UAC prompt all stayed on MinuxKey. The installer notes whether it turned the setting on
+    (`HKCU\Software\MinuxKey\TurnedOnPerWindowInput`), and uninstall turns it off only then.
+  - **And unassigns Windows' "Switch Keyboard Layout" hot key**: with per-window input on,
+    Windows' Ctrl+Shift took the key before MinuxKey's VI/EN toggle in every app (device). The
+    checkbox sets `HKCU\Keyboard Layout\Toggle\Layout Hotkey` to `3` (not assigned), notes the
+    old value in `HKCU\Software\MinuxKey\PreviousLayoutHotkey` (empty = Windows' default), and
+    calls `SystemParametersInfo(SPI_SETLANGTOGGLE)` so Windows rereads it; uninstall puts the
+    old value back.
+    Trade-off: choosing a keyboard in one window no longer changes the others (MinuxKey's VI/EN
+    mode still applies everywhere), so the checkbox text says so.
+  - **Rejected**:
+    - Moving Vietnamese to the top of the language list: not enough on the device, and it
+      changes which language apps and websites prefer.
+    - Switching the session back with `ActivateProfile(TF_IPPMF_FORSESSION)` from a `rundll32`
+      export, run by a sign-in entry and then a Task Scheduler task at sign-in and unlock: it
+      worked for those two, but nothing triggers after a UAC prompt, and a sign-in entry runs
+      ~35 s late.
+    - Having the DLL switch back by itself: it can't tell Windows' switch from the user's own.
 - **Unsigned (FR-016)**: SmartScreen shows "Windows protected your PC" until a download builds
   reputation. The release notes explain "More info → Run anyway" and point to the checksum and
   attestation.
