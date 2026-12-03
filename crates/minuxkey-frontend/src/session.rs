@@ -1,17 +1,18 @@
-//! Pure key routing between the macOS adapter and the engine (specs/005-…/contracts/session.md).
+//! Pure key routing between a platform adapter and the engine (specs/005-…/contracts/session.md;
+//! shared with Windows since 012).
 //!
 //! A [`Session`] belongs to one text field. The adapter describes each key press as a
 //! [`KeyInput`]; the session feeds it to `minuxkey_core::Engine` and answers with a [`Response`]:
 //! what to show or insert, and whether the app should still see the key. It knows no Vietnamese
 //! rule (constitution I): everything about letters comes from the engine.
 //!
-//! No `objc2` here, so this file compiles and is tested on every OS.
+//! No OS API here, so this file compiles and is tested on every OS.
 
 use minuxkey_core::{BACKSPACE, Config, Engine, KeyOutcome};
 
 /// One key press, as far as MinuxKey cares (data-model.md, "KeyInput").
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum KeyInput {
+pub enum KeyInput {
     /// An ASCII letter or digit typed without ⌘, ⌃ or ⌥. A letter already has its case. The
     /// engine decides whether it belongs to the word (a digit does in VNI, not in Telex).
     Char(char),
@@ -25,7 +26,7 @@ pub(crate) enum KeyInput {
 
 /// Something the adapter must do to the text field, in order.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum ClientAction {
+pub enum ClientAction {
     /// Show this text as the word being typed (underlined); `""` removes it.
     SetMarked(String),
     /// Commit this text into the document (it replaces the marked text).
@@ -34,18 +35,18 @@ pub(crate) enum ClientAction {
 
 /// The session's answer to one key (or to a commit).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct Response {
+pub struct Response {
     /// Actions to apply, in order.
-    pub(crate) actions: Vec<ClientAction>,
+    pub actions: Vec<ClientAction>,
     /// `true`: the app never sees the key. `false`: the app handles it after the actions.
-    pub(crate) consumed: bool,
+    pub consumed: bool,
     /// The Vietnamese/English mode must flip.
-    pub(crate) toggled: bool,
+    pub toggled: bool,
 }
 
 /// The word in progress in one text field.
 #[derive(Debug, Default)]
-pub(crate) struct Session {
+pub struct Session {
     engine: Engine,
     /// The settings `engine` was built with (feature 010).
     config: Config,
@@ -53,7 +54,7 @@ pub(crate) struct Session {
 
 impl Session {
     /// A session with an empty word and the engine's default settings (restore on, FR-010).
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Session {
             engine: Engine::new(),
             config: Config::default(),
@@ -62,7 +63,7 @@ impl Session {
 
     /// Handles one key. `enabled` is the global Vietnamese mode and `config` the current
     /// settings (feature 010). Each arm is one row of the key-handling table in data-model.md.
-    pub(crate) fn handle(&mut self, key: KeyInput, enabled: bool, config: Config) -> Response {
+    pub fn handle(&mut self, key: KeyInput, enabled: bool, config: Config) -> Response {
         match (key, enabled) {
             // ⌃⇧ works in both modes: finish the word, then flip the mode.
             (KeyInput::Toggle, _) => Response {
@@ -82,7 +83,7 @@ impl Session {
 
     /// Commits the word in progress (focus loss, deactivation), with the restore check.
     /// Not consumed: there is no key, or the key still goes to the app.
-    pub(crate) fn commit(&mut self) -> Response {
+    pub fn commit(&mut self) -> Response {
         let word = self.engine.commit();
         Response {
             // An empty word inserts nothing at all, not `Insert("")`.
@@ -96,7 +97,7 @@ impl Session {
     }
 
     /// Forgets the word in progress without committing it: the app discarded it.
-    pub(crate) fn cancel(&mut self) {
+    pub fn cancel(&mut self) {
         self.engine.reset();
     }
 

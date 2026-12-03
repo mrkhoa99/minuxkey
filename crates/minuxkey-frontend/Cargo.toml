@@ -1,0 +1,17 @@
+[package]
+name = "minuxkey-frontend"
+description = "OS-independent adapter logic shared by MinuxKey's macOS and Windows input methods"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+minuxkey-core = { path = "../minuxkey-core" }
+
+# The workspace lints: `unsafe` is forbidden here (constitution IV: only FFI crates may use it).
+[lints]
+workspace = true

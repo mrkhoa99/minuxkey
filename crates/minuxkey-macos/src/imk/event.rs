@@ -4,7 +4,7 @@
 use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType};
 
 use crate::keymap::{self, Modifiers};
-use crate::session::KeyInput;
+use minuxkey_frontend::session::KeyInput;
 
 /// The key press in `event`, or `None` if it isn't a key press (mouse, modifier-only, …).
 pub(super) fn key_input(event: &NSEvent) -> Option<KeyInput> {

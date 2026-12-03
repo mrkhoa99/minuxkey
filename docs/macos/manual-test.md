@@ -58,7 +58,8 @@ Open **Settings…** from MinuxKey's VI/EN icon. Reset to defaults before starti
 
 | # | Do | Expect | TextEdit | Safari | Terminal |
 |---|---|---|---|---|---|
-| S1 | Click the VI icon | menu: Turn Vietnamese Off (⌃⇧), **Settings…**, MinuxKey 0.1.0 | | n/a | n/a |
+| S1 | Click the VI icon | menu: Turn Vietnamese Off (⌃⇧), **Settings…**, **About MinuxKey…** | | n/a | n/a |
+| S1a | Choose **About MinuxKey…** | an alert titled `MinuxKey X.Y.Z` with "Made by Khoa Dinh Truong", the license and the project link, in front of other windows | | n/a | n/a |
 | S2 | Settings… twice (the second time while it is open, behind another window) | one Settings window, brought to the front; Telex and New selected | | n/a | n/a |
 | S3 | Telex, New: `hoaf␣` | `hoà ` | | | |
 | S4 | Telex, Old: `hoaf␣` | `hòa ` | | | |
@@ -83,7 +84,7 @@ Build it with `scripts/macos/package.sh --unsigned` (or use the signed one from 
 |---|---|---|
 | P0 | Open `MinuxKey-0.1.0.dmg` | a "MinuxKey 0.1.0" window with **Install MinuxKey.pkg** and **Read Me.txt**; the read-me's steps match the release notes |
 | P1 | With the source build installed and VNI chosen in Settings, open the `.pkg` (from the disk image) | no administrator password asked; never asks for Accessibility, Input Monitoring or network; "The installation was successful" |
-| P2 | After P1: `ls ~/Library/Input\ Methods`; Input Sources; the VI/EN menu; Settings | one `MinuxKey.app`; one MinuxKey listed, still enabled; MinuxKey 0.1.0; still VNI |
+| P2 | After P1: `ls ~/Library/Input\ Methods`; Input Sources; the VI/EN menu; Settings | one `MinuxKey.app`; one MinuxKey listed, still enabled; About shows 0.1.0; still VNI |
 | P3 | Open the same `.pkg` again | installs again, nothing duplicated |
 | P4 | Signed release only: download the `.dmg` and the `.pkg` from the release page and open them | no Gatekeeper warning for either; `spctl --assess --type install -vv` on the `.pkg` and `spctl --assess --type open --context context:primary-signature -vv` on the `.dmg` say `Notarized Developer ID` |
 | P5 | `scripts/macos/uninstall.sh` (or the release-notes commands), then remove the Input Sources entry | no MinuxKey in Input Sources, `~/Library/Input Methods` or `pkgutil --volume ~ --pkgs`; other input sources still work |
@@ -99,9 +100,9 @@ your daily account can confuse its Input Sources list). Before the first signed 
 
 | # | Do | Expect |
 |---|---|---|
-| H1 | `brew install --cask mrkhoa99/tap/minuxkey`; add MinuxKey in Input Sources; type `tieengs` in TextEdit | no password; caveats show the Input Sources step; signed release: no "downloaded from the Internet" prompt when MinuxKey first runs (0.1.0 still asked once; research R15); `tiếng`; the menu shows the cask's version |
+| H1 | `brew install --cask mrkhoa99/tap/minuxkey`; add MinuxKey in Input Sources; type `tieengs` in TextEdit | no password; caveats show the Input Sources step; signed release: no "downloaded from the Internet" prompt when MinuxKey first runs (0.1.0 still asked once; research R15); `tiếng`; About MinuxKey… shows the cask's version |
 | H2 | With the `.pkg` install present: the same command, then again with `--force` | first: "there is already an Input Method"; with `--force`: installed, settings unchanged |
-| H3 | With version N from Homebrew and VNI + old style chosen: release N+1, then `brew upgrade` | without logging out, the menu shows N+1; still VNI + old style; MinuxKey still in Input Sources |
+| H3 | With version N from Homebrew and VNI + old style chosen: release N+1, then `brew upgrade` | without logging out, About MinuxKey… shows N+1; still VNI + old style; MinuxKey still in Input Sources |
 | H4 | `brew uninstall --cask minuxkey` while MinuxKey is selected | MinuxKey stops, macOS switches to another source; no `MinuxKey.app` in `~/Library/Input Methods`; `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` still shows the settings |
 | H5 | Reinstall, then `brew uninstall --zap --cask minuxkey` | settings gone (`defaults read …` fails) |
 | H6 | A release run without `HOMEBREW_TAP_TOKEN`, then `scripts/release/update-tap.sh vX.Y.Z` by hand, twice | the run fails at the tap step but the release and its six files are published; the script updates the tap, the second run prints "tap already at X.Y.Z" |
@@ -125,7 +126,7 @@ Results for v0.1.0 (2026-12-03):
   MinuxKey asks for the caret after the word, as Apple's Terminal and TextEdit show; iTerm
   places its own cursor while a word is underlined. The text is correct, and the cursor is
   back to normal once the word ends (reported 2026-12-02). Avoiding it would need inserting
-  directly instead of underlining, roadmap 014.
+  directly instead of underlining, roadmap 015.
 
 ## Results
 

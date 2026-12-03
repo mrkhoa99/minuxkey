@@ -159,5 +159,5 @@ Task: "T006 Wire tones into the engine"
 ## Notes
 
 - Total: **14 tasks**, within the budget.
-- Do not build the "which vowel group" setting (roadmap 014), old-style placement (009), cancel (003) or restore (004).
+- Do not build the "which vowel group" setting (roadmap 015), old-style placement (009), cancel (003) or restore (004).
 - Real-word examples are test data: walk each one through the data-model rules before adding it.

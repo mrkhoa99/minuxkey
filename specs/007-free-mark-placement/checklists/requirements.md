@@ -33,6 +33,6 @@
 
 - No clarification needed: the roadmap entry, the dogfooding report and the maintainer's saved
   preference (Unikey-style free placement) settle the scope. Defaults: free placement always on
-  (a setting is roadmap 014); `d` only marks the initial `d`.
+  (a setting is roadmap 015); `d` only marks the initial `d`.
 - The description's `cuawr → của` was corrected to `cửa` (spec input note, ROADMAP).
 - Known limit, accepted as in 004: English words that become valid Vietnamese (`did` → `đi`).

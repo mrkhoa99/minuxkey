@@ -148,6 +148,63 @@ jobs:
             > "$RUNNER_TEMP/Casks/minuxkey.rb"
           brew style "$RUNNER_TEMP/Casks/minuxkey.rb"
 
+  # The Windows input method (spec: specs/012-windows-input-method, research R12). The `lint` and
+  # `test` jobs above already cover it on x64 (native); this job adds the two other Windows
+  # targets, and a smoke test of the COM/TSF registration that `regsvr32` runs: register the
+  # 64-bit and 32-bit DLLs, check that Windows lists MinuxKey's Vietnamese profile, unregister,
+  # check that it is gone. (GitHub's runners run as administrators, which registration needs.)
+  windows:
+    name: windows (32-bit, ARM64, registration)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc
+      - name: clippy (32-bit and ARM64)
+        run: |
+          cargo clippy -p minuxkey-windows --all-targets --target i686-pc-windows-msvc -- -D warnings
+          cargo clippy -p minuxkey-windows --all-targets --target aarch64-pc-windows-msvc -- -D warnings
+      - name: build (64-bit, 32-bit, ARM64)
+        run: |
+          cargo build -p minuxkey-windows --release --locked
+          cargo build -p minuxkey-windows --release --locked --target i686-pc-windows-msvc
+          cargo build -p minuxkey-windows --release --locked --target aarch64-pc-windows-msvc
+      - name: register, check, unregister
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # regsvr32 reports failure only through its exit code (with /s, no dialog).
+          function Invoke-Regsvr32([string]$exe, [string]$arguments) {
+            $process = Start-Process $exe -ArgumentList $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "$exe $arguments failed with exit code $($process.ExitCode)" }
+          }
+          function Test-Profile([int]$expected) {
+            cargo run -p minuxkey-windows --release --locked --example check-profile
+            if ($LASTEXITCODE -ne $expected) { throw "check-profile: expected exit code $expected, got $LASTEXITCODE" }
+          }
+          $x64 = Join-Path $PWD 'target\release\minuxkey.dll'
+          $x86 = Join-Path $PWD 'target\i686-pc-windows-msvc\release\minuxkey.dll'
+          $regsvr64 = Join-Path $env:WINDIR 'System32\regsvr32.exe'
+          $regsvr32 = Join-Path $env:WINDIR 'SysWOW64\regsvr32.exe'
+          Invoke-Regsvr32 $regsvr64 "/s `"$x64`""
+          Test-Profile 0
+          Invoke-Regsvr32 $regsvr32 "/s `"$x86`""
+          Test-Profile 0
+          Invoke-Regsvr32 $regsvr32 "/u /s `"$x86`""
+          Invoke-Regsvr32 $regsvr64 "/u /s `"$x64`""
+          Test-Profile 1
+          # The last check *expects* exit code 1; GitHub's PowerShell wrapper would report that as
+          # this step's result, so end with success explicitly.
+          exit 0
+      # Only when the step above failed: what registration actually wrote, to see why.
+      - name: show the registration (on failure)
+        if: failure()
+        shell: pwsh
+        run: |
+          reg query "HKLM\SOFTWARE\Classes\CLSID\{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}" /s
+          reg query "HKLM\SOFTWARE\Microsoft\CTF\TIP\{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}" /s
+          exit 0
+
   # The one overall result to require before merging (FR-007). It runs even when other jobs
   # failed (`if: always()`) and passes only if *every* job it needs is exactly `success`.
   # The `macos` job is deliberately not in `needs` (see above).
@@ -156,7 +213,7 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
-    needs: [format, dependencies, lint, test, msrv, cask]
+    needs: [format, dependencies, lint, test, msrv, cask, windows]
     if: always()
     steps:
       - name: all checks passed
