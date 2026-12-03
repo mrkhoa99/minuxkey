@@ -107,6 +107,8 @@ menu in the menu bar. MinuxKey adds its own **VI**/**EN** icon to the menu bar.
 
 **Or with Homebrew**: `brew install --cask mrkhoa99/tap/minuxkey` (the same signed app, from
 the maintainer's own tap), then the same Input Sources step, which Homebrew prints for you.
+(MinuxKey 0.1.0 from Homebrew asks once, the first time it runs, whether to open "an app
+downloaded from the Internet": choose **Open**. Later versions check the app and don't ask.)
 `brew upgrade` updates it. Pick one route: if you installed from the `.pkg` before, Homebrew
 stops with "there is already an Input Method"; add `--force` to let Homebrew take over (your
 settings are kept).

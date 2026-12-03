@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-02
 
-**Status**: Implemented (first tap update with the next release)
+**Status**: Released in v0.1.0 (2026-12-03)
 
 **Input**: User description: "for 011 Homebrew cask: Mac users can install MinuxKey with Homebrew: `brew install --cask mrkhoa99/tap/minuxkey`, update it with `brew upgrade`, and remove it with `brew uninstall --cask minuxkey` (`--zap` also removes its settings). The cask lives in the maintainer's own tap, a new public repository mrkhoa99/homebrew-tap (not the official homebrew-cask list yet). Each release additionally attaches a Developer ID–signed, notarized and stapled MinuxKey-<version>.zip of the app (alongside the existing .dmg and .pkg), which the cask installs into the user's ~/Library/Input Methods with no administrator password; an upgrade restarts MinuxKey so the new version is used, and the user's settings are kept. When a version tag is released, the release workflow updates the cask's version and checksum in the tap automatically, using a fine-grained token limited to the tap repository kept as a secret in the release environment; a failed tap update must not unpublish the release. The first-install step of adding MinuxKey in Input Sources stays manual and the cask's caveats tell the user how. README and release notes document the Homebrew route. The roadmap is renumbered: 011 Homebrew cask, 012 Windows, 013 Linux, 014 more settings. Out of scope: submitting to the official homebrew-cask repository, a Homebrew formula building from source, Windows/Linux packaging."
 
@@ -27,7 +27,7 @@ following them, Vietnamese typing works exactly as with the `.pkg` install.
 
 1. **Given** a Mac (macOS 13+) with Homebrew and no MinuxKey, **When** the user runs
    `brew install --cask mrkhoa99/tap/minuxkey`, **Then** MinuxKey is installed for that user
-   only, no administrator password is asked, and no Gatekeeper warning appears when it runs.
+   only, no administrator password is asked, and no Gatekeeper warning appears when it runs. *(v0.1.0: not met. macOS showed its one-time "downloaded from the Internet" confirmation (research R7). Fixed for the next release: the cask checks the app and clears the mark, R15.)*
 2. **Given** the install just finished, **When** the user reads Homebrew's output, **Then** it
    tells them how to add MinuxKey in System Settings → Keyboard → Text Input → Input Sources
    (and to log out and back in if it isn't listed).
@@ -189,7 +189,8 @@ app archive, the tap's cask names the new version and the archive's checksum, an
 - **SC-001**: A Homebrew user goes from nothing to typing Vietnamese in under 3 minutes: one
   command, plus the Input Sources step.
 - **SC-002**: Install, upgrade and uninstall show zero password prompts and zero Gatekeeper
-  warnings.
+  warnings. *(v0.1.0: zero password prompts, but one first-run "downloaded from the Internet"
+  confirmation, research R7; removed from the next release, research R15.)*
 - **SC-003**: Within 30 minutes of pushing a version tag, with no manual step, `brew upgrade`
   offers the new version.
 - **SC-004**: After upgrade, 100% of settings (on/off, input method, tone style) are kept, and

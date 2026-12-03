@@ -33,6 +33,7 @@ The template is `packaging/homebrew/minuxkey.rb.in`. The rendered copy is the ta
 | `livecheck` | GitHub latest release |
 | `depends_on` | `macos: :ventura` (13 or later) |
 | `input_method` | `"MinuxKey.app"` → `~/Library/Input Methods/MinuxKey.app` |
+| `preflight_steps` | on the staged app: `codesign` (Developer ID of team `X4QPH78765`, unmodified), `xcrun stapler validate` (network allowed), then `xattr -dr com.apple.quarantine`; any failure stops the install (research R15) |
 | `postflight_steps` | `terminate_process "minuxkey-macos"` (the new version starts at next use) |
 | `uninstall` | `signal: [["TERM", "io.github.mrkhoa99.inputmethod.MinuxKey"]]` |
 | `zap` | `trash: "~/Library/Preferences/io.github.mrkhoa99.inputmethod.MinuxKey.plist"` |

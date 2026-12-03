@@ -79,3 +79,36 @@ with the first signed release.
 **Rust concepts**: none new. This feature is packaging around the existing app. The one Rust
 link is `Cargo.toml`'s `version`, which `render-cask.sh`'s CI check reads, so the version in the
 menu, the installer, the `.zip` and the cask all come from one place.
+
+## The first release: v0.1.0 (2026-12-03)
+
+Setting up signing and cutting the first tag surfaced four things that no test could have:
+
+- **Only the Account Holder can create a Developer ID Installer certificate.** Xcode showed the
+  role as Admin and refused. The way around it keeps the private key on the Mac: make a
+  *certificate signing request* in Certificate Assistant, upload it on developer.apple.com,
+  and double-click the `.cer` that comes back. A Developer ID certificate's key and certificate
+  must sit in the **same** keychain (here, login) for Keychain Access to export them as a `.p12`.
+- **A wrong secret only shows up when the step runs.** GitHub never shows a secret's value, so a
+  mis-pasted Issuer ID surfaced as `notarytool`'s "must be a valid UUID". Rerunning just the
+  failed job was enough; the tag stayed the same.
+- **Anonymous GitHub API calls from CI run out.** `brew audit --online` failed with "API rate
+  limit exceeded" because a shared runner had used up the 60 anonymous requests an hour. The
+  release stayed published (as designed), the tap was updated by hand with `update-tap.sh`, and
+  the workflow now gives Homebrew the job's read-only token (research R14).
+- **Crates can be yanked under you.** A day after merging, `cargo deny` failed because
+  `pin-project-lite 0.2.18` had been withdrawn from crates.io. `cargo update -p <crate>` moves
+  just that one crate in `Cargo.lock` to a version that isn't yanked.
+
+Then the open risk (R7) was checked on an Intel Mac new to MinuxKey. The Homebrew install worked,
+but the first run showed macOS's "downloaded from the Internet" confirmation. Notarization
+stops macOS from *blocking* an app; it doesn't skip that one-time question for a quarantined
+download. Homebrew quarantines on purpose: the mark makes macOS check the app on first launch.
+
+The fix keeps that check but runs it in the cask, before installing: `codesign` confirms the app
+is signed by *this* developer's Developer ID and unmodified, and `stapler` confirms Apple's
+notarization ticket. Only if both pass does the cask remove the mark, and then there's nothing
+left for macOS to ask. Homebrew runs cask steps in a sandbox, which taught two things: `spctl`
+(the usual Gatekeeper check) can't run there at all, and a step that needs the network must say
+so (`network_access: true`), or it fails with a confusing "host unknown" (exit 68). Research R15
+has the details.

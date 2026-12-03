@@ -22,6 +22,29 @@ cask "minuxkey" do
   # Moved into ~/Library/Input Methods: per user, no administrator password (research R1).
   input_method "MinuxKey.app"
 
+  # Homebrew marks downloads as quarantined, so macOS would ask "downloaded from the Internet,
+  # open?" when the system first runs MinuxKey (research R7). Instead, check the app ourselves
+  # and only then clear the mark (research R15). Each check that fails stops the install:
+  # 1. signed with a Developer ID certificate of the MinuxKey developer's team, unmodified;
+  # 2. Apple's notarization ticket is stapled to it.
+  preflight_steps do
+    run "/usr/bin/codesign",
+        args: [
+          "--verify", "--deep", "--strict",
+          "-R=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] " \
+          "and certificate leaf[subject.OU] = \"X4QPH78765\"",
+          "{{staged_path}}/MinuxKey.app"
+        ]
+    # stapler asks Apple whether the ticket is still valid (not revoked), so it needs the network.
+    run "/usr/bin/xcrun",
+        args:           ["stapler", "validate", "-q", "{{staged_path}}/MinuxKey.app"],
+        network_access: true
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{staged_path}}/MinuxKey.app"],
+        writable_paths: ["MinuxKey.app"],
+        base:           :staged_path
+  end
+
   # After an upgrade the old version may still be running; stop it so macOS starts the new one
   # the next time it needs the input method (research R4).
   postflight_steps do
