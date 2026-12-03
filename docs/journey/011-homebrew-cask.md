@@ -100,5 +100,9 @@ Setting up signing and cutting the first tag surfaced four things that no test c
   `pin-project-lite 0.2.18` had been withdrawn from crates.io. `cargo update -p <crate>` moves
   just that one crate in `Cargo.lock` to a version that isn't yanked.
 
-Then the open risk (R7) was checked: on an Intel Mac new to MinuxKey, the Homebrew install ran
-with no Gatekeeper prompt and typing worked, so README now leads with Homebrew.
+Then the open risk (R7) was checked on an Intel Mac new to MinuxKey. The Homebrew install worked,
+but the first run showed macOS's "downloaded from the Internet" confirmation. Notarization
+stops macOS from *blocking* an app; it doesn't skip that one-time question for a quarantined
+download. Homebrew quarantines on purpose, so the fix is to tell users (cask caveats, README),
+not to strip the flag. The `.dmg`/`.pkg` stays the first route in README because Installer
+doesn't quarantine and so never asks.

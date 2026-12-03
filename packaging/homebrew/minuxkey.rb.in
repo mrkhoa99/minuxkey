@@ -37,6 +37,8 @@ cask "minuxkey" do
     To type Vietnamese, add MinuxKey once in:
       System Settings → Keyboard → Text Input → Input Sources → Edit… → + → Vietnamese → MinuxKey
     If MinuxKey isn't listed there, log out and back in once.
+    The first time MinuxKey runs, macOS asks whether to open an app downloaded from the
+    Internet: choose Open (Apple has checked it; this happens once).
     After uninstalling, remove MinuxKey from that list too (select it, click −).
   EOS
 end

@@ -95,26 +95,23 @@ Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MinuxKey runs as a real macOS input method (macOS 13+, Apple silicon and Intel).
 
-**Install with Homebrew**:
-
-```bash
-brew install --cask mrkhoa99/tap/minuxkey
-```
-
-**Or without Homebrew**: download `MinuxKey-<version>.dmg` from the
+**Install**: download `MinuxKey-<version>.dmg` from the
 [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest), open it and
-double-click **Install MinuxKey.pkg** (the bare `.pkg` is there too).
-
-Either way you get the same app, signed and notarized by Apple, installed for you only (no
-administrator password). Each release also carries a GitHub build attestation proving it was
-built from this repository (`gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey`;
-the release notes show every check). Then, once: System Settings → Keyboard → Text Input → Input
+double-click **Install MinuxKey.pkg** (the bare `.pkg` is there too). Both are signed and
+notarized by Apple, and each release carries a GitHub build attestation proving it was built
+from this repository (`gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey`;
+the release notes show every check). MinuxKey installs for you only (no administrator
+password), and the release notes explain each step. Then, once: System Settings → Keyboard → Text Input → Input
 Sources → Edit… → **+** → Vietnamese → **MinuxKey** → Add, and pick **MinuxKey** in the input
-menu in the menu bar (Homebrew prints this step for you). MinuxKey adds its own **VI**/**EN**
-icon to the menu bar.
+menu in the menu bar. MinuxKey adds its own **VI**/**EN** icon to the menu bar.
 
-Pick one route: if you installed from the `.pkg` before, Homebrew stops with "there is already
-an Input Method"; add `--force` to let Homebrew take over (your settings are kept).
+**Or with Homebrew**: `brew install --cask mrkhoa99/tap/minuxkey` (the same signed app, from
+the maintainer's own tap), then the same Input Sources step, which Homebrew prints for you.
+The first time MinuxKey runs, macOS asks once whether to open "an app downloaded from the
+Internet" (Homebrew marks its downloads that way; Apple has checked this one): choose **Open**.
+`brew upgrade` updates it. Pick one route: if you installed from the `.pkg` before, Homebrew
+stops with "there is already an Input Method"; add `--force` to let Homebrew take over (your
+settings are kept).
 
 **Use**: type Telex (or VNI) in any app. The word you're typing is underlined until it's finished.
 Press and release **⌃⇧** (Control+Shift, no other key), or choose "Turn Vietnamese Off" in the

@@ -99,7 +99,7 @@ your daily account can confuse its Input Sources list). Before the first signed 
 
 | # | Do | Expect |
 |---|---|---|
-| H1 | `brew install --cask mrkhoa99/tap/minuxkey`; add MinuxKey in Input Sources; type `tieengs` in TextEdit | no password; caveats show the Input Sources step; signed release: no Gatekeeper prompt when MinuxKey first runs; `tiếng`; the menu shows the cask's version |
+| H1 | `brew install --cask mrkhoa99/tap/minuxkey`; add MinuxKey in Input Sources; type `tieengs` in TextEdit | no password; caveats show the Input Sources step; signed release: one "downloaded from the Internet" confirmation when MinuxKey first runs (choose Open), nothing blocked; `tiếng`; the menu shows the cask's version |
 | H2 | With the `.pkg` install present: the same command, then again with `--force` | first: "there is already an Input Method"; with `--force`: installed, settings unchanged |
 | H3 | With version N from Homebrew and VNI + old style chosen: release N+1, then `brew upgrade` | without logging out, the menu shows N+1; still VNI + old style; MinuxKey still in Input Sources |
 | H4 | `brew uninstall --cask minuxkey` while MinuxKey is selected | MinuxKey stops, macOS switches to another source; no `MinuxKey.app` in `~/Library/Input Methods`; `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` still shows the settings |
@@ -107,13 +107,13 @@ your daily account can confuse its Input Sources list). Before the first signed 
 | H6 | A release run without `HOMEBREW_TAP_TOKEN`, then `scripts/release/update-tap.sh vX.Y.Z` by hand, twice | the run fails at the tap step but the release and its six files are published; the script updates the tap, the second run prints "tap already at X.Y.Z" |
 
 Results for v0.1.0 (2026-12-03):
-- **H1 passed** on an Intel Mac new to MinuxKey: no password, no Gatekeeper prompt, Telex typing
-  works.
+- **H1 passed** on an Intel Mac new to MinuxKey: no password; macOS showed the one-time
+  "downloaded from the Internet" confirmation (research R7); after Open, Telex typing works.
 - **H2, first half, seen** in the maintainer's daily account (an earlier copy was present):
   "It seems there is already an Input Method at …", nothing changed.
 - **H6, in effect**: the tap step failed for a different reason (GitHub API rate limit, research
   R14), the release stayed published, and `update-tap.sh v0.1.0` by hand updated the tap.
-- H3–H5 still to run (H3 needs the next release).
+- H3–H5 still to run (H3 needs the next release; also note whether the confirmation comes back after the upgrade).
 
 ## Known macOS behavior (not bugs)
 

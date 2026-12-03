@@ -104,9 +104,19 @@ through `brew style` (2026-12-02).
     the cask. Homebrew no longer offers `--no-quarantine` for that reason.
   - Until checked, README presents Homebrew next to the `.dmg`, not instead of it.
 - **Result (v0.1.0, 2026-12-03)**: on an Intel Mac that had never had MinuxKey,
-  `brew install --cask mrkhoa99/tap/minuxkey` installed it, MinuxKey was added in Input Sources,
-  and it ran with **no Gatekeeper prompt**; Telex typing worked. The risk is closed, and README
-  now offers Homebrew as the first install route.
+  `brew install --cask mrkhoa99/tap/minuxkey` installed it. When MinuxKey first ran, macOS showed
+  its one-time **"downloaded from the Internet" confirmation**; after Open, Telex typing worked.
+  Nothing was *blocked*: that is what notarization prevents. The confirmation itself is what
+  macOS shows for every quarantined app on first launch, notarized or not, and the `.pkg` route
+  avoids it only because Installer doesn't quarantine what it installs.
+- **Decision after the result**:
+  - Accept it and say so: the cask's caveats, README and release notes tell Homebrew users to
+    choose Open. We do **not** strip the quarantine flag in the cask (R7's original decision;
+    Homebrew deliberately removed `--no-quarantine`).
+  - README keeps the `.dmg`/`.pkg` as the first route (no prompt) and Homebrew as the
+    alternative.
+  - Still open: whether the prompt comes back after `brew upgrade` (a new quarantined copy).
+    Checked with manual row H3 on the next release.
 
 ## R8 — Keeping the cask in the main repository, rendering it into the tap
 
