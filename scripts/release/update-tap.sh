@@ -58,6 +58,12 @@ fi
 
 # 2. The tap checkout: given, or cloned now with your `gh` login.
 export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1
+# `brew audit --online` calls the GitHub API, which allows only 60 anonymous requests an hour
+# per IP address (shared by everyone on a CI runner). Give it your `gh` login when none is set.
+if [[ -z "${HOMEBREW_GITHUB_API_TOKEN:-}" ]] && command -v gh > /dev/null; then
+    HOMEBREW_GITHUB_API_TOKEN="$(gh auth token 2> /dev/null || true)"
+    export HOMEBREW_GITHUB_API_TOKEN
+fi
 cleanup() {
     brew untrust --cask "$check_tap/minuxkey" > /dev/null 2>&1 || true
     brew untap "$check_tap" > /dev/null 2>&1 || true
