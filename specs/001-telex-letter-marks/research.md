@@ -56,7 +56,7 @@ Each decision has a **Rust concept** note, since this project is also a Rust lea
   serves tests and the CLI. A separate `transform_word` was dropped because it would be
   identical (found by /speckit-analyze A1).
 - **Rationale**: This matches how OS IME APIs work: show "preedit" text while composing, then
-  commit it at a boundary. Features 005, 012 and 013 can map it straight onto InputMethodKit, TSF, and
+  commit it at a boundary. Features 005, 012 and 014 can map it straight onto InputMethodKit, TSF, and
   IBus. Word boundary = any `char` that is not ASCII alphabetic (FR-005, FR-007).
 - **Alternatives considered**: Returning a full "edit script" (delete N, insert S). Deferred:
   frontends may need it later, and it can be derived from preedit before/after.

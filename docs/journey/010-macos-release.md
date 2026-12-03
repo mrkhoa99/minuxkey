@@ -105,7 +105,7 @@ macOS release concepts:
 Trying the build turned up three things:
 1. **iTerm draws its cursor at the start of the underlined word.** MinuxKey asks for the caret
    after the word (TextEdit and Terminal show it there), so it's iTerm's choice. Recorded under
-   "Known macOS behavior"; a per-app "insert directly" option went into roadmap 014.
+   "Known macOS behavior"; a per-app "insert directly" option went into roadmap 015.
 2. **MinuxKey's icon stayed in the menu bar with other input sources selected** (a 005 bug).
    The first fix followed `activateServer:`/`deactivateServer:`, and the maintainer found the
    icon then vanished whenever no text field had focus: those calls follow *focus*, not the

@@ -124,7 +124,7 @@ The tap repository (`mrkhoa99/homebrew-tap`, created by the maintainer) receives
 `CONTRIBUTING.md`'s setup steps.
 
 **Structure Decision**: `packaging/homebrew/` is a new top-level folder for distribution
-metadata that isn't part of a crate. Windows and Linux packaging (012, 013) can sit beside it.
+metadata that isn't part of a crate. Windows and Linux packaging (013, 014) can sit beside it.
 The scripts go into the existing `scripts/release/`, next to `check-version.sh`.
 
 ## Complexity Tracking

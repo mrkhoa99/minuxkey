@@ -1,10 +1,12 @@
-# Feature Specification: Windows Input Method and Installer
+# Feature Specification: Windows Input Method
 
 **Feature Branch**: `012-windows-input-method`
 
 **Created**: 2026-12-03
 
 **Status**: Draft
+
+**Scope (split at `/speckit-tasks`, 2026-12-03)**: this feature delivers **User Stories 1–3** (typing, on/off, settings) with a developer install. **User Stories 4–5** (installer, release) and FR-013–FR-016, SC-002, SC-004 and SC-005 move to **013 Windows installer and release**; they stay below, marked *→ 013*, as that feature's starting point (research R14).
 
 **Input**: User description: "012 Windows input method and installer: Windows users can type Vietnamese with MinuxKey in any app (Notepad, Word, browsers), using the same shared engine as macOS: Telex and VNI, free mark placement, Backspace, restoring English words, new/old tone style. It is a real Windows text input processor (Text Services Framework) for Windows 10 and 11, on x64 and ARM64, that shows the word being composed underlined until it's finished. Users switch Vietnamese on and off with a keyboard shortcut and see the current mode (VI/EN) in the taskbar's input indicator. Input method and tone style can be chosen and are remembered (a minimal settings surface is enough; the full settings window stays in 014). Each version tag also publishes a Windows installer on the same GitHub release as the macOS files, with checksums and build attestations; it installs for the current user if possible, registers MinuxKey as a Vietnamese keyboard, and uninstalls cleanly from Settings → Apps. MinuxKey never logs, stores or sends typed text and never connects to the network; Windows turns input methods off in password fields. The maintainer tests on a Windows laptop; CI builds and tests both architectures. Out of scope: Windows code signing beyond what's free and available now (an unsigned installer shows a SmartScreen warning, documented), Microsoft Store, winget, Linux."
 
@@ -99,7 +101,7 @@ or `hoa2` (VNI) → `hòa`; restart Windows; the choices are still set.
 
 ---
 
-### User Story 4 - Download, install, update and uninstall (Priority: P2)
+### User Story 4 - Download, install, update and uninstall (Priority: P2) → 013
 
 A user downloads the Windows installer from the project's GitHub release page (the same release
 as the macOS files), runs it, and MinuxKey is added as a Vietnamese keyboard. A newer installer
@@ -134,7 +136,7 @@ Settings → Apps; afterwards no MinuxKey keyboard remains.
 
 ---
 
-### User Story 5 - Publish the Windows installer from a version tag (Priority: P3)
+### User Story 5 - Publish the Windows installer from a version tag (Priority: P3) → 013
 
 When the maintainer pushes a version tag, the existing release workflow also builds the Windows
 installer for x64 and ARM64 and attaches it to the same GitHub release, with a checksum file and
@@ -213,20 +215,20 @@ macOS files plus the Windows installer(s), each with a `.sha256`, and
   requests (constitution IV). It stores only: on/off, input method, tone style.
 - **FR-012**: Restore (004) and free mark placement (007) MUST be on, as on macOS; making them
   switchable is roadmap 014.
-- **FR-013**: An installer MUST add MinuxKey as a Vietnamese keyboard without any manual
+- **FR-013** *(→ 013)*: An installer MUST add MinuxKey as a Vietnamese keyboard without any manual
   registration step, asking for administrator approval only if Windows requires it for an input
   method; installing a newer version MUST replace the old one and keep the settings.
-- **FR-014**: MinuxKey MUST be removable from Settings → Apps, removing its files and its
+- **FR-014** *(→ 013)*: MinuxKey MUST be removable from Settings → Apps, removing its files and its
   keyboard registration. The documentation says how to also remove the settings.
-- **FR-015**: Each version tag MUST publish the Windows installer(s) on the same GitHub release
+- **FR-015** *(→ 013)*: Each version tag MUST publish the Windows installer(s) on the same GitHub release
   as the macOS files, each with a SHA-256 checksum file and a build attestation, built from the
   tagged source by the release workflow. If any build fails, nothing is published.
-- **FR-016**: The installer is not code-signed in this feature. The release notes MUST explain
+- **FR-016** *(→ 013)*: The installer is not code-signed in this feature. The release notes MUST explain
   the resulting SmartScreen warning and how to verify the download (checksum, attestation).
 - **FR-017**: CI MUST build the Windows input method for x64, ARM64 and x86 (32-bit) on every pull request and
   run its automated tests.
 - **FR-018**: The repository MUST document how to build and install a developer build on
-  Windows, and a Windows manual test checklist (Notepad, Word or WordPad, a browser, a terminal,
+  Windows (a script that registers the DLLs, needing administrator approval), and a Windows manual test checklist (Notepad, Word or WordPad, a browser, a terminal,
   a password field), as for macOS (constitution II).
 
 ### Key Entities
@@ -245,13 +247,13 @@ macOS files plus the Windows installer(s), each with a `.sha256`, and
 - **SC-001**: On Windows 10 and 11 (x64 and ARM64), the 005/008/009 manual test words produce the
   same text as on macOS in Notepad, Word or WordPad, and a browser, with zero lost or duplicated
   characters.
-- **SC-002**: A user who has never used MinuxKey goes from the release page to typing Vietnamese
+- **SC-002** *(→ 013)*: A user who has never used MinuxKey goes from the release page to typing Vietnamese
   in Notepad in under 5 minutes, following the release notes.
 - **SC-003**: Typing feels instant: no visible delay between a key press and the text appearing,
   including at 10+ keys per second.
-- **SC-004**: After uninstalling from Settings → Apps, no MinuxKey keyboard, file or program entry
+- **SC-004** *(→ 013)*: After uninstalling from Settings → Apps, no MinuxKey keyboard, file or program entry
   remains (settings excepted, as documented).
-- **SC-005**: A version tag produces the macOS and Windows files together on one release, and
+- **SC-005** *(→ 013)*: A version tag produces the macOS and Windows files together on one release, and
   every file passes its checksum and attestation check.
 
 ## Assumptions

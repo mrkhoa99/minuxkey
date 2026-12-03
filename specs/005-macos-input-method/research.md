@@ -100,7 +100,7 @@ difference is recorded in the journey.
   time the toggle is meaningful. No `CGEventTap` and no Accessibility permission.
 - **Clash check**: ⌃⇧Space isn't a default macOS shortcut (⌃Space and ⌃⌥Space switch input
   sources; ⌃⌘Space is the character viewer). An app that binds ⌃⇧Space itself loses it while
-  MinuxKey is active. Accepted trade-off; changing the shortcut is roadmap 014.
+  MinuxKey is active. Accepted trade-off; changing the shortcut is roadmap 015.
 
 ## R7 — Testable `Session`, compiled on every OS
 
