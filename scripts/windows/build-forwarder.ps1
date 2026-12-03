@@ -56,9 +56,10 @@ try {
         # The forwarder has no code, but the linker wants one (empty) object file per half.
         Invoke-Tool cl.exe @('/nologo', '/c', '/Foempty_arm64.obj', 'empty.cpp')
         Invoke-Tool cl.exe @('/nologo', '/c', '/arm64EC', '/Foempty_x64.obj', 'empty.cpp')
-        # Import libraries for the two DLLs the exports forward to.
-        Invoke-Tool link.exe @('/nologo', '/lib', '/machine:x64', '/def:minuxkey_x64.def', '/out:minuxkey_x64.lib')
-        Invoke-Tool link.exe @('/nologo', '/lib', '/machine:arm64', '/def:minuxkey_arm64.def', '/out:minuxkey_arm64.lib')
+        # Import libraries for the two DLLs the exports forward to. (`/lib` must be link's first
+        # argument, or link ignores it and tries to build a DLL.)
+        Invoke-Tool link.exe @('/lib', '/nologo', '/machine:x64', '/def:minuxkey_x64.def', '/out:minuxkey_x64.lib')
+        Invoke-Tool link.exe @('/lib', '/nologo', '/machine:arm64', '/def:minuxkey_arm64.def', '/out:minuxkey_arm64.lib')
         # The forwarder: Arm64 exports from one .def, x64 exports from the other.
         Invoke-Tool link.exe @('/nologo', '/dll', '/noentry', '/machine:arm64x',
             '/defArm64Native:minuxkey_arm64.def', '/def:minuxkey_x64.def',
