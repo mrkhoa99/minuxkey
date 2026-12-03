@@ -27,6 +27,15 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     throw 'Run this from an administrator PowerShell.'
 }
 
+# If MinuxKey is the default input method (dev-install.ps1 -MakeDefault), clear that override so
+# Windows doesn't point at a removed keyboard. It is stored per user under Control Panel.
+$userProfile = 'HKCU:\Control Panel\International\User Profile'
+$override = (Get-ItemProperty -Path $userProfile -Name InputMethodOverride -ErrorAction SilentlyContinue).InputMethodOverride
+if ($override -eq $InputTip) {
+    Remove-ItemProperty -Path $userProfile -Name InputMethodOverride
+    Write-Host 'MinuxKey is no longer the default input method.'
+}
+
 # Remove the keyboard from the language list first, so Windows switches to another one.
 $languages = Get-WinUserLanguageList
 $vietnamese = $languages | Where-Object LanguageTag -eq 'vi'

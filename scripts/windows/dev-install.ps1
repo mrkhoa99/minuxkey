@@ -6,7 +6,8 @@
 .DESCRIPTION
     Run in an administrator PowerShell from the repository root:
 
-        scripts\windows\dev-install.ps1
+        scripts\windows\dev-install.ps1              # install or update
+        scripts\windows\dev-install.ps1 -MakeDefault # ... and make MinuxKey the default keyboard
 
     It builds minuxkey.dll for 64-bit apps (x64, or ARM64 on an ARM64 PC) and 32-bit apps,
     copies them to C:\Program Files\MinuxKey\, registers them (regsvr32), and adds the MinuxKey
@@ -16,9 +17,17 @@
     An app that already loaded MinuxKey keeps the old version until it restarts (or you switch
     keyboards in it): Windows can't replace a DLL that is in use, so the old file is renamed and
     deleted on a later run.
+
+.PARAMETER MakeDefault
+    Also make MinuxKey your default input method, so Windows selects it after every sign-in
+    instead of the first language's keyboard (Settings → Time & language → Typing → Advanced
+    keyboard settings → "Override for default input method"). Off unless you ask: it's your
+    setting. dev-uninstall.ps1 clears it again.
 #>
 [CmdletBinding()]
-param()
+param(
+    [switch]$MakeDefault
+)
 $ErrorActionPreference = 'Stop'
 
 # MinuxKey's identity (contracts/tip.md): the COM class and the Vietnamese profile.
@@ -85,6 +94,12 @@ if (-not $vietnamese) {
 if ($vietnamese.InputMethodTips -notcontains $InputTip) {
     $vietnamese.InputMethodTips.Add($InputTip)
     Set-WinUserLanguageList $languages -Force
+}
+
+if ($MakeDefault) {
+    # The same as choosing MinuxKey under "Override for default input method".
+    Set-WinDefaultInputMethodOverride -InputTip $InputTip
+    Write-Host 'MinuxKey is now your default input method (Windows selects it after sign-in).'
 }
 
 Write-Host ''

@@ -223,6 +223,9 @@ macOS files plus the Windows installer(s), each with a `.sha256`, and
 - **FR-015** *(→ 013)*: Each version tag MUST publish the Windows installer(s) on the same GitHub release
   as the macOS files, each with a SHA-256 checksum file and a build attestation, built from the
   tagged source by the release workflow. If any build fails, nothing is published.
+- **FR-016a** *(→ 013)*: The installer MUST offer to make MinuxKey the user's default input
+  method (a checkbox, ticked by default), and uninstalling MUST clear that choice if it still
+  points at MinuxKey. MinuxKey MUST NOT change the default on its own while running.
 - **FR-016** *(→ 013)*: The installer is not code-signed in this feature. The release notes MUST explain
   the resulting SmartScreen warning and how to verify the download (checksum, attestation).
 - **FR-017**: CI MUST build the Windows input method for x64, ARM64 and x86 (32-bit) on every pull request and

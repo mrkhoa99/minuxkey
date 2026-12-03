@@ -160,8 +160,9 @@ for now it is installed from source:
 - **If Ctrl+Shift switches keyboards instead**: turn off Windows' own Ctrl+Shift shortcut
   ([docs/windows/manual-test.md](docs/windows/manual-test.md) shows where).
 - **To start with MinuxKey after sign-in**: Windows starts with its *default input method*
-  (often English). Choose MinuxKey under Settings → Time & language → Typing → Advanced keyboard
-  settings → *Override for default input method*.
+  (often English). Install with `scripts\windows\dev-install.ps1 -MakeDefault`, or choose
+  MinuxKey under Settings → Time & language → Typing → Advanced keyboard settings → *Override
+  for default input method*.
 
 **Uninstall**: `scripts\windows\dev-uninstall.ps1` (administrator). Settings stay in
 `HKCU\Software\MinuxKey`; `reg delete HKCU\Software\MinuxKey /f` removes them.

@@ -289,6 +289,15 @@ Each app process loads the DLL built for its own architecture.
     `.wxs` is harder to read for a learning project.
   - **MSIX**: can't register a TSF input method.
   - **NSIS**: works, but its scripting is lower-level than Inno's.
+- **Default keyboard (planned for 013, after the 012 device test)**: after sign-in Windows
+  selects its *default input method* (the first language's keyboard), not the last one used. The
+  installer's last page offers **"Use MinuxKey as my default keyboard"**, ticked by default: a
+  user installing a Vietnamese keyboard usually wants it, and can untick it. It calls
+  `SetDefaultLayoutOrTip` with MinuxKey's input tip (`042A:{CLSID}{profile}`), the documented API
+  behind Settings' *Override for default input method*; uninstall clears it if it still points at
+  MinuxKey. MinuxKey itself never changes this setting while running: it's the user's choice
+  (Microsoft's IME guidance), and the DLL runs in every app. The developer script has the same
+  option: `dev-install.ps1 -MakeDefault`.
 - **Unsigned (FR-016)**: SmartScreen shows "Windows protected your PC" until a download builds
   reputation. The release notes explain "More info → Run anyway" and point to the checksum and
   attestation.

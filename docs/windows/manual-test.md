@@ -101,7 +101,8 @@ Assigned**.
   first language in the list (often English, shown as `ENG`), not with MinuxKey. MinuxKey's own
   VI/EN mode is kept. To start with MinuxKey: Settings → Time & language → Typing → Advanced
   keyboard settings → *Override for default input method* → Vietnamese – MinuxKey (or move
-  Vietnamese to the top of Language & region). Seen in the first device test.
+  Vietnamese to the top of Language & region), or install with `dev-install.ps1 -MakeDefault`.
+  Seen in the first device test.
 
 ## Results
 
