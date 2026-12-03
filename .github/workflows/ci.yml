@@ -193,6 +193,9 @@ jobs:
           Invoke-Regsvr32 $regsvr32 "/u /s `"$x86`""
           Invoke-Regsvr32 $regsvr64 "/u /s `"$x64`""
           Test-Profile 1
+          # The last check *expects* exit code 1; GitHub's PowerShell wrapper would report that as
+          # this step's result, so end with success explicitly.
+          exit 0
       # Only when the step above failed: what registration actually wrote, to see why.
       - name: show the registration (on failure)
         if: failure()
