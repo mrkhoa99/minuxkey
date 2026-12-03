@@ -25,6 +25,7 @@ use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
     GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
     GUID_TFCAT_TIPCAP_UIELEMENTENABLED, ITfCategoryMgr, ITfInputProcessorProfileMgr,
+    ITfInputProcessorProfiles,
 };
 use windows_core::{GUID, HRESULT, HSTRING, PCWSTR, Result};
 
@@ -60,24 +61,23 @@ pub fn unregister() -> Result<()> {
 }
 
 /// Is MinuxKey's profile registered for Vietnamese? (Used by the `check-profile` example and the
-/// CI smoke test, research R12.)
+/// CI smoke test, research R12.) Asks for this exact profile, so it works even where the
+/// Vietnamese language isn't installed for the user (as on CI runners).
 pub fn is_registered() -> Result<bool> {
     with_com(|| {
-        let manager = profile_manager()?;
-        // SAFETY: plain COM call on a valid interface; it returns a new enumerator.
-        let profiles = unsafe { manager.EnumProfiles(LANGID_VIETNAMESE) }?;
-        let mut buffer = [windows::Win32::UI::TextServices::TF_INPUTPROCESSORPROFILE::default()];
-        loop {
-            let mut fetched = 0u32;
-            // SAFETY: `buffer` has room for one profile and `fetched` is writable.
-            unsafe { profiles.Next(&mut buffer, &mut fetched) }?;
-            if fetched == 0 {
-                return Ok(false);
-            }
-            if buffer[0].clsid == CLSID_MINUXKEY && buffer[0].guidProfile == PROFILE_MINUXKEY {
-                return Ok(true);
-            }
-        }
+        // SAFETY: creating a system COM object by its documented class ID.
+        let profiles: ITfInputProcessorProfiles = unsafe {
+            CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)
+        }?;
+        // SAFETY: the GUID pointers point to constants. An error means "no such profile".
+        let description = unsafe {
+            profiles.GetLanguageProfileDescription(
+                &CLSID_MINUXKEY,
+                LANGID_VIETNAMESE,
+                &PROFILE_MINUXKEY,
+            )
+        };
+        Ok(description.is_ok_and(|name| String::from_utf16_lossy(&name) == DESCRIPTION))
     })
 }
 

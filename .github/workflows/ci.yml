@@ -193,6 +193,14 @@ jobs:
           Invoke-Regsvr32 $regsvr32 "/u /s `"$x86`""
           Invoke-Regsvr32 $regsvr64 "/u /s `"$x64`""
           Test-Profile 1
+      # Only when the step above failed: what registration actually wrote, to see why.
+      - name: show the registration (on failure)
+        if: failure()
+        shell: pwsh
+        run: |
+          reg query "HKLM\SOFTWARE\Classes\CLSID\{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}" /s
+          reg query "HKLM\SOFTWARE\Microsoft\CTF\TIP\{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}" /s
+          exit 0
 
   # The one overall result to require before merging (FR-007). It runs even when other jobs
   # failed (`if: always()`) and passes only if *every* job it needs is exactly `success`.
