@@ -137,18 +137,19 @@ published is in [CONTRIBUTING.md](CONTRIBUTING.md).
 network. It stores three settings: on/off, input method and tone style. macOS turns third-party
 input methods off in password fields, so passwords never reach it.
 
-## Use it on Windows (developer preview)
+## Use it on Windows
 
-MinuxKey also runs as a Windows input method (Windows 10 and 11; x64 and ARM64 PCs; 64-bit and
-32-bit apps), with the same engine as on macOS. There's no installer yet (that's roadmap 013), so
-for now it is installed from source:
+MinuxKey also runs as a Windows input method (Windows 10 and 11; x64 and Arm64 PCs; 64-bit and
+32-bit apps), with the same engine as on macOS.
 
-1. Install Rust (https://rustup.rs) and Visual Studio Build Tools with **Desktop development
-   with C++**.
-2. In an **administrator** PowerShell, in a clone of this repository:
-   `scripts\windows\dev-install.ps1`. It builds the DLLs, copies them to
-   `C:\Program Files\MinuxKey`, registers them, and adds the **MinuxKey** keyboard under
-   Vietnamese.
+1. Download **MinuxKey-<version>-setup.exe** from the
+   [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest) and open it. The
+   installer isn't code-signed yet, so Windows may say "Windows protected your PC": click
+   **More info → Run anyway** (the release notes show how to verify the file first).
+2. Approve the administrator prompt. On the last page, keep **"Use MinuxKey as my default
+   keyboard"** ticked to stay on MinuxKey after restarts, unlocking and administrator prompts:
+   each app window then keeps its own keyboard, and Windows' own Ctrl+Shift keyboard switch is
+   turned off so Ctrl+Shift reaches MinuxKey.
 3. Pick **MinuxKey** in the taskbar's input indicator (or Win+Space) and type Telex.
 
 **Use**:
@@ -157,20 +158,18 @@ for now it is installed from source:
   icon in the taskbar, to switch between Vietnamese and English.
 - **Settings**: right-click the icon to choose **Telex** or **VNI** and the tone style (new `hoà`
   or old `hòa`). They apply in every app and are remembered.
-- **If Ctrl+Shift switches keyboards instead**: turn off Windows' own Ctrl+Shift shortcut
-  ([docs/windows/manual-test.md](docs/windows/manual-test.md) shows where).
-- **To stay on MinuxKey after sign-in, unlock and UAC prompts**: Windows switches every app to
-  English at those screens. Install with `scripts\windows\dev-install.ps1 -MakeDefault`, or set
-  both under Settings → Time & language → Typing → Advanced keyboard settings: *Override for
-  default input method* → MinuxKey, and *Let me use a different input method for each app
-  window* → on. With the second, each window keeps its own keyboard, and Windows' own
-  Ctrl+Shift shortcut must be off (the script does that too; see the line above).
 
-**Uninstall**: `scripts\windows\dev-uninstall.ps1` (administrator). Settings stay in
-`HKCU\Software\MinuxKey`; `reg delete HKCU\Software\MinuxKey /f` removes them.
+**Update**: run the newer installer; no need to close apps, settings are kept.
+
+**Uninstall**: Settings → Apps → MinuxKey → Uninstall. It also puts back the Windows settings
+the installer changed. Your MinuxKey settings stay in `HKCU\Software\MinuxKey`;
+`reg delete HKCU\Software\MinuxKey /f` removes them.
 
 **Privacy**: the same as on macOS. MinuxKey never logs, stores or sends what you type, and never
 connects to the network. Windows turns input methods off in password fields.
+
+**Developers**: to build and install from source instead, see
+[CONTRIBUTING.md](CONTRIBUTING.md#windows-develop-and-build-the-installer).
 
 ## Goals
 

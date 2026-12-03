@@ -19,6 +19,7 @@ and the Rust concepts encountered.
 | 010 | [macOS release](010-macos-release.md) | specify → plan → tasks → implement ✅ (v0.1.0 tag pending) |
 | 011 | [Homebrew cask](011-homebrew-cask.md) | specify → plan → tasks → implement → released in v0.1.0 |
 | 012 | [Windows input method](012-windows-input-method.md) | specify → plan → tasks (split: installer → 013) → implement |
+| 013 | [Windows installer and release](013-windows-installer.md) | specify → plan → tasks → implement (v0.2.0 pending) |
 
 ## Roadmap decisions
 

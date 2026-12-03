@@ -1,7 +1,8 @@
 # Contract: Windows installer and release files
 
 **Delivered by feature 013**, after the split (research R14). It's recorded here so that 012's
-registration (contracts/tip.md) is designed for it.
+registration (contracts/tip.md) is designed for it. **Superseded by
+[013's contracts](../../013-windows-installer/contracts/installer.md)**, which are what was built.
 
 ## Release files (added to the existing GitHub release of a tag)
 

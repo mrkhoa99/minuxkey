@@ -7,7 +7,9 @@ desktop. Run it after every change to `tsf/`.
 
 ## Setup
 
-1. An administrator PowerShell in the repository: `scripts\windows\dev-install.ps1`.
+1. Install with the installer (`MinuxKey-<version>-setup.exe`, from a release or CI's
+   `windows-installer` artifact; see "Installer" below), or for development in an administrator
+   PowerShell in the repository: `scripts\windows\dev-install.ps1`.
 2. Pick **MinuxKey** in the taskbar's input indicator (or Win+Space). The indicator shows
    MinuxKey's **VI** icon next to the keyboard.
 
@@ -75,7 +77,25 @@ Apps:
 | # | Do | Expect |
 |---|---|---|
 | 31 | `dev-install.ps1` on the ARM64 PC, rows 1–3 in Notepad (native ARM64) | as above |
-| 32 | An x64 app under emulation | not yet: needs the 013 installer (Arm64X forwarder) |
+| 32 | With the installer: an x64 app under emulation (e.g. an x64 build of Notepad++) | as above (the Arm64X forwarder loads the x64 build; CI checks this too) |
+
+## Installer (spec 013, quickstart Q3)
+
+Use a fresh PC or account, or remove a developer install first (`dev-uninstall.ps1`); one run
+over a developer install checks FR-008. Before I1, note the three settings:
+`Get-WinDefaultInputMethodOverride`, `Get-WinLanguageBarOption`,
+`reg query "HKCU\Keyboard Layout\Toggle"`.
+
+| # | Do | Expect |
+|---|---|---|
+| I1 | Open the setup `.exe` | SmartScreen may warn: More info → Run anyway; one UAC prompt |
+| I2 | Finish with **"Use MinuxKey as my default keyboard"** ticked | MinuxKey listed under Vietnamese and selected |
+| I3 | Restart and sign in; lock (Win+L) and unlock; open an administrator PowerShell (UAC) | still MinuxKey after each |
+| I4 | Ctrl+Shift in Notepad, Chrome/Edge, an Electron app (Slack, VS Code) | VI ↔ EN in each |
+| I5 | Choose VNI; with Notepad open, run the installer again | no "close apps" prompt; VNI kept; Notepad keeps typing |
+| I6 | Settings → Apps → MinuxKey → Uninstall | keyboard gone; folder gone (after a restart if a file was in use); the three settings as noted before I1 |
+| I7 | Install again with the box **unticked** | the three settings unchanged |
+| I8 | Run an older installer over a newer one (when two versions exist) | refused with a message |
 
 ## If Ctrl+Shift switches keyboards instead
 
