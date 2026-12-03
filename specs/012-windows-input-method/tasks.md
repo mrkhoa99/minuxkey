@@ -273,7 +273,7 @@ from the next word in every app, and remembered.
 
 ## Phase 6: Polish
 
-- [ ] T013 Docs and records.
+- [X] T013 Docs and records.
   - **`docs/journey/012-windows-input-method.md`**:
     - the commands run and the split decision;
     - the Rust concepts, explained for a newcomer:

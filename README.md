@@ -137,6 +137,35 @@ published is in [CONTRIBUTING.md](CONTRIBUTING.md).
 network. It stores three settings: on/off, input method and tone style. macOS turns third-party
 input methods off in password fields, so passwords never reach it.
 
+## Use it on Windows (developer preview)
+
+MinuxKey also runs as a Windows input method (Windows 10 and 11; x64 and ARM64 PCs; 64-bit and
+32-bit apps), with the same engine as on macOS. There's no installer yet (that's roadmap 013), so
+for now it is installed from source:
+
+1. Install Rust (https://rustup.rs) and Visual Studio Build Tools with **Desktop development
+   with C++**.
+2. In an **administrator** PowerShell, in a clone of this repository:
+   `scripts\windows\dev-install.ps1`. It builds the DLLs, copies them to
+   `C:\Program Files\MinuxKey`, registers them, and adds the **MinuxKey** keyboard under
+   Vietnamese.
+3. Pick **MinuxKey** in the taskbar's input indicator (or Win+Space) and type Telex.
+
+**Use**:
+- **Typing**: the word you're typing is underlined until it's finished, as on macOS.
+- **On/off**: press and release **Ctrl+Shift** (no other key), or left-click the **VI**/**EN**
+  icon in the taskbar, to switch between Vietnamese and English.
+- **Settings**: right-click the icon to choose **Telex** or **VNI** and the tone style (new `hoà`
+  or old `hòa`). They apply in every app and are remembered.
+- **If Ctrl+Shift switches keyboards instead**: turn off Windows' own Ctrl+Shift shortcut
+  ([docs/windows/manual-test.md](docs/windows/manual-test.md) shows where).
+
+**Uninstall**: `scripts\windows\dev-uninstall.ps1` (administrator). Settings stay in
+`HKCU\Software\MinuxKey`; `reg delete HKCU\Software\MinuxKey /f` removes them.
+
+**Privacy**: the same as on macOS. MinuxKey never logs, stores or sends what you type, and never
+connects to the network. Windows turns input methods off in password fields.
+
 ## Goals
 
 - Telex and VNI typing, Unicode (NFC) output, old/new tone placement styles

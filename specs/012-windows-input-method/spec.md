@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-03
 
-**Status**: Draft
+**Status**: Implemented (2026-12-03; device test pending, docs/windows/manual-test.md)
 
 **Scope (split at `/speckit-tasks`, 2026-12-03)**: this feature delivers **User Stories 1–3** (typing, on/off, settings) with a developer install. **User Stories 4–5** (installer, release) and FR-013–FR-016, SC-002, SC-004 and SC-005 move to **013 Windows installer and release**; they stay below, marked *→ 013*, as that feature's starting point (research R14).
 

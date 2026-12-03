@@ -26,6 +26,7 @@ Prerequisites: Rust via `rustup` (the toolchain is pinned in `rust-toolchain.tom
 | `lint (…)` | `cargo clippy --workspace --all-targets -- -D warnings` | macOS, Linux, Windows |
 | `test (…)` | `cargo test --workspace` | macOS, Linux, Windows |
 | `test (…)`, second step | `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` | macOS, Linux, Windows |
+| `windows (32-bit, ARM64, registration)` | `rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc`, `cargo clippy -p minuxkey-windows --all-targets --target <t> -- -D warnings` for both, `cargo build -p minuxkey-windows --release --locked` for all three targets, then `regsvr32` the 64- and 32-bit DLLs, `cargo run -p minuxkey-windows --release --example check-profile` (registered), unregister, check again (not registered) | Windows |
 | `msrv (Rust 1.85)` | `rustup toolchain install 1.85 --profile minimal` then `cargo +1.85 test --workspace --locked` | Linux |
 | `ci` | passes only when all of the above passed, **except** `lint (macOS)` and `test (macOS)` | — |
 
@@ -37,8 +38,18 @@ The macOS checks (`lint (macOS)`, `test (macOS)`) still run on every pull reques
 block merging: GitHub's hosted macOS runners are often unavailable. Run the commands above on a
 Mac before pushing changes to the macOS frontend.
 
+**The Windows input method from a Mac or Linux machine**: `rustup target add x86_64-pc-windows-msvc
+i686-pc-windows-msvc aarch64-pc-windows-msvc`, then
+`cargo clippy -p minuxkey-windows --all-targets --target x86_64-pc-windows-msvc -- -D warnings`
+(and the other two targets). This type-checks the Windows code without a Windows linker. Building
+and running it needs Windows, with Visual Studio Build Tools (**Desktop development with C++**,
+for the linker and the resource compiler). Install a developer build with
+`scripts\windows\dev-install.ps1` in an administrator PowerShell, and test it with
+[docs/windows/manual-test.md](docs/windows/manual-test.md).
+
 Not run in CI: the benchmark (`cargo bench -p minuxkey-core`; shared machines are too noisy to
-gate on) and the macOS input method's manual checklist ([docs/macos/manual-test.md](docs/macos/manual-test.md)).
+gate on) and the input methods' manual checklists ([docs/macos/manual-test.md](docs/macos/manual-test.md),
+[docs/windows/manual-test.md](docs/windows/manual-test.md)).
 
 ## For the maintainer: make `ci` required
 
