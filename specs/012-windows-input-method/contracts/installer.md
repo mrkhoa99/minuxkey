@@ -23,8 +23,8 @@ registration (contracts/tip.md) is designed for it.
 | Fresh install (ARM64) | Same, with the Arm64X forwarder (`minuxkey.dll`), `minuxkey_arm64.dll` and `minuxkey_x64.dll` instead of `x64\`. |
 | Windows older than 10, or 32-bit Windows | Refuses with Inno's standard message. |
 | Newer version over an older one | Renames the loaded DLLs to `*.old` (deleted at the next restart), installs and registers the new ones, keeps `HKCU\Software\MinuxKey`. |
-| Last page: **"Use MinuxKey as my default keyboard"** (checkbox, ticked by default) | When ticked: sets MinuxKey as the user's default input method (`SetDefaultLayoutOrTip`, the same as Settings → *Override for default input method*), so Windows selects it after sign-in. Unticked: Windows' choice is left alone. Requested after the 012 device test. |
-| Uninstall (Settings → Apps) | Runs `DllUnregisterServer` for each DLL, deletes the files (any in-use file is deleted at restart), keeps the settings. Clears the default-input-method override if it points at MinuxKey. |
+| Last page: **"Use MinuxKey as my default keyboard"** (checkbox, ticked by default) | When ticked: sets MinuxKey as the user's default input method (`SetDefaultLayoutOrTip`, the same as Settings → *Override for default input method*), and adds the sign-in entry `HKCU\…\Run\MinuxKey` = `rundll32.exe "<dir>\minuxkey.dll",ActivateForSession`, because Windows alone still starts on English (research R10, device finding). On ARM64 the forwarder must forward `ActivateForSession` too. Unticked: Windows' choice is left alone. Requested after the 012 device test. |
+| Uninstall (Settings → Apps) | Runs `DllUnregisterServer` for each DLL, deletes the files (any in-use file is deleted at restart), keeps the settings. Clears the default-input-method override if it points at MinuxKey, and removes the sign-in entry. |
 
 ## Release notes additions
 

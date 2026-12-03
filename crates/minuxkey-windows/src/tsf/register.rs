@@ -25,7 +25,7 @@ use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, GUID_TFCAT_DISPLAYATTRIBUTEPROVIDER,
     GUID_TFCAT_TIP_KEYBOARD, GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
     GUID_TFCAT_TIPCAP_UIELEMENTENABLED, ITfCategoryMgr, ITfInputProcessorProfileMgr,
-    ITfInputProcessorProfiles,
+    ITfInputProcessorProfiles, TF_IPPMF_FORSESSION, TF_PROFILETYPE_INPUTPROCESSOR,
 };
 use windows_core::{GUID, HRESULT, HSTRING, PCWSTR, Result};
 
@@ -78,6 +78,31 @@ pub fn is_registered() -> Result<bool> {
             )
         };
         Ok(description.is_ok_and(|name| String::from_utf16_lossy(&name) == DESCRIPTION))
+    })
+}
+
+/// Makes MinuxKey the active keyboard of the whole sign-in session, in every app (research
+/// R10, "Default keyboard"). What `rundll32 minuxkey.dll,ActivateForSession` runs at sign-in
+/// when the user chose MinuxKey as their default keyboard.
+///
+/// Windows' own default (*Override for default input method*) isn't enough: the device test
+/// showed the session starting on English anyway, because the sign-in screen's password field
+/// can't use an input method and Windows keeps the plain keyboard it switched to there.
+pub fn activate_for_session() -> Result<()> {
+    with_com(|| {
+        let manager = profile_manager()?;
+        // SAFETY: the GUID pointers point to constants. No keyboard layout (`HKL`) is involved:
+        // MinuxKey is a text input processor.
+        unsafe {
+            manager.ActivateProfile(
+                TF_PROFILETYPE_INPUTPROCESSOR,
+                LANGID_VIETNAMESE,
+                &CLSID_MINUXKEY,
+                &PROFILE_MINUXKEY,
+                HKL::default(),
+                TF_IPPMF_FORSESSION,
+            )
+        }
     })
 }
 

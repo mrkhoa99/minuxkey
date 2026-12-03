@@ -128,11 +128,12 @@ Each app process loads the DLL built for its own architecture.
     ones.
   - It's built with the MSVC linker:
     `link /dll /noentry /machine:arm64x /defArm64Native:arm64.def /def:x64.def …`.
-  - The exports are the four COM entry points:
+  - The exports are the four COM entry points, plus the sign-in entry point (R10):
     - `DllGetClassObject`
     - `DllCanUnloadNow`
     - `DllRegisterServer`
     - `DllUnregisterServer`
+    - `ActivateForSession`
   - The `windows-2025` runner has the ARM64 and ARM64EC MSVC toolsets.
 - **Rust targets**:
   - `x86_64-pc-windows-msvc`
@@ -298,6 +299,19 @@ Each app process loads the DLL built for its own architecture.
   MinuxKey. MinuxKey itself never changes this setting while running: it's the user's choice
   (Microsoft's IME guidance), and the DLL runs in every app. The developer script has the same
   option: `dev-install.ps1 -MakeDefault`.
+  - **Device finding (2026-12-03)**: the override alone wasn't enough. With it set (and even with
+    Vietnamese first in the language list) the session started on `ENG`: a sign-in watcher
+    logged English (`0409`) from the first second, before any app ran. The sign-in screen's
+    password field can't use an input method, so Windows switches to the plain keyboard there
+    and keeps it.
+  - **So the checkbox also adds a sign-in entry**: `HKCU\…\CurrentVersion\Run` value
+    `MinuxKey` = `rundll32.exe "<dir>\minuxkey.dll",ActivateForSession`. The export calls
+    `ITfInputProcessorProfileMgr::ActivateProfile` with `TF_IPPMF_FORSESSION`, which switches
+    every app of the session to MinuxKey (verified on the device). Nothing keeps running
+    afterwards. Uninstall removes the entry. Unticked: neither is written.
+  - **Rejected**: moving Vietnamese to the top of the user's language list (also not enough on
+    the device, and it changes which language apps and websites prefer); a resident program
+    that keeps switching back (MinuxKey would override the user's own choice).
 - **Unsigned (FR-016)**: SmartScreen shows "Windows protected your PC" until a download builds
   reputation. The release notes explain "More info → Run anyway" and point to the checksum and
   attestation.

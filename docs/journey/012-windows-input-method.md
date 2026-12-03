@@ -82,9 +82,31 @@ that off where it clashes.
 - **`cfg(windows)` stubs.** `#[cfg(windows)] pub mod tsf;` compiles the TSF glue only for Windows.
   On macOS and Linux the crate is just its two pure modules, so `cargo test --workspace` runs
   their tests everywhere.
+- **A function for `rundll32`.** `rundll32 minuxkey.dll,ActivateForSession` loads the DLL and
+  calls an export with the fixed shape `(window, instance, command line, show flag)`. In Rust
+  that's `extern "system" fn ActivateForSession(_: *mut c_void, _: *mut c_void, _: *const u8,
+  _: i32)`. The parameters start with `_` because MinuxKey uses none of them, and the function
+  isn't `unsafe` because it never reads the raw pointers. It lets the sign-in entry run
+  MinuxKey's code without shipping a separate program.
 - **Checking other targets.** `rustup target add x86_64-pc-windows-msvc` installs the standard
   library for that target. `cargo check`/`clippy --target …` then type-check without a Windows
   linker. Only building the DLL and running it needs Windows.
+
+## Finding: Windows starts on English after sign-in (2026-12-03)
+
+On the laptop, every sign-in started with `ENG`, even after making MinuxKey the default input
+method and moving Vietnamese to the top. Ruled out one step at a time:
+
+1. The override was set correctly (`Get-WinDefaultInputMethodOverride`).
+2. No startup app switched it: disabling AnyDesk (entry and service) changed nothing.
+3. A small watcher started at sign-in logged the keyboard language of the front window every
+   0.3 s (never what was typed): English from the first second, in Explorer.
+4. The sign-in screen's password field can't use an input method, so Windows switches to the
+   plain keyboard there and keeps it.
+
+A test from PowerShell showed that TSF's `ActivateProfile` with "for the whole session" switches
+every app to MinuxKey. So `-MakeDefault` now adds a sign-in entry that runs it once through
+`rundll32` (research R10); the 013 installer's checkbox will do the same.
 
 ## Status
 

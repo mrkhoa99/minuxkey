@@ -97,12 +97,17 @@ Assigned**.
 - **Each app draws the word in progress its own way.** Notepad, browsers and Word underline it;
   Notepad++ (Scintilla) draws it boxed. Either way it becomes plain text when the word ends.
 - **A new keyboard icon may only appear after a restart** (Windows caches it).
-- **After sign-in (and on the lock screen) Windows starts with its default input method**, the
-  first language in the list (often English, shown as `ENG`), not with MinuxKey. MinuxKey's own
-  VI/EN mode is kept. To start with MinuxKey: Settings → Time & language → Typing → Advanced
-  keyboard settings → *Override for default input method* → Vietnamese – MinuxKey (or move
-  Vietnamese to the top of Language & region), or install with `dev-install.ps1 -MakeDefault`.
-  Seen in the first device test.
+- **After sign-in Windows starts with English (`ENG`), not with MinuxKey**, even when MinuxKey
+  is the *default input method* (Settings → Typing → Advanced keyboard settings → *Override for
+  default input method*) and even with Vietnamese first in the language list. The sign-in
+  screen's password field can't use any input method, so Windows switches to the plain keyboard
+  there and keeps it. MinuxKey's own VI/EN mode is kept. **Fix**: install with
+  `dev-install.ps1 -MakeDefault`, which sets the default *and* adds a sign-in entry ("MinuxKey"
+  in Task Manager → Startup apps) that switches the session to MinuxKey. Found in the device
+  test of 2026-12-03 (a sign-in log showed English from the first second).
+- **Password fields (including the sign-in screen) can't use MinuxKey.** Windows turns every
+  input method off there, so MinuxKey is listed but can't be picked. That's by design: passwords
+  never pass through an input method.
 
 ## Results
 

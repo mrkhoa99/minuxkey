@@ -35,6 +35,12 @@ if ($override -eq $InputTip) {
     Remove-ItemProperty -Path $userProfile -Name InputMethodOverride
     Write-Host 'MinuxKey is no longer the default input method.'
 }
+# ... and the sign-in entry that switches the session to MinuxKey (dev-install.ps1 -MakeDefault).
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+if (Get-ItemProperty -Path $runKey -Name 'MinuxKey' -ErrorAction SilentlyContinue) {
+    Remove-ItemProperty -Path $runKey -Name 'MinuxKey'
+    Write-Host 'Removed the MinuxKey sign-in entry.'
+}
 
 # Remove the keyboard from the language list first, so Windows switches to another one.
 $languages = Get-WinUserLanguageList

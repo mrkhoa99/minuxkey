@@ -5,7 +5,8 @@
 //! can't check what the other side does. Every `unsafe` block says why it is sound in a
 //! `// SAFETY:` comment.
 //!
-//! - [`register`]: what `regsvr32` runs: COM class, TSF profile, categories (research R4).
+//! - [`register`]: what `regsvr32` runs: COM class, TSF profile, categories (research R4); and
+//!   what `rundll32 minuxkey.dll,ActivateForSession` runs at sign-in (research R10).
 //! - `class_factory`: how Windows creates MinuxKey's objects.
 //! - `tip`: the text input processor itself (research R6).
 //!
@@ -224,4 +225,20 @@ pub extern "system" fn DllUnregisterServer() -> HRESULT {
         Ok(()) => S_OK,
         Err(err) => err.code(),
     }
+}
+
+/// `rundll32 minuxkey.dll,ActivateForSession`: switches the whole sign-in session to MinuxKey.
+/// Run at sign-in only when the user chose MinuxKey as their default keyboard (research R10).
+///
+/// `rundll32` calls a function with exactly this shape (window, instance, command line, show
+/// flag); MinuxKey uses none of them. Errors are ignored: there's no window to report them in,
+/// and the worst case is that Windows' own choice stays, as without this.
+#[unsafe(no_mangle)]
+pub extern "system" fn ActivateForSession(
+    _window: *mut c_void,
+    _instance: *mut c_void,
+    _command_line: *const u8,
+    _show: i32,
+) {
+    let _ = register::activate_for_session();
 }

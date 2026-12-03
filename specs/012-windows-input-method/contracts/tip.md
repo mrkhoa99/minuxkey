@@ -23,6 +23,7 @@ would orphan existing installs.
 | `DllCanUnloadNow` | `S_OK` when no objects or locks are alive. |
 | `DllRegisterServer` | Registers the COM class (its own path, `Apartment`), the profile (enabled), and the categories (data-model.md). Idempotent. Returns a failing `HRESULT` without leaving half the registration behind. |
 | `DllUnregisterServer` | Removes the categories, the profile and the COM class. Succeeds if they're already gone. |
+| `ActivateForSession` | `rundll32` entry point (`(HWND, HINSTANCE, LPSTR, int)`, arguments unused). Switches the whole sign-in session to MinuxKey (`ActivateProfile` with `TF_IPPMF_FORSESSION`). Run at sign-in only when the user chose MinuxKey as the default keyboard (research R10). Errors are ignored. |
 
 ## Behavior (spec FRs)
 

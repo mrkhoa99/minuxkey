@@ -19,10 +19,15 @@
     deleted on a later run.
 
 .PARAMETER MakeDefault
-    Also make MinuxKey your default input method, so Windows selects it after every sign-in
-    instead of the first language's keyboard (Settings → Time & language → Typing → Advanced
-    keyboard settings → "Override for default input method"). Off unless you ask: it's your
-    setting. dev-uninstall.ps1 clears it again.
+    Also start every sign-in with MinuxKey instead of the first language's keyboard. Two steps
+    (research R10, "Default keyboard"):
+    - MinuxKey becomes your default input method (Settings → Time & language → Typing →
+      Advanced keyboard settings → "Override for default input method");
+    - a sign-in entry ("MinuxKey" in Task Manager → Startup apps) runs
+      `rundll32 minuxkey.dll,ActivateForSession`, which switches the session to MinuxKey. Windows
+      alone often starts on English anyway: the sign-in screen's password field can't use an
+      input method, and Windows keeps the keyboard it switched to there.
+    Off unless you ask: it's your setting. dev-uninstall.ps1 undoes both.
 #>
 [CmdletBinding()]
 param(
@@ -35,6 +40,8 @@ $Clsid = '{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}'
 $ProfileGuid = '{A486F0D5-12E4-4619-8AC5-F3D661682E09}'
 $InputTip = "042A:$Clsid$ProfileGuid"
 $InstallDir = Join-Path $env:ProgramFiles 'MinuxKey'
+# Programs Windows starts at sign-in for this user (-MakeDefault adds MinuxKey's activation).
+$RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -99,7 +106,14 @@ if ($vietnamese.InputMethodTips -notcontains $InputTip) {
 if ($MakeDefault) {
     # The same as choosing MinuxKey under "Override for default input method".
     Set-WinDefaultInputMethodOverride -InputTip $InputTip
-    Write-Host 'MinuxKey is now your default input method (Windows selects it after sign-in).'
+    # Windows may still start the session on English (see .PARAMETER MakeDefault), so also switch
+    # the session to MinuxKey at every sign-in, and once now.
+    $rundll32 = Join-Path $env:WINDIR 'System32\rundll32.exe'
+    $nativeDll = Join-Path $InstallDir "$($native.Folder)\minuxkey.dll"
+    $activate = "`"$rundll32`" `"$nativeDll`",ActivateForSession"
+    Set-ItemProperty -Path $RunKey -Name 'MinuxKey' -Value $activate
+    Start-Process $rundll32 -ArgumentList "`"$nativeDll`",ActivateForSession" -Wait
+    Write-Host 'MinuxKey is now your default keyboard: every sign-in starts with it.'
 }
 
 Write-Host ''
