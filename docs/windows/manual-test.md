@@ -145,4 +145,4 @@ Assigned**.
 
 | Date | Windows | PC | Rows passed | Notes |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-04 | Windows 11 | Lenovo laptop (x64) | I1–I7 | 013 installer from CI (PR #19, `MinuxKey-0.1.0-setup.exe`). "Publisher: Unknown" in the UAC prompt, as expected for an unsigned installer. The leaf icon shows in Explorer once the file is extracted from the zip (inside a zip, Explorer shows a generic icon). I8 needs two versions: run this 0.1.0 installer over v0.2.0 after the release |

@@ -169,7 +169,7 @@ Arm64 path is tested in CI.
 
 ## Phase 6: Polish & release
 
-- [ ] T013 **Device test and journey**: the maintainer runs quickstart Q3 with the CI-built
+- [X] T013 **Device test and journey**: the maintainer runs quickstart Q3 with the CI-built
   installer and reports; record results in `docs/windows/manual-test.md`; write
   `docs/journey/013-windows-installer.md` (commands run, decisions R1–R8, Rust concepts: `Path`
   and file-name matching, pure functions for testability; Inno `runasoriginaluser`; Arm64X) and

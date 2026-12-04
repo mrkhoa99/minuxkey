@@ -27,6 +27,16 @@ Spec: [specs/013-windows-installer](../../specs/013-windows-installer/spec.md).
 4. `/speckit-implement`: the code was written on a Mac. Rust was type-checked for all three
    Windows targets, and the workflows were checked with `actionlint`. PowerShell, Inno Setup and
    the forwarder first ran in CI.
+5. CI, on x64 (`windows-2025`) and Arm64 (`windows-11-arm`): five reruns before it was green.
+   One was a real bug: `link /lib` must be link's first argument, or it builds a DLL instead of
+   an import library. The others were the test script being too strict or reading the language
+   list wrongly. The installer itself didn't change.
+6. Device test on the maintainer's Windows 11 laptop (2026-12-04): installer rows I1–I7 pass.
+   Two findings, both fixed or explained:
+   - The installer's icon had only 16 and 32 px images, which Explorer's larger views stretch.
+     `make-icons.py` now draws the leaf at 16–256 px (64 px and up stored as PNG inside the
+     `.ico`, 37 KB in all).
+   - Inside a downloaded zip, Explorer shows every `.exe` with a generic icon. Extract first.
 
 ## Decisions
 
@@ -74,4 +84,6 @@ Spec: [specs/013-windows-installer](../../specs/013-windows-installer/spec.md).
 
 ## Status
 
-Implemented. Waiting for CI on x64 and Arm64, the device test (quickstart Q3), then v0.2.0.
+Done: CI green on x64 and Arm64, device-tested. Version 0.2.0, the first release with both
+macOS and Windows downloads. Row I8 (refusing an older installer) can only run once two versions
+exist: run the 0.1.0 test installer over v0.2.0.
