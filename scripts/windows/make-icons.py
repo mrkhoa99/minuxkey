@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Draws MinuxKey's Windows icons (specs/012-windows-input-method, R9).
 
-Writes into crates/minuxkey-windows/res/, each .ico with a 16x16 and a 32x32 image:
-- vi.ico, en.ico: the input-mode icons, white letters on a dark rounded square, like the macOS
-  menu-bar icon;
-- leaf.ico: the keyboard's own icon (Settings' keyboard list, the Win+Space list), the bamboo
-  leaf of the macOS input source and the README logo. No letters, so it never looks like a mode.
+Writes into crates/minuxkey-windows/res/:
+- vi.ico, en.ico (16 and 32 px): the input-mode icons, white letters on a dark rounded square,
+  like the macOS menu-bar icon;
+- leaf.ico (16 to 256 px): the keyboard's own icon (Settings' keyboard list, the Win+Space list)
+  and the installer's icon in Explorer (specs/013-windows-installer), the bamboo leaf of the macOS
+  input source and the README logo. No letters, so it never looks like a mode. Explorer's Medium,
+  Large and Extra large views need 48, 96 and 256 px.
 
 Uses only the Python
 standard library (an .ico file is a small header plus uncompressed 32-bit BMP images), so
@@ -17,6 +19,7 @@ to change the design:
 
 import math
 import struct
+import zlib
 from pathlib import Path
 
 # 5x7 pixel letters ("#" = ink). Only the four letters MinuxKey needs.
@@ -163,13 +166,33 @@ def bmp(pixels: list[list[tuple[int, int, int, int]]]) -> bytes:
     return header + colours + bytes(mask)
 
 
+def png(pixels: list[list[tuple[int, int, int, int]]]) -> bytes:
+    """The image as a PNG file. An .ico entry may be a PNG instead of a BMP (Windows Vista and
+    later); for the large sizes it is a fraction of the size."""
+    size = len(pixels)
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    raw = b"".join(b"\0" + bytes(c for pixel in row for c in pixel) for row in pixels)
+    header = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)  # 8-bit RGBA
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+
+
+LEAF_SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
+PNG_FROM = 64  # sizes from here on are stored as PNG; the small ones stay BMP, like 012's
+MODE_SIZES = (16, 32)  # the letters are drawn on a 16-px grid, so only whole multiples
+
+
 def ico(text: str) -> bytes:
     draw_one = draw_leaf if text == "leaf" else (lambda size: draw(text, size))
-    images = [bmp(draw_one(size)) for size in (16, 32)]
+    sizes = LEAF_SIZES if text == "leaf" else MODE_SIZES
+    images = [(png if size >= PNG_FROM else bmp)(draw_one(size)) for size in sizes]
     out = struct.pack("<HHH", 0, 1, len(images))
     offset = 6 + 16 * len(images)
-    for size, image in zip((16, 32), images):
-        out += struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32, len(image), offset)
+    for size, image in zip(sizes, images):
+        # The directory stores sizes in one byte: 0 means 256.
+        out += struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(image), offset)
         offset += len(image)
     return out + b"".join(images)
 
