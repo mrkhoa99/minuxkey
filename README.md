@@ -1,207 +1,212 @@
 <p align="center">
-  <img src="docs/images/minuxkey-leaf.svg" width="112" alt="MinuxKey logo: a bamboo leaf">
+  <img src="docs/images/minuxkey-leaf.svg" width="112" alt="Biểu tượng MinuxKey: một chiếc lá tre">
 </p>
 
 # MinuxKey
 
+[English](README.en.md) · **Tiếng Việt**
+
 [![CI](https://github.com/mrkhoa99/minuxkey/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrkhoa99/minuxkey/actions/workflows/ci.yml)
 
-A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**, written in **Rust**.
+Bộ gõ tiếng Việt đa nền tảng cho **Windows, macOS và Linux**, viết bằng **Rust**.
 
-> 🚧 Early stage. This project is being built in the open with
-> [GitHub Spec Kit](https://github.com/github/spec-kit) (spec-driven development), and it is
-> also a Rust learning journey. Every step is recorded so you can follow along.
+> 🚧 Dự án đang ở giai đoạn đầu. MinuxKey được xây dựng công khai với
+> [GitHub Spec Kit](https://github.com/github/spec-kit) (phát triển theo đặc tả), đồng thời là
+> hành trình học Rust. Mọi bước đều được ghi lại để bạn có thể theo dõi.
 
-## Try it
+## Dùng thử
 
-Telex typing (letter marks, tones, Backspace & cancel, English words restored) works as a
-command-line demo, VNI too (`--method vni`), and on macOS as a real input method (see "Use it on macOS" below).
+Kiểu gõ Telex (dấu chữ, dấu thanh, Backspace và huỷ dấu, tự trả lại từ tiếng Anh) chạy được dưới
+dạng chương trình dòng lệnh, VNI cũng vậy (`--method vni`). Trên macOS và Windows, MinuxKey là
+một bộ gõ thật (xem "Dùng trên macOS" và "Dùng trên Windows" bên dưới).
 
 ```bash
-# 1. Install Rust (once): https://rustup.rs
+# 1. Cài Rust (một lần): https://rustup.rs
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
-# 2. Clone and run the demo. Type words, press Enter, Ctrl-D to quit
+# 2. Tải mã nguồn và chạy thử. Gõ từ, nhấn Enter, Ctrl-D để thoát
 cargo run -q -p minuxkey-cli
 ```
 
 ```text
 tieengs vieetj   →  tiếng việt
 dduowcj nguowif  →  được người
-hoaf muaf        →  hoà mùa       (new-style tone placement; --tone-style old gives hòa)
+hoaf muaf        →  hoà mùa       (bỏ dấu kiểu mới; --tone-style old cho hòa)
 CHAAN            →  CHÂN
 ```
 
-Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
+Hoặc đưa văn bản qua nó: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
 
-| Telex keys | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
+| Phím Telex | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
 |---|---|---|---|---|---|---|---|---|
-| Result | â | ă | ê | ô | ơ | ư | ươ | đ |
+| Kết quả | â | ă | ê | ô | ơ | ư | ươ | đ |
 
-| Tone keys | `s` | `f` | `r` | `x` | `j` | `z` |
+| Phím dấu | `s` | `f` | `r` | `x` | `j` | `z` |
 |---|---|---|---|---|---|---|
-| Tone | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove |
+| Dấu | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | xoá dấu |
 
-Type the tone key anywhere after the vowel, usually at the end of the word. The tone is placed
-on the correct vowel automatically and moves if needed as you keep typing.
+Gõ phím dấu ở bất kỳ đâu sau nguyên âm, thường là cuối từ. Dấu được tự đặt đúng nguyên âm và tự
+chuyển chỗ nếu cần khi bạn gõ tiếp.
 
-Marks can be typed later too, like Unikey's free typing: `xuaw` → `xưa`, `nguoiwf` → `người`,
-`dongd` → `đong`, `tienes` → `tiến`. A repeated vowel reaches back only before the tone key, so
-type the tone last (`tienes`, not `tiesne`).
+Dấu chữ cũng gõ sau được, giống kiểu gõ tự do của Unikey: `xuaw` → `xưa`, `nguoiwf` → `người`,
+`dongd` → `đong`, `tienes` → `tiến`. Nguyên âm gõ lặp chỉ tác dụng ngược về trước phím dấu thanh,
+nên hãy gõ dấu thanh sau cùng (`tienes`, không phải `tiesne`).
 
-**Old-style tones**: `--tone-style old` puts the tone on the first vowel of `oa`, `oe`, `uy`
-when nothing follows (`hòa`, `khỏe`, `thủy` instead of `hoà`, `khoẻ`, `thuỷ`); other words don't
-change (`hoàn`, `ngoài`). New style stays the default, and the macOS input method uses it.
+**Bỏ dấu kiểu cũ**: `--tone-style old` đặt dấu ở nguyên âm đầu của `oa`, `oe`, `uy` khi không có
+chữ nào theo sau (`hòa`, `khỏe`, `thủy` thay vì `hoà`, `khoẻ`, `thuỷ`); các từ khác không đổi
+(`hoàn`, `ngoài`). Mặc định vẫn là kiểu mới.
 
-**VNI** works in the demo with `--method vni` (the macOS input method stays Telex for now):
-digits are the tone and mark keys, anywhere after the letter, and digits that can't apply stay
-digits (`2024`, `mp3`; `a11` → `a1` types a digit after a vowel).
+**VNI** dùng được trong bản dòng lệnh với `--method vni`: chữ số là phím dấu, gõ ở bất kỳ đâu sau
+chữ cái, và chữ số không áp dụng được thì giữ nguyên (`2024`, `mp3`; `a11` → `a1` để gõ chữ số
+sau nguyên âm).
 
 ```bash
 printf 'tieng61 vie65t nguoi72 d9uong7 2024\n' | cargo run -q -p minuxkey-cli -- --method vni
 # tiếng việt người đương 2024
 ```
 
-| VNI keys | `1` | `2` | `3` | `4` | `5` | `0` | `6` | `7` | `8` | `9` |
+| Phím VNI | `1` | `2` | `3` | `4` | `5` | `0` | `6` | `7` | `8` | `9` |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Result | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove | `â ê ô` | `ơ ư` | `ă` | `đ` |
+| Kết quả | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | xoá dấu | `â ê ô` | `ơ ư` | `ă` | `đ` |
 
-**English words come out as typed.** As soon as a word can't be Vietnamese, you get back the
-keys you typed, so you don't need to switch Telex off for English:
+**Từ tiếng Anh giữ nguyên như đã gõ.** Ngay khi một từ không thể là tiếng Việt, bạn nhận lại đúng
+các phím đã gõ, nên không cần tắt Telex để gõ tiếng Anh:
 
-| Keys | `text` | `class` | `fix` | `address` | `keep` |
+| Phím | `text` | `class` | `fix` | `address` | `keep` |
 |---|---|---|---|---|---|
-| Result | text | class | fix | address | keep |
+| Kết quả | text | class | fix | address | keep |
 
-This uses Vietnamese spelling rules, not a dictionary, so English words that are also valid
-Vietnamese spelling stay Vietnamese (`mix` → `mĩ`). Run the demo with `--no-restore` to see the
-Telex rules alone (`text` → `tẽt`).
+Việc này dựa vào quy tắc chính tả tiếng Việt chứ không dùng từ điển, nên từ tiếng Anh nào cũng
+đúng chính tả tiếng Việt thì vẫn thành tiếng Việt (`mix` → `mĩ`). Chạy bản dòng lệnh với
+`--no-restore` để thấy riêng quy tắc Telex (`text` → `tẽt`).
 
-**Changed your mind?** Press the same key again to cancel a mark or tone and type the letter.
-After a cancel, the word is kept exactly as you see it:
+**Đổi ý?** Nhấn lại đúng phím đó để huỷ dấu và gõ ra chữ cái. Sau khi huỷ, từ được giữ đúng như
+bạn thấy:
 
-| Keys | `ass` | `aaa` | `ddd` | `hass` | `bosss` | `cofffee` |
+| Phím | `ass` | `aaa` | `ddd` | `hass` | `bosss` | `cofffee` |
 |---|---|---|---|---|---|---|
-| Result | as | aa | dd | has | boss | coffee |
+| Kết quả | as | aa | dd | has | boss | coffee |
 
-**Backspace** removes the last character of the word you're typing (`hoà` → `hò`). The demo runs
-in a terminal, which handles the real Backspace key itself, so type `\b` instead:
-`hoaf\b` → `hò`.
+**Backspace** xoá ký tự cuối của từ đang gõ (`hoà` → `hò`). Bản dòng lệnh chạy trong terminal,
+nơi terminal tự xử lý phím Backspace thật, nên hãy gõ `\b` thay vào: `hoaf\b` → `hò`.
 
-Run the tests: `cargo test --workspace`. The full list of checks CI runs on Windows, macOS and
-Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Chạy kiểm thử: `cargo test --workspace`. Danh sách đầy đủ các bước kiểm tra mà CI chạy trên
+Windows, macOS và Linux nằm trong [CONTRIBUTING.md](CONTRIBUTING.md) (tiếng Anh).
 
-## Use it on macOS
+## Dùng trên macOS
 
-MinuxKey runs as a real macOS input method (macOS 13+, Apple silicon and Intel).
+MinuxKey chạy như một bộ gõ thật trên macOS (macOS 13 trở lên, chip Apple và Intel).
 
-**Install**: download `MinuxKey-<version>.dmg` from the
-[latest release](https://github.com/mrkhoa99/minuxkey/releases/latest), open it and
-double-click **Install MinuxKey.pkg** (the bare `.pkg` is there too). Both are signed and
-notarized by Apple, and each release carries a GitHub build attestation proving it was built
-from this repository (`gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey`;
-the release notes show every check). MinuxKey installs for you only (no administrator
-password), and the release notes explain each step. Then, once: System Settings → Keyboard → Text Input → Input
-Sources → Edit… → **+** → Vietnamese → **MinuxKey** → Add, and pick **MinuxKey** in the input
-menu in the menu bar. MinuxKey adds its own **VI**/**EN** icon to the menu bar.
+**Cài đặt**: tải `MinuxKey-<phiên bản>.dmg` từ
+[bản phát hành mới nhất](https://github.com/mrkhoa99/minuxkey/releases/latest), mở ra và nhấp đúp
+**Install MinuxKey.pkg** (file `.pkg` riêng cũng có sẵn). Cả hai đều được ký và công chứng
+(notarize) bởi Apple, và mỗi bản phát hành có chứng thực bản dựng (build attestation) của GitHub,
+chứng minh nó được dựng từ kho mã này
+(`gh attestation verify MinuxKey-<phiên bản>.dmg --repo mrkhoa99/minuxkey`; ghi chú phát hành
+liệt kê mọi bước kiểm tra). MinuxKey chỉ cài cho tài khoản của bạn (không cần mật khẩu quản trị),
+và ghi chú phát hành giải thích từng bước. Sau đó, một lần: System Settings → Keyboard → Text
+Input → Input Sources → Edit… → **+** → Vietnamese → **MinuxKey** → Add, rồi chọn **MinuxKey**
+trong menu nguồn nhập trên thanh menu. MinuxKey thêm biểu tượng **VI**/**EN** riêng lên thanh menu.
 
-**Or with Homebrew**: `brew install --cask mrkhoa99/tap/minuxkey` (the same signed app, from
-the maintainer's own tap), then the same Input Sources step, which Homebrew prints for you.
-(MinuxKey 0.1.0 from Homebrew asks once, the first time it runs, whether to open "an app
-downloaded from the Internet": choose **Open**. Later versions check the app and don't ask.)
-`brew upgrade` updates it. Pick one route: if you installed from the `.pkg` before, Homebrew
-stops with "there is already an Input Method"; add `--force` to let Homebrew take over (your
-settings are kept).
+**Hoặc dùng Homebrew**: `brew install --cask mrkhoa99/tap/minuxkey` (cùng ứng dụng đã ký, từ tap
+riêng của người bảo trì), rồi làm bước Input Sources như trên; Homebrew sẽ in hướng dẫn cho bạn.
+(MinuxKey 0.1.0 cài từ Homebrew sẽ hỏi một lần, lúc chạy đầu tiên, có mở "ứng dụng tải từ
+Internet" không: chọn **Open**. Các phiên bản sau kiểm tra ứng dụng và không hỏi nữa.)
+`brew upgrade` để cập nhật. Chỉ chọn một cách cài: nếu trước đó bạn đã cài từ `.pkg`, Homebrew
+dừng lại với thông báo "there is already an Input Method"; thêm `--force` để Homebrew tiếp quản
+(cài đặt của bạn được giữ lại).
 
-**Use**: type Telex (or VNI) in any app. The word you're typing is underlined until it's finished.
-Press and release **⌃⇧** (Control+Shift, no other key), or choose "Turn Vietnamese Off" in the
-VI/EN icon's menu, to switch to English (icon **EN**) and back. **Settings…** in the same menu
-chooses the input method (Telex or VNI) and the tone style (new `hoà` or old `hòa`); changes
-apply from the next word. Everything is remembered across apps and restarts.
+**Sử dụng**: gõ Telex (hoặc VNI) trong mọi ứng dụng. Từ đang gõ được gạch chân cho đến khi gõ
+xong. Nhấn rồi thả **⌃⇧** (Control+Shift, không kèm phím nào khác), hoặc chọn "Turn Vietnamese
+Off" trong menu của biểu tượng VI/EN, để chuyển sang tiếng Anh (biểu tượng **EN**) và ngược lại.
+**Settings…** trong cùng menu đó cho chọn kiểu gõ (Telex hoặc VNI) và kiểu bỏ dấu (mới `hoà` hoặc
+cũ `hòa`); thay đổi có hiệu lực từ từ tiếp theo. Mọi thứ được ghi nhớ giữa các ứng dụng và sau
+khi khởi động lại.
 
-**Update**: open the newer installer (or `brew upgrade`); your settings are kept. Then switch
-to another input source and back to MinuxKey.
+**Cập nhật**: mở bộ cài mới hơn (hoặc `brew upgrade`); cài đặt của bạn được giữ lại. Sau đó chuyển
+sang nguồn nhập khác rồi quay lại MinuxKey.
 
-**Uninstall**: `scripts/macos/uninstall.sh`, or the commands in the release notes
-([docs/macos/release-notes.md](docs/macos/release-notes.md)); with Homebrew,
-`brew uninstall --cask minuxkey` (keeps your settings) or `brew uninstall --zap --cask minuxkey`
-(removes them too). Then remove the MinuxKey entry from Input Sources.
+**Gỡ cài đặt**: `scripts/macos/uninstall.sh`, hoặc các lệnh trong ghi chú phát hành
+([docs/macos/release-notes.md](docs/macos/release-notes.md)); với Homebrew,
+`brew uninstall --cask minuxkey` (giữ cài đặt) hoặc `brew uninstall --zap --cask minuxkey`
+(xoá cả cài đặt). Sau đó xoá MinuxKey khỏi Input Sources.
 
-**Build from source** (developers; needs Rust and the Xcode Command Line Tools,
-`xcode-select --install`): `scripts/macos/install.sh` builds MinuxKey and installs it in the
-same place as the release, so the two replace each other. Run it again to update.
-`scripts/macos/package.sh --unsigned` builds the installer and the disk image locally; how releases are signed and
-published is in [CONTRIBUTING.md](CONTRIBUTING.md).
+**Dựng từ mã nguồn** (cho lập trình viên; cần Rust và Xcode Command Line Tools,
+`xcode-select --install`): `scripts/macos/install.sh` dựng MinuxKey và cài vào cùng chỗ với bản
+phát hành, nên hai bản thay thế cho nhau. Chạy lại để cập nhật. `scripts/macos/package.sh
+--unsigned` dựng bộ cài và file ảnh đĩa trên máy; cách ký và phát hành nằm trong
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Privacy**: MinuxKey never logs, stores or sends what you type, and never connects to the
-network. It stores three settings: on/off, input method and tone style. macOS turns third-party
-input methods off in password fields, so passwords never reach it.
+**Quyền riêng tư**: MinuxKey không bao giờ ghi log, lưu hay gửi những gì bạn gõ, và không bao giờ
+kết nối mạng. Nó chỉ lưu ba cài đặt: bật/tắt, kiểu gõ và kiểu bỏ dấu. macOS tự tắt bộ gõ của bên
+thứ ba trong ô mật khẩu, nên mật khẩu không bao giờ đến được MinuxKey.
 
-## Use it on Windows (developer preview)
+## Dùng trên Windows
 
-MinuxKey also runs as a Windows input method (Windows 10 and 11; x64 and ARM64 PCs; 64-bit and
-32-bit apps), with the same engine as on macOS. There's no installer yet (that's roadmap 013), so
-for now it is installed from source:
+MinuxKey cũng chạy như một bộ gõ trên Windows (Windows 10 và 11; máy x64 và Arm64; ứng dụng 64-bit
+và 32-bit), với cùng bộ máy xử lý như trên macOS.
 
-1. Install Rust (https://rustup.rs) and Visual Studio Build Tools with **Desktop development
-   with C++**.
-2. In an **administrator** PowerShell, in a clone of this repository:
-   `scripts\windows\dev-install.ps1`. It builds the DLLs, copies them to
-   `C:\Program Files\MinuxKey`, registers them, and adds the **MinuxKey** keyboard under
-   Vietnamese.
-3. Pick **MinuxKey** in the taskbar's input indicator (or Win+Space) and type Telex.
+1. Tải **MinuxKey-<phiên bản>-setup.exe** từ
+   [bản phát hành mới nhất](https://github.com/mrkhoa99/minuxkey/releases/latest) và mở nó. Bộ cài
+   chưa được ký mã, nên Windows có thể báo "Windows protected your PC": bấm
+   **More info → Run anyway** (ghi chú phát hành hướng dẫn cách kiểm tra file trước).
+2. Đồng ý khi được hỏi quyền quản trị. Ở trang cuối, giữ dấu chọn **"Use MinuxKey as my default
+   keyboard"** để vẫn dùng MinuxKey sau khi khởi động lại, mở khoá máy và khi có hộp hỏi quyền quản
+   trị: khi đó mỗi cửa sổ ứng dụng giữ bàn phím riêng của nó, và phím chuyển bàn phím Ctrl+Shift của
+   Windows được tắt để Ctrl+Shift đến được MinuxKey.
+3. Chọn **MinuxKey** ở biểu tượng ngôn ngữ trên thanh tác vụ (hoặc Win+Space) và gõ Telex.
 
-**Use**:
-- **Typing**: the word you're typing is underlined until it's finished, as on macOS.
-- **On/off**: press and release **Ctrl+Shift** (no other key), or left-click the **VI**/**EN**
-  icon in the taskbar, to switch between Vietnamese and English.
-- **Settings**: right-click the icon to choose **Telex** or **VNI** and the tone style (new `hoà`
-  or old `hòa`). They apply in every app and are remembered.
-- **If Ctrl+Shift switches keyboards instead**: turn off Windows' own Ctrl+Shift shortcut
-  ([docs/windows/manual-test.md](docs/windows/manual-test.md) shows where).
-- **To stay on MinuxKey after sign-in, unlock and UAC prompts**: Windows switches every app to
-  English at those screens. Install with `scripts\windows\dev-install.ps1 -MakeDefault`, or set
-  both under Settings → Time & language → Typing → Advanced keyboard settings: *Override for
-  default input method* → MinuxKey, and *Let me use a different input method for each app
-  window* → on. With the second, each window keeps its own keyboard, and Windows' own
-  Ctrl+Shift shortcut must be off (the script does that too; see the line above).
+**Sử dụng**:
+- **Gõ**: từ đang gõ được gạch chân cho đến khi gõ xong, như trên macOS.
+- **Bật/tắt**: nhấn rồi thả **Ctrl+Shift** (không kèm phím nào khác), hoặc nhấp chuột trái vào
+  biểu tượng **VI**/**EN** trên thanh tác vụ, để chuyển giữa tiếng Việt và tiếng Anh.
+- **Cài đặt**: nhấp chuột phải vào biểu tượng để chọn **Telex** hoặc **VNI** và kiểu bỏ dấu (mới
+  `hoà` hoặc cũ `hòa`). Cài đặt áp dụng cho mọi ứng dụng và được ghi nhớ.
 
-**Uninstall**: `scripts\windows\dev-uninstall.ps1` (administrator). Settings stay in
-`HKCU\Software\MinuxKey`; `reg delete HKCU\Software\MinuxKey /f` removes them.
+**Cập nhật**: chạy bộ cài mới hơn; không cần đóng ứng dụng, cài đặt được giữ lại.
 
-**Privacy**: the same as on macOS. MinuxKey never logs, stores or sends what you type, and never
-connects to the network. Windows turns input methods off in password fields.
+**Gỡ cài đặt**: Settings → Apps → MinuxKey → Uninstall. Việc gỡ cũng trả lại các cài đặt Windows mà
+bộ cài đã thay đổi. Cài đặt MinuxKey của bạn vẫn nằm trong `HKCU\Software\MinuxKey`;
+`reg delete HKCU\Software\MinuxKey /f` để xoá chúng.
 
-## Goals
+**Quyền riêng tư**: giống như trên macOS. MinuxKey không bao giờ ghi log, lưu hay gửi những gì bạn
+gõ, và không bao giờ kết nối mạng. Windows tự tắt bộ gõ trong ô mật khẩu.
 
-- Telex and VNI typing, Unicode (NFC) output, old/new tone placement styles
-- One shared engine (`minuxkey-core`) with thin native frontends:
+**Lập trình viên**: để dựng và cài từ mã nguồn, xem
+[CONTRIBUTING.md](CONTRIBUTING.md#windows-develop-and-build-the-installer).
+
+## Mục tiêu
+
+- Gõ Telex và VNI, xuất Unicode (NFC), bỏ dấu kiểu cũ/mới
+- Một bộ máy xử lý dùng chung (`minuxkey-core`) với các lớp giao diện mỏng cho từng hệ điều hành:
   Windows TSF, macOS InputMethodKit, Linux IBus / Fcitx5
-- Private by design: no network, no telemetry, never logs what you type
+- Riêng tư ngay từ thiết kế: không mạng, không thu thập dữ liệu, không bao giờ ghi lại những gì bạn gõ
 
-The non-negotiable rules are in the [constitution](.specify/memory/constitution.md).
+Các nguyên tắc bắt buộc nằm trong [hiến chương](.specify/memory/constitution.md) (tiếng Anh).
 
-## Follow the journey
+## Theo dõi hành trình
 
-| Where | What you'll find |
+| Ở đâu | Bạn sẽ thấy gì |
 |---|---|
-| [`ROADMAP.md`](ROADMAP.md) | Ordered list of small features and their status |
-| [`docs/journey/`](docs/journey/) | Step-by-step log: Spec Kit commands run, decisions, Rust concepts learned |
-| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Project principles that every plan is checked against |
-| `specs/NNN-feature/` | `spec.md` → `plan.md` → `tasks.md` for each feature |
+| [`ROADMAP.md`](ROADMAP.md) | Danh sách các tính năng nhỏ theo thứ tự và trạng thái của chúng |
+| [`docs/journey/`](docs/journey/) | Nhật ký từng bước: các lệnh Spec Kit đã chạy, các quyết định, các khái niệm Rust đã học |
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Các nguyên tắc của dự án mà mọi kế hoạch đều được đối chiếu |
+| `specs/NNN-feature/` | `spec.md` → `plan.md` → `tasks.md` cho từng tính năng |
 
-## The Spec Kit workflow used here
+Các tài liệu này viết bằng tiếng Anh.
+
+## Quy trình Spec Kit được dùng ở đây
 
 ```
-/speckit-constitution   project principles (done once, amended rarely)
-/speckit-specify        WHAT and WHY of a feature  → specs/NNN-x/spec.md
-/speckit-clarify        resolve ambiguities        (optional)
-/speckit-plan           HOW: tech, architecture    → plan.md, research.md, data-model.md
-/speckit-tasks          ordered task list          → tasks.md
-/speckit-analyze        consistency check          (optional)
-/speckit-implement      execute the tasks
+/speckit-constitution   nguyên tắc dự án (làm một lần, hiếm khi sửa)
+/speckit-specify        CÁI GÌ và TẠI SAO của một tính năng → specs/NNN-x/spec.md
+/speckit-clarify        làm rõ chỗ còn mơ hồ          (tuỳ chọn)
+/speckit-plan           LÀM THẾ NÀO: công nghệ, kiến trúc → plan.md, research.md, data-model.md
+/speckit-tasks          danh sách việc theo thứ tự      → tasks.md
+/speckit-analyze        kiểm tra tính nhất quán        (tuỳ chọn)
+/speckit-implement      thực hiện các việc
 ```
 
-## License
+## Giấy phép
 
-Dual-licensed under MIT or Apache-2.0, at your option.
+Cấp phép kép theo MIT hoặc Apache-2.0, tuỳ bạn chọn.

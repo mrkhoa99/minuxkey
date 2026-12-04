@@ -1,0 +1,7 @@
+; Exports of the Arm64X pure forwarder minuxkey.dll for x64 (emulated) processes
+; (specs/013-windows-installer/research.md R2): each COM entry point forwards to minuxkey_x64.dll.
+EXPORTS
+    DllGetClassObject   = minuxkey_x64.DllGetClassObject
+    DllCanUnloadNow     = minuxkey_x64.DllCanUnloadNow
+    DllRegisterServer   = minuxkey_x64.DllRegisterServer
+    DllUnregisterServer = minuxkey_x64.DllUnregisterServer

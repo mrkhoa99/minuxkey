@@ -148,18 +148,37 @@ jobs:
             > "$RUNNER_TEMP/Casks/minuxkey.rb"
           brew style "$RUNNER_TEMP/Casks/minuxkey.rb"
 
-  # The Windows input method (spec: specs/012-windows-input-method, research R12). The `lint` and
-  # `test` jobs above already cover it on x64 (native); this job adds the two other Windows
-  # targets, and a smoke test of the COM/TSF registration that `regsvr32` runs: register the
-  # 64-bit and 32-bit DLLs, check that Windows lists MinuxKey's Vietnamese profile, unregister,
-  # check that it is gone. (GitHub's runners run as administrators, which registration needs.)
+  # The Windows input method (spec: specs/012-windows-input-method, research R12) and its
+  # installer (specs/013-windows-installer, research R6). The `lint` and `test` jobs above already
+  # cover x64 (native); this job adds:
+  # - the two other Windows targets (clippy, build);
+  # - a smoke test of the COM/TSF registration that `regsvr32` runs (register, check, unregister);
+  # - the installer: build it, install it silently, check, install again (repair), uninstall,
+  #   check that everything is gone. The installer and the `load-tip` test tools are uploaded for
+  #   the Arm64 job below.
+  # (GitHub's runners run as administrators, which registration and installing need.)
+  # windows-2025, not windows-latest: it has Inno Setup and the MSVC Arm64/Arm64EC tools (R1).
   windows:
-    name: windows (32-bit, ARM64, registration)
-    runs-on: windows-latest
+    name: windows (32-bit, ARM64, installer)
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc
+      # PowerShell only reports syntax errors when a script runs; check them all up front.
+      - name: parse the PowerShell scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($script in Get-ChildItem scripts/windows/*.ps1) {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($script.FullName, [ref]$null, [ref]$errors)
+            foreach ($e in $errors) {
+              Write-Host "::error file=scripts/windows/$($script.Name),line=$($e.Extent.StartLineNumber)::$($e.Message)"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
       - name: clippy (32-bit and ARM64)
         run: |
           cargo clippy -p minuxkey-windows --all-targets --target i686-pc-windows-msvc -- -D warnings
@@ -204,6 +223,67 @@ jobs:
           reg query "HKLM\SOFTWARE\Classes\CLSID\{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}" /s
           reg query "HKLM\SOFTWARE\Microsoft\CTF\TIP\{6176EC9D-CECE-41CF-BCE5-05C47D5DAECE}" /s
           exit 0
+      - name: build the installer
+        shell: pwsh
+        run: scripts\windows\package.ps1
+      # `load-tip` creates MinuxKey's COM object in a process of its own architecture (R6).
+      - name: build the load-tip test tool (x64, x86, ARM64)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($target in 'x86_64-pc-windows-msvc', 'i686-pc-windows-msvc', 'aarch64-pc-windows-msvc') {
+            cargo build -p minuxkey-windows --release --locked --example load-tip --target $target
+            if ($LASTEXITCODE -ne 0) { throw "load-tip for $target failed to build" }
+            $dir = New-Item -ItemType Directory -Force "target\ci-tools\$target"
+            Copy-Item "target\$target\release\examples\load-tip.exe" $dir
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-installer
+          path: target/MinuxKey-*-setup.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: load-tip
+          path: target/ci-tools/
+          if-no-files-found: error
+      - name: install, check, repair, uninstall, check
+        shell: pwsh
+        run: scripts\windows\ci-installer-test.ps1 -ToolsDir target\ci-tools -Setup (Get-Item target\MinuxKey-*-setup.exe).FullName
+      - name: show the installer logs (on failure)
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem $env:RUNNER_TEMP -Filter 'minuxkey-*.log' | ForEach-Object { Write-Host "=== $($_.Name)"; Get-Content $_ }
+          exit 0
+
+  # The installer on an Arm64 PC (013 research R2, R6): GitHub's hosted Windows 11 Arm64 runner
+  # installs the installer built above, then `load-tip` creates MinuxKey's COM object from an
+  # Arm64, an x64 (emulated) and an x86 (emulated) process. This is what tests the Arm64X
+  # forwarder: each process must end up with the DLL built for it.
+  windows-arm64:
+    name: windows (ARM64 installer)
+    runs-on: windows-11-arm
+    needs: windows
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-installer
+          path: target
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: load-tip
+          path: target/ci-tools
+      - name: install, check, repair, uninstall, check
+        shell: pwsh
+        run: scripts\windows\ci-installer-test.ps1 -ToolsDir target\ci-tools -Setup (Get-Item target\MinuxKey-*-setup.exe).FullName
+      - name: show the installer logs (on failure)
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem $env:RUNNER_TEMP -Filter 'minuxkey-*.log' | ForEach-Object { Write-Host "=== $($_.Name)"; Get-Content $_ }
+          exit 0
 
   # The one overall result to require before merging (FR-007). It runs even when other jobs
   # failed (`if: always()`) and passes only if *every* job it needs is exactly `success`.
@@ -213,7 +293,7 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
-    needs: [format, dependencies, lint, test, msrv, cask, windows]
+    needs: [format, dependencies, lint, test, msrv, cask, windows, windows-arm64]
     if: always()
     steps:
       - name: all checks passed

@@ -1,7 +1,8 @@
 //! Registering MinuxKey with Windows: what `regsvr32` runs (research R4, contracts/tip.md).
 //!
 //! Three things make Windows list MinuxKey as a Vietnamese keyboard:
-//! 1. **The COM class**: `HKLM\Software\Classes\CLSID\{…}\InprocServer32` = this DLL's path.
+//! 1. **The COM class**: `HKLM\Software\Classes\CLSID\{…}\InprocServer32` = this DLL's path
+//!    (on Arm64: the Arm64X forwarder's, see `crate::forwarder`).
 //!    A 32-bit DLL (run by the 32-bit `regsvr32`) lands in the 32-bit registry view
 //!    automatically, which is where 32-bit apps look.
 //! 2. **The TSF profile**: Vietnamese, named "MinuxKey", with the VI icon.
@@ -78,6 +79,20 @@ pub fn is_registered() -> Result<bool> {
             )
         };
         Ok(description.is_ok_and(|name| String::from_utf16_lossy(&name) == DESCRIPTION))
+    })
+}
+
+/// Creates MinuxKey's COM object in this process, as an app does when the user picks the
+/// keyboard, and releases it again. `Ok` means Windows found the registered DLL and it loaded in
+/// a process of this architecture (used by the `load-tip` example in CI, 013 research R6).
+pub fn create_object() -> Result<()> {
+    with_com(|| {
+        // SAFETY: creating an in-process object by its class ID; Windows loads the registered DLL.
+        let object: windows_core::IUnknown =
+            unsafe { CoCreateInstance(&CLSID_MINUXKEY, None, CLSCTX_INPROC_SERVER) }?;
+        // Released here, before `with_com` shuts COM down on this thread.
+        drop(object);
+        Ok(())
     })
 }
 
@@ -186,7 +201,13 @@ fn register_class() -> Result<()> {
     let class = Key::create(HKEY_LOCAL_MACHINE, &clsid_key)?;
     class.set_string(None, DESCRIPTION)?;
     let server = Key::create(class.0, "InprocServer32")?;
-    let path = String::from_utf16_lossy(&module_path()?);
+    // On an Arm64 PC this code runs as `minuxkey_arm64.dll`, reached through the Arm64X
+    // forwarder `minuxkey.dll`; register the forwarder, so x64 apps load their own build too
+    // (013 research R2). Everywhere else this is the DLL's own path. (The profile's icon file
+    // stays the real DLL: the forwarder has no icons.)
+    let module = String::from_utf16_lossy(&module_path()?);
+    let path =
+        crate::forwarder::inproc_server_path(&module, |file| std::path::Path::new(file).exists());
     server.set_string(None, &path)?;
     server.set_string(Some("ThreadingModel"), "Apartment")
 }

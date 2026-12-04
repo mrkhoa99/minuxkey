@@ -26,7 +26,8 @@ Prerequisites: Rust via `rustup` (the toolchain is pinned in `rust-toolchain.tom
 | `lint (…)` | `cargo clippy --workspace --all-targets -- -D warnings` | macOS, Linux, Windows |
 | `test (…)` | `cargo test --workspace` | macOS, Linux, Windows |
 | `test (…)`, second step | `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` | macOS, Linux, Windows |
-| `windows (32-bit, ARM64, registration)` | `rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc`, `cargo clippy -p minuxkey-windows --all-targets --target <t> -- -D warnings` for both, `cargo build -p minuxkey-windows --release --locked` for all three targets, then `regsvr32` the 64- and 32-bit DLLs, `cargo run -p minuxkey-windows --release --example check-profile` (registered), unregister, check again (not registered) | Windows |
+| `windows (32-bit, ARM64, installer)` | Parses every `scripts/windows/*.ps1`; `rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc`, `cargo clippy -p minuxkey-windows --all-targets --target <t> -- -D warnings` for both, `cargo build -p minuxkey-windows --release --locked` for all three targets; `regsvr32` the 64- and 32-bit DLLs, `cargo run -p minuxkey-windows --release --example check-profile` (registered), unregister, check again (not registered); then `scripts\windows\package.ps1` (the installer) and `scripts\windows\ci-installer-test.ps1` (silent install, checks, repair, uninstall, checks) | Windows (`windows-2025`) |
+| `windows (ARM64 installer)` | `scripts\windows\ci-installer-test.ps1` with the installer and `load-tip` tools built above: MinuxKey must load in Arm64, x64 and x86 processes | Windows 11 on Arm64 |
 | `msrv (Rust 1.85)` | `rustup toolchain install 1.85 --profile minimal` then `cargo +1.85 test --workspace --locked` | Linux |
 | `ci` | passes only when all of the above passed, **except** `lint (macOS)` and `test (macOS)` | — |
 
@@ -42,10 +43,27 @@ Mac before pushing changes to the macOS frontend.
 i686-pc-windows-msvc aarch64-pc-windows-msvc`, then
 `cargo clippy -p minuxkey-windows --all-targets --target x86_64-pc-windows-msvc -- -D warnings`
 (and the other two targets). This type-checks the Windows code without a Windows linker. Building
-and running it needs Windows, with Visual Studio Build Tools (**Desktop development with C++**,
-for the linker and the resource compiler). Install a developer build with
-`scripts\windows\dev-install.ps1` in an administrator PowerShell, and test it with
-[docs/windows/manual-test.md](docs/windows/manual-test.md).
+and running it needs Windows: see the next section.
+
+## Windows: develop and build the installer
+
+On Windows, with Rust (`rustup`) and Visual Studio 2022 or its Build Tools (**Desktop development
+with C++**; for the installer also the **MSVC Arm64** and **MSVC Arm64EC** build tools):
+
+- **Developer install** (build from source and install, administrator PowerShell, repository
+  root): `scripts\windows\dev-install.ps1` (add `-MakeDefault` for the installer's
+  default-keyboard settings); remove it with `scripts\windows\dev-uninstall.ps1`. Both use
+  `scripts\windows\user-setup.ps1` for the per-user steps, like the installer. If PowerShell
+  refuses to run scripts, first run `Set-ExecutionPolicy -Scope Process Bypass -Force` (this
+  window only).
+- **The installer** (also needs [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+  `scripts\windows\package.ps1` builds `target\MinuxKey-<version>-setup.exe` (DLLs for x64, x86 and
+  Arm64, the Arm64X forwarder, then `ISCC packaging\windows\minuxkey.iss`). The developer
+  install and the installer use the same folder and registration, so either replaces the other.
+- **Test** with [docs/windows/manual-test.md](docs/windows/manual-test.md) (the installer rows are
+  quickstart Q3 of specs/013-windows-installer).
+- **Diagnose keyboard switching**: `scripts\windows\watch-keyboard.ps1` logs which keyboard the
+  front window uses (never what is typed).
 
 Not run in CI: the benchmark (`cargo bench -p minuxkey-core`; shared machines are too noisy to
 gate on) and the input methods' manual checklists ([docs/macos/manual-test.md](docs/macos/manual-test.md),
@@ -57,10 +75,13 @@ Once, after the CI workflow is on `main`: GitHub → **Settings** → **Rules** 
 add a rule for `main` → **Require status checks to pass** → select **`ci`**. Require only `ci`:
 it already depends on every other check, and individual check names may change.
 
-## For the maintainer: cut a macOS release
+## For the maintainer: cut a release (macOS and Windows)
 
 Releases are built, signed, notarized and published by `.github/workflows/release.yml` when a
-version tag is pushed (spec: [specs/010-macos-release](specs/010-macos-release/spec.md)).
+version tag is pushed (specs: [010-macos-release](specs/010-macos-release/spec.md),
+[013-windows-installer](specs/013-windows-installer/spec.md)). Its `windows` job builds the
+Windows installer first, with no secrets; the `macos` job runs only if that succeeded, and
+publishes both platforms' files together.
 
 **Once**: GitHub → **Settings** → **Environments** → **New environment** `release` →
 deployment branches and tags: **Selected** → add the tag rule `v*`. Add these secrets to it:
@@ -120,6 +141,9 @@ Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
    from [docs/macos/release-notes.md](docs/macos/release-notes.md), plus a build attestation for
    the downloads. Run the "Installer" rows of
    the [manual checklist](docs/macos/manual-test.md) on the downloaded file.
+   The same release has `MinuxKey-X.Y.Z-setup.exe` and its `.sha256`, attested too, and the
+   Windows section of the notes from [docs/windows/release-notes.md](docs/windows/release-notes.md);
+   run the installer rows of [docs/windows/manual-test.md](docs/windows/manual-test.md) on it.
 5. It also publishes `MinuxKey-X.Y.Z.zip` (the app alone) and then commits `minuxkey X.Y.Z` to
    the tap. If that last step fails (token missing or expired, `brew audit` problem), the
    release is already published and stays so; fix the cause, then run

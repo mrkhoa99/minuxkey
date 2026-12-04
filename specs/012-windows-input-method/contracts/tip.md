@@ -21,7 +21,7 @@ would orphan existing installs.
 |---|---|
 | `DllGetClassObject` | Returns the class factory for the CLSID; `CLASS_E_CLASSNOTAVAILABLE` otherwise. |
 | `DllCanUnloadNow` | `S_OK` when no objects or locks are alive. |
-| `DllRegisterServer` | Registers the COM class (its own path, `Apartment`), the profile (enabled), and the categories (data-model.md). Idempotent. Returns a failing `HRESULT` without leaving half the registration behind. |
+| `DllRegisterServer` | Registers the COM class (its own path, or on Arm64 the Arm64X forwarder beside it (013 research R2); `Apartment`), the profile (enabled), and the categories (data-model.md). Idempotent. Returns a failing `HRESULT` without leaving half the registration behind. |
 | `DllUnregisterServer` | Removes the categories, the profile and the COM class. Succeeds if they're already gone. |
 
 ## Behavior (spec FRs)
