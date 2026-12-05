@@ -19,7 +19,7 @@ description: "Task list for feature 014 — Linux input method (IBus)"
   `docs/linux/manual-test.md` (quickstart Q1–Q12).
 - All 001–013 tests keep passing; `minuxkey-core` and `minuxkey-frontend` behavior is unchanged.
 
-**Organization**: grouped by user story. Budget ≤ 15 tasks (this list: 14).
+**Organization**: grouped by user story. Budget ≤ 15 tasks (this list: 15; T015 added during implementation).
 
 **Checking Linux code without Linux**:
 - `rustup target add x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu`;
@@ -137,7 +137,7 @@ results (T014).
 
 **Independent test**: quickstart Q1–Q4, Q10 after T009's developer install.
 
-- [ ] T007 [US1] Engine object in `crates/minuxkey-linux/src/ibus/engine.rs` and settings writer
+- [X] T007 [US1] Engine object in `crates/minuxkey-linux/src/ibus/engine.rs` and settings writer
   in `crates/minuxkey-linux/src/ibus/writer.rs` (data-model "Engine", "Applying ClientActions",
   "Other engine methods"; contracts/ibus-dbus.md "Engine").
   - `Shared` (`enabled`, `settings`) in `Arc<Mutex<_>>`; `writer::spawn(path) -> Sender<Stored>`
@@ -152,7 +152,7 @@ results (T014).
   - `FocusOut`, `Reset`, `Disable`: commit with restore check.
   - Lock `Shared` only to copy `enabled` and `settings.config()`; never across `.await`.
 
-- [ ] T008 [US1] Factory, service and program entry in
+- [X] T008 [US1] Factory, service and program entry in
   `crates/minuxkey-linux/src/ibus/factory.rs`, `ibus/mod.rs`, `src/main.rs` (research R3, R4;
   contracts/ibus-dbus.md "Process", "Factory").
   - `Factory::create_engine(name)`: `minuxkey` → serve a new `Engine` at
@@ -166,7 +166,7 @@ results (T014).
   - `main`: `--ibus` → load settings and `ibus::run`; `--version` → `about::title()`; else usage
     and exit 2. Errors: one stderr line, exit 1. No `unwrap`/`expect`.
 
-- [ ] T009 [US4] Developer install in `scripts/linux/dev-install.sh` and
+- [X] T009 [US4] Developer install in `scripts/linux/dev-install.sh` and
   `crates/minuxkey-linux/data/minuxkey.xml.in` ([contracts/dev-install.md](contracts/dev-install.md),
   research R11). Placed here because US1 can't be tested without it.
   - Install, `--uninstall`, `--uninstall --purge` exactly as in the contract; `set -euo pipefail`;
@@ -182,7 +182,7 @@ results (T014).
 
 **Independent test**: quickstart Q5, Q8 (on/off part).
 
-- [ ] T010 [US2] Toggle and mode indicator in `crates/minuxkey-linux/src/ibus/engine.rs`
+- [X] T010 [US2] Toggle and mode indicator in `crates/minuxkey-linux/src/ibus/engine.rs`
   (data-model key table rows 1–2; research R5, R8).
   - Modifier press/release: `keymap::modifiers_after` → `ToggleDetector::modifiers_changed`
     with seconds from a process-wide `Instant`; on fire: `session.handle(Toggle, …)`, apply,
@@ -200,7 +200,7 @@ results (T014).
 
 **Independent test**: quickstart Q6–Q8.
 
-- [ ] T011 [US3] Menu choices in `crates/minuxkey-linux/src/ibus/engine.rs` (research R8;
+- [X] T011 [US3] Menu choices in `crates/minuxkey-linux/src/ibus/engine.rs` (research R8;
   data-model "Properties").
   - `PropertyActivate(key, state)` → `props::activate` → `Change::Settings(new)`: update
     `Shared.settings`, send to writer, `UpdateProperty` for each radio item of the changed group.
@@ -211,12 +211,17 @@ results (T014).
 
 ## Phase 6: Cross-cutting requirements
 
-- [ ] T012 Password and PIN fields in `crates/minuxkey-linux/src/ibus/engine.rs` (FR-011,
+- [X] T012 Password and PIN fields in `crates/minuxkey-linux/src/ibus/engine.rs` (FR-011,
   research R7; data-model key table row 4).
   - `ContentType` setter stores the purpose; purpose 8 or 9 → commit any word (hide preedit) and
     from then on return `false` for every key without touching the session or toggle.
   - A pure helper `keymap::is_secret_purpose(purpose: u32) -> bool` with tests (8, 9 true;
     0, 10, unknown false).
+
+- [X] T015 IBus end-to-end smoke test (added during implementation, research R14):
+  `scripts/linux/ibus-smoke-test.sh` + `scripts/linux/ibus-smoke-test.py` (a private
+  ibus-daemon and a test client), CI job `linux-ibus` in `.github/workflows/ci.yml`. It found the
+  lost-word-on-focus-loss bug (research R6: now `PREEDIT_COMMIT`) and the `FocusId` type bug.
 
 ---
 

@@ -165,8 +165,10 @@ the uninstall step; MinuxKey is no longer offered as an input source.
 - **FR-003**: A non-letter key MUST commit the word in progress and then have its usual effect.
 - **FR-004**: Backspace MUST edit the word in progress, or reach the app when there is none (003).
 - **FR-005**: When the field loses focus, the app or input source changes, the field is reset,
-  or the user clicks elsewhere in the text, the word in progress MUST be committed with the
-  end-of-word restore check (004).
+  or the user clicks elsewhere in the text, the word in progress MUST be committed (never lost
+  or doubled). *Amended during implementation (research R6)*: IBus itself commits the word as
+  shown in these cases, so the end-of-word restore check (004) runs only when a key ends the
+  word; documented as a known difference from macOS and Windows.
 - **FR-006**: Key combinations with Ctrl, Alt or Super MUST commit the word and then reach the
   app unchanged (except the on/off shortcut).
 - **FR-007**: While a word is in progress it MUST be shown as text being composed (underlined),

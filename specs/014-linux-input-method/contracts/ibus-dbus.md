@@ -48,14 +48,14 @@ Properties:
 | Property | Type | Access | Use |
 |---|---|---|---|
 | `ContentType` | `(uu)` purpose, hints | write (readwrite in zbus) | password/PIN detection (R7) |
-| `FocusId` | `(b)` | read | `false` |
-| `ActiveSurroundingText` | `(b)` | read | `false` |
+| `FocusId` | `b` | read | `false` |
+| `ActiveSurroundingText` | `b` | read | `false` |
 
 Signals MinuxKey emits:
 
 | Signal | Signature | When |
 |---|---|---|
-| `UpdatePreeditText` | `(v text, u cursor_pos, b visible, u mode)` | word shown / hidden; `mode` always `0` (CLEAR) |
+| `UpdatePreeditText` | `(v text, u cursor_pos, b visible, u mode)` | word shown / hidden; `mode` always `1` (COMMIT: IBus commits the shown word on focus loss and reset, research R6) |
 | `CommitText` | `(v text)` | word committed |
 | `RegisterProperties` | `(v props)` | `FocusIn`, `Enable` |
 | `UpdateProperty` | `(v prop)` | mode or setting changed |

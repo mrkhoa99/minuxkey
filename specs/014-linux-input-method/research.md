@@ -49,12 +49,12 @@ tasks).
   2. serves `org.freedesktop.IBus.Factory` at `/org/freedesktop/IBus/Factory`
      (`IBUS_PATH_FACTORY`);
   3. requests the bus name from the component file, `org.freedesktop.IBus.MinuxKey`
-     (**verify**: IBus's own engines call `ibus_bus_request_name` with the component name
-     after creating the factory when started with `--ibus`);
+     (confirmed by the smoke test: ibus-daemon starts the program and creates engines);
   4. on `CreateEngine("minuxkey")` serves a new engine object at
      `/org/freedesktop/IBus/Engine/<n>` and returns that path;
   5. removes an engine object when the daemon calls `Destroy` on it
-     (`org.freedesktop.IBus.Service`, **verify**);
+     (`org.freedesktop.IBus.Service`; the smoke test destroys its input context and checks the
+     logs stay free of errors);
   6. exits when the bus connection closes (ibus restart or log-out).
 - One engine object per input context, so each text field has its own `Session` (spec edge
   case "several windows and fields"); the on/off mode and settings are shared by all engines in
@@ -94,18 +94,27 @@ every OS); only reading the env and files happens in `main`.
 ## R6. Preedit and commit
 
 - Word in progress: `UpdatePreeditText(text, cursor_pos = char count, visible = true,
-  mode = 0 /* PREEDIT_CLEAR */)` with an underline attribute (`type 1 = UNDERLINE`,
+  mode = 1 /* PREEDIT_COMMIT */)` with an underline attribute (`type 1 = UNDERLINE`,
   `value 1 = SINGLE`) over the whole text.
 - Word end: `UpdatePreeditText("", 0, false, 0)` to hide it, then `CommitText(text)`.
-- **CLEAR, not COMMIT mode**: with `PREEDIT_COMMIT` the app would commit the *shown* preedit on
-  focus loss, skipping the end-of-word restore check (004). Instead MinuxKey commits itself on
-  `FocusOut`, `Reset` and `Disable` (as `ibus-unikey` does), using `Session::commit()`.
-  A second commit after the first is empty, so a `Reset` followed by `FocusOut` can't duplicate
-  text.
+- **COMMIT mode, decided during implementation (2026-12-05)**. The plan was CLEAR mode, with
+  MinuxKey committing the word itself on `FocusOut`/`Reset`/`Disable` so the restore check (004)
+  always runs. The container test against a real ibus-daemon (`scripts/linux/ibus-smoke-test.sh`)
+  showed that this **loses the word on focus loss**: IBus drops text an engine sends once the
+  field has lost focus. IBus's source (`bus/inputcontext.c`, `client/gtk2/ibusimcontext.c`)
+  shows the intended way: in `PREEDIT_COMMIT` mode the daemon (or the GTK client) commits the
+  shown preedit itself on focus-out and before `Reset`. So:
+  - the preedit is sent with `PREEDIT_COMMIT`;
+  - on `FocusOut`, `Reset` and `Disable` MinuxKey only forgets the word (`Session::cancel`):
+    committing it as well would type it twice;
+  - **consequence**: a word ended by a click or a focus change is committed as shown, without
+    the restore check. A word ended by a key (Space, punctuation, Ctrl+…, the toggle) still gets
+    it. Documented in docs/linux/README.md "Known differences"; FR-005 notes it.
 - A key that ends a word and is passed through: emit `CommitText` *before* returning `false`.
   zbus sends signals emitted inside a method before the method's reply on the same connection,
-  so the app gets the text before it handles the key. **Verify** on device in gedit, Firefox and
-  a terminal (the 012 equivalent was the ordering of `Insert` and the passed-through key).
+  so the app gets the text before it handles the key. The smoke test confirms the commit arrives
+  (Ctrl+S case); the order as seen by a real app is **verified** on device (gedit, Firefox, a
+  terminal).
 - Apps without preedit support (`SetCapabilities` without `PREEDIT_TEXT`, bit 0): IBus shows the
   preedit in its own popup; typing still works. Documented in the checklist.
 
@@ -183,6 +192,20 @@ of each (`(sa{sv}sv)`, …) and the field values.
   on x86_64, including the new one.
 - **Add** a `linux-arm64` job (`ubuntu-24.04-arm`): `cargo build -p minuxkey-linux --release` and
   `cargo test -p minuxkey-linux` (FR-001 aarch64, FR-016), listed in the final gate's `needs`.
+
+## R14. Automated end-to-end test (added during implementation)
+
+- `scripts/linux/ibus-smoke-test.sh` starts a private ibus-daemon (own D-Bus session, temporary
+  `HOME`, `IBUS_COMPONENT_PATH`) and runs `ibus-smoke-test.py`, which plays the app through
+  IBus's own client library: Telex, restore, Backspace, uppercase, Ctrl+S, the toggle and
+  indicator, VNI and old style from the menu, focus loss, reset, a password field, and the
+  settings file.
+- CI job `linux-ibus` (Ubuntu 24.04, IBus 1.5.29) runs it on every PR; locally it runs in an
+  `ubuntu:24.04` container. It replaces most of what the manual checklist would otherwise have
+  to cover; the checklist keeps what needs real apps and a desktop.
+- It found two bugs before any device test: the lost word on focus loss (R6) and
+  `FocusId`/`ActiveSurroundingText` typed `(b)` instead of `b` (ibus-daemon logged
+  `g_variant_get_boolean` assertions).
 
 ## R13. Scope check
 

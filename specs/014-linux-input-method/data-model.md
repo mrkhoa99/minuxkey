@@ -61,8 +61,8 @@ Engine {
 
 | Action | Signals |
 |---|---|
-| `SetMarked(s)`, `s` not empty | `UpdatePreeditText(IBusText(s, underline 0..len), len, true, 0)`; `preedit_shown = true` |
-| `SetMarked("")` | `UpdatePreeditText("", 0, false, 0)`; `preedit_shown = false` |
+| `SetMarked(s)`, `s` not empty | `UpdatePreeditText(IBusText(s, underline 0..len), len, true, 1 /* COMMIT */)`; `preedit_shown = true` |
+| `SetMarked("")` | `UpdatePreeditText("", 0, false, 1)`; `preedit_shown = false` |
 | `Insert(s)` | if `preedit_shown`: hide it first; then `CommitText(IBusText(s))` |
 
 `len` counts `char`s (Unicode scalar values), as IBus attribute indices do.
@@ -72,7 +72,7 @@ Engine {
 | Method | Behavior |
 |---|---|
 | `FocusIn`, `Enable` | `RegisterProperties(menu)` |
-| `FocusOut`, `Reset`, `Disable` | `session.commit()` → apply; `toggle.cancel()` |
+| `FocusOut`, `Reset`, `Disable` | IBus already committed the shown word (COMMIT mode, research R6): `session.cancel()`, `toggle.cancel()`, `preedit_shown = false`; nothing sent |
 | `PropertyActivate(key, state)` | `props::activate` → change → commit word, update `Shared`, save, `UpdateProperty` for changed items |
 | `ContentType` (write) | store `purpose`; if password/PIN, commit the word |
 | `SetCapabilities`, `SetCursorLocation`, `SetSurroundingText`, `PageUp`, `PageDown`, `CursorUp`, `CursorDown`, `CandidateClicked`, `PropertyShow`, `PropertyHide`, `FocusInId`, `FocusOutId` | accepted and ignored (so the daemon gets no "unknown method" errors) |
