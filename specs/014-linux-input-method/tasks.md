@@ -227,7 +227,7 @@ results (T014).
 
 ## Phase 7: Polish & device validation
 
-- [ ] T013 [P] Docs (FR-014, FR-015, constitution II, VII).
+- [X] T013 [P] Docs (FR-014, FR-015, constitution II, VII).
   - `docs/linux/README.md`: prerequisites (rustup, `build-essential`, IBus), install/uninstall,
     adding the input source on GNOME, Ctrl+Shift conflicts, where settings live, known
     limitations (apps without preedit support show IBus's popup; Electron/Snap notes).

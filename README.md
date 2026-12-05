@@ -17,8 +17,9 @@ Bộ gõ tiếng Việt đa nền tảng cho **Windows, macOS và Linux**, viế
 ## Dùng thử
 
 Kiểu gõ Telex (dấu chữ, dấu thanh, Backspace và huỷ dấu, tự trả lại từ tiếng Anh) chạy được dưới
-dạng chương trình dòng lệnh, VNI cũng vậy (`--method vni`). Trên macOS và Windows, MinuxKey là
-một bộ gõ thật (xem "Dùng trên macOS" và "Dùng trên Windows" bên dưới).
+dạng chương trình dòng lệnh, VNI cũng vậy (`--method vni`). Trên macOS, Windows và Linux,
+MinuxKey là một bộ gõ thật (xem "Dùng trên macOS", "Dùng trên Windows" và "Dùng trên Linux" bên
+dưới).
 
 ```bash
 # 1. Cài Rust (một lần): https://rustup.rs
@@ -174,6 +175,24 @@ gõ, và không bao giờ kết nối mạng. Windows tự tắt bộ gõ trong 
 
 **Lập trình viên**: để dựng và cài từ mã nguồn, xem
 [CONTRIBUTING.md](CONTRIBUTING.md#windows-develop-and-build-the-installer).
+
+## Dùng trên Linux
+
+MinuxKey cũng chạy như một bộ gõ **IBus** trên Linux (X11 và Wayland; máy x86_64 và ARM64), với
+cùng bộ máy xử lý như trên macOS và Windows. GNOME (Ubuntu, Fedora) là môi trường đã được thử. Gói
+cài đặt sẽ có sau (lộ trình 015); hiện tại, cài từ mã nguồn:
+
+```sh
+git clone https://github.com/mrkhoa99/minuxkey && cd minuxkey
+scripts/linux/dev-install.sh      # cần Rust (https://rustup.rs) và IBus; script sẽ hỏi sudo
+```
+
+Sau đó vào **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, rồi chọn nó bằng
+Super+Space. **Ctrl+Shift** chuyển giữa **VI** và **EN** (hiện trên thanh trên cùng); menu của
+biểu tượng có Telex/VNI và kiểu bỏ dấu. Gỡ bằng `scripts/linux/dev-install.sh --uninstall`.
+
+Chi tiết, quyền riêng tư và các điểm khác biệt: [docs/linux/README.md](docs/linux/README.md)
+(tiếng Anh).
 
 ## Mục tiêu
 

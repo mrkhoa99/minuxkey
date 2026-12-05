@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-05
 
-**Status**: Draft
+**Status**: Implemented (2026-12-05; device test pending, docs/linux/manual-test.md)
 
 **Input**: User description: "014 Linux input method (IBus): an IBus engine for MinuxKey so Vietnamese can be typed in Linux apps (gedit as the demo) the same way as on macOS and Windows — Telex and VNI, new/old tone style, on/off toggle, composing (preedit) word, Backspace, English-word restore. Developer install script (build + register the engine + uninstall). Linux package (.deb/Flatpak) and release are split out to the next roadmap item (015), not in scope. Fcitx5 is out of scope. Settings beyond method/tone style/on-off stay in the later settings item."
 

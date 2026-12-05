@@ -36,9 +36,9 @@ restart_ibus() {
 }
 
 do_install() {
+  [[ $EUID -ne 0 ]] || die "run this as your normal user, not with sudo (it asks for sudo itself)."
   need cargo "Install Rust from https://rustup.rs"
   need ibus "Install IBus (sudo apt install ibus) and choose it as the input method framework."
-  [[ $EUID -ne 0 ]] || die "run this as your normal user, not with sudo (it asks for sudo itself)."
 
   echo "Building MinuxKey (release)..."
   cargo build --release -p minuxkey-linux --manifest-path "$repo_root/Cargo.toml"
@@ -51,16 +51,16 @@ do_install() {
   local version
   version="$("$built" --version | awk '{print $2}')"
 
-  local component
-  component="$(mktemp)"
-  trap 'rm -f "$component"' EXIT
+  # Not `local`: the EXIT trap runs after this function has returned.
+  component_tmp="$(mktemp)"
+  trap 'rm -f "$component_tmp"' EXIT
   sed -e "s|@EXEC@|$PROGRAM|" -e "s|@VERSION@|$version|" \
-    "$repo_root/crates/minuxkey-linux/data/minuxkey.xml.in" >"$component"
+    "$repo_root/crates/minuxkey-linux/data/minuxkey.xml.in" >"$component_tmp"
 
   echo "Installing (sudo asks for your password)..."
   sudo install -d -m 0755 "$PREFIX_DIR"
   sudo install -m 0755 "$built" "$PROGRAM"
-  sudo install -m 0644 "$component" "$COMPONENT"
+  sudo install -m 0644 "$component_tmp" "$COMPONENT"
   restart_ibus
 
   cat <<MSG
