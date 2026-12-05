@@ -45,7 +45,7 @@ results (T014).
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the crate `crates/minuxkey-linux` (plan "Project Structure", research R1, R2, R12).
+- [X] T001 Create the crate `crates/minuxkey-linux` (plan "Project Structure", research R1, R2, R12).
   - **Manifest** `crates/minuxkey-linux/Cargo.toml`: workspace package fields, `publish = false`,
     `description` "MinuxKey Vietnamese input method for Linux (IBus)", `[[bin]] name =
     "ibus-engine-minuxkey" path = "src/main.rs"`, a `[lib]` (`name = "minuxkey_linux"`) for the
@@ -71,7 +71,7 @@ results (T014).
 
 ## Phase 2: Foundational (pure modules, test-first; blocks all stories)
 
-- [ ] T002 [P] `keymap` in `crates/minuxkey-linux/src/keymap.rs` (data-model "Key handling",
+- [X] T002 [P] `keymap` in `crates/minuxkey-linux/src/keymap.rs` (data-model "Key handling",
   research R5, contracts/ibus-dbus.md "Values").
   - Constants for the masks and keysyms used (with doc comments).
   - `pub fn is_release(state: u32) -> bool`.
@@ -86,7 +86,7 @@ results (T014).
     Shift+BackSpace, Space, Return, Escape, F1; `modifiers_after` for Control press then Shift
     press (state=Control) → both held, release order, Alt press → `other`.
 
-- [ ] T003 [P] `settings_store` in `crates/minuxkey-linux/src/settings_store.rs`
+- [X] T003 [P] `settings_store` in `crates/minuxkey-linux/src/settings_store.rs`
   ([contracts/settings-file.md](contracts/settings-file.md), research R10).
   - `pub struct Stored { pub enabled: bool, pub settings: Settings }` (`Default`: on, Telex, new).
   - `pub fn settings_path(xdg_config_home: Option<&OsStr>, home: Option<&OsStr>) -> Option<PathBuf>`
@@ -100,7 +100,7 @@ results (T014).
   - **Tests first**: parse/format round trip, every fallback rule, path rules, and `save`/`load`
     in a temp folder under `std::env::temp_dir()` (no new dev-dependency).
 
-- [ ] T004 [P] `props` in `crates/minuxkey-linux/src/props.rs` (data-model "Properties",
+- [X] T004 [P] `props` in `crates/minuxkey-linux/src/props.rs` (data-model "Properties",
   research R8).
   - `pub enum PropType`, `pub struct Prop { key, prop_type, label, tooltip, state_checked,
     symbol }` (plain Rust, no zbus), `pub fn menu(enabled: bool, settings: Settings) -> Vec<Prop>`
@@ -112,7 +112,7 @@ results (T014).
     symbol `VI`/`EN`; every `activate` row in data-model, including UNCHECKED radio → `None`,
     re-choosing the current method → `None`, unknown key → `None`.
 
-- [ ] T005 [P] `bus_address` in `crates/minuxkey-linux/src/bus_address.rs` (research R4).
+- [X] T005 [P] `bus_address` in `crates/minuxkey-linux/src/bus_address.rs` (research R4).
   - `pub fn socket_path(config_dir: &Path, machine_id: &str, wayland_display: Option<&str>,
     display: Option<&str>) -> PathBuf` and `pub fn parse_address_file(text: &str) ->
     Option<(String, Option<u32>)>` (address, pid).
@@ -120,7 +120,7 @@ results (T014).
     `:1.0` → `-unix-1`; `host:2` → `<id>-host-2`; no display → `-unix-0`; file with comments,
     missing pid, missing address.
 
-- [ ] T006 `wire` in `crates/minuxkey-linux/src/ibus/wire.rs` (Linux only; research R9,
+- [X] T006 `wire` in `crates/minuxkey-linux/src/ibus/wire.rs` (Linux only; research R9,
   contracts/ibus-dbus.md "Serialized objects"). Depends on T004 (`Prop`).
   - Builders returning `zbus::zvariant` owned values: `text(s)`, `underlined_text(s)` (attribute
     1/1 over `0..s.chars().count()`), `property(&Prop)`, `prop_list(&[Prop])`; empty `a{sv}`

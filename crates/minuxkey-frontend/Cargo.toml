@@ -1,6 +1,6 @@
 [package]
 name = "minuxkey-frontend"
-description = "OS-independent adapter logic shared by MinuxKey's macOS and Windows input methods"
+description = "OS-independent adapter logic shared by MinuxKey's macOS, Windows and Linux input methods"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

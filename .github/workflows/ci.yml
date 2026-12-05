@@ -114,6 +114,17 @@ jobs:
         env:
           PROPTEST_CASES: "10000"
 
+  # The Linux input method on ARM64 (spec 014, FR-001 and FR-016; research R12). The `lint` and
+  # `test` jobs above already cover it on x86_64.
+  linux-arm64:
+    name: linux (ARM64)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build -p minuxkey-linux --release --locked
+      - run: cargo test -p minuxkey-linux --locked
+
   # The declared minimum Rust version still builds and passes the tests (clarification Q1).
   msrv:
     name: msrv (Rust 1.85)
@@ -293,7 +304,7 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
-    needs: [format, dependencies, lint, test, msrv, cask, windows, windows-arm64]
+    needs: [format, dependencies, lint, test, linux-arm64, msrv, cask, windows, windows-arm64]
     if: always()
     steps:
       - name: all checks passed

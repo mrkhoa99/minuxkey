@@ -1,0 +1,36 @@
+[package]
+name = "minuxkey-linux"
+description = "MinuxKey Vietnamese input method for Linux (IBus)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+# The pure modules (key mapping, settings file, menu, bus address) are a library, so the tests
+# can use them on every OS. The program ibus-daemon starts is the binary below.
+[lib]
+name = "minuxkey_linux"
+
+[[bin]]
+name = "ibus-engine-minuxkey"
+path = "src/main.rs"
+
+[dependencies]
+minuxkey-core = { path = "../minuxkey-core" }
+# Key routing, the on/off shortcut, settings names and the About text, shared with macOS and
+# Windows (constitution I).
+minuxkey-frontend = { path = "../minuxkey-frontend" }
+
+# Only compiled for Linux (research R1, R2): D-Bus in pure Rust, so this frontend needs no C
+# library and no `unsafe`. Version 5, not 6: zbus 6 needs Rust 1.89 and the workspace MSRV is
+# 1.85 (CI's `msrv` job builds every crate with it).
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5"
+
+# Unlike the macOS and Windows frontends, no `unsafe` is needed here, so this crate keeps the
+# workspace lints, which forbid it (constitution IV).
+[lints]
+workspace = true
