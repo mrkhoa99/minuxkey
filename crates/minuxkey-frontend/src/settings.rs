@@ -35,7 +35,7 @@ impl Settings {
         Settings { method, tone_style }
     }
 
-    /// The engine configuration for these settings. Restore stays on (its switch is roadmap 015).
+    /// The engine configuration for these settings. Restore stays on (its switch is roadmap 016).
     pub fn config(self) -> Config {
         Config {
             method: self.method,
