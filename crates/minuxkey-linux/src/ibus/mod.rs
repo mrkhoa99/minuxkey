@@ -26,7 +26,8 @@ pub const BUS_NAME: &str = "org.freedesktop.IBus.MinuxKey";
 /// Where IBus looks for an engine program's factory (`IBUS_PATH_FACTORY`).
 pub const FACTORY_PATH: &str = "/org/freedesktop/IBus/Factory";
 
-/// Runs the engine until the IBus connection closes. The error is a short message for stderr.
+/// Runs the engine until the IBus connection closes, logging when it starts and stops. The error
+/// is a short message for the log.
 pub fn run(stored: Stored, settings_path: Option<PathBuf>) -> Result<(), String> {
     let address = ibus_address()?;
     let shared = engine::Shared::new(stored, writer::spawn(settings_path));
@@ -39,6 +40,11 @@ pub fn run(stored: Stored, settings_path: Option<PathBuf>) -> Result<(), String>
         .and_then(|b| b.name(BUS_NAME))
         .and_then(|b| b.build())
         .map_err(|e| format!("could not connect to IBus: {e}"))?;
+    crate::log::info(&format!(
+        "{} started (pid {})",
+        minuxkey_frontend::about::title(),
+        std::process::id()
+    ));
 
     // Wait for the connection to close. Listening for one rare signal (a lost bus name) keeps
     // this thread idle; the iterator ends, or yields an error, when IBus disconnects.
@@ -51,10 +57,12 @@ pub fn run(stored: Stored, settings_path: Option<PathBuf>) -> Result<(), String>
     let messages = MessageIterator::for_match_rule(rule, &connection, Some(8))
         .map_err(|e| format!("could not watch the IBus connection: {e}"))?;
     for message in messages {
-        if message.is_err() {
-            break;
+        if let Err(e) = message {
+            crate::log::info(&format!("IBus connection closed ({e}); exiting"));
+            return Ok(());
         }
     }
+    crate::log::info("IBus connection closed; exiting");
     Ok(())
 }
 

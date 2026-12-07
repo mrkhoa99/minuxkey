@@ -14,6 +14,7 @@ fn run_engine() -> ExitCode {
     use minuxkey_linux::{ibus, settings_store};
     use std::env;
 
+    minuxkey_linux::log::log_panics();
     let path = settings_store::settings_path(
         env::var_os("XDG_CONFIG_HOME").as_deref(),
         env::var_os("HOME").as_deref(),
@@ -25,7 +26,7 @@ fn run_engine() -> ExitCode {
     match ibus::run(stored, path) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
-            eprintln!("minuxkey: {message}");
+            minuxkey_linux::log::error(&message);
             ExitCode::FAILURE
         }
     }

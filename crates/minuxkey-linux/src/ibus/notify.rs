@@ -10,17 +10,17 @@ use minuxkey_frontend::about;
 use zbus::zvariant::Value;
 
 /// Shows the About notification from a short-lived thread, so the engine never waits for the
-/// session bus. Errors go to stderr (they name what failed, nothing typed).
+/// session bus. Errors are logged (they name what failed, nothing typed).
 pub fn show_about() {
     let spawned = thread::Builder::new()
         .name("minuxkey-about".to_string())
         .spawn(|| {
             if let Err(e) = notify(&about::title(), &about::details()) {
-                eprintln!("minuxkey: could not show About: {e}");
+                crate::log::error(&format!("could not show About: {e}"));
             }
         });
     if let Err(e) = spawned {
-        eprintln!("minuxkey: could not show About: {e}");
+        crate::log::error(&format!("could not show About: {e}"));
     }
 }
 

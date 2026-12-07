@@ -11,6 +11,7 @@
 //!   settings names, the About text.
 //! - [`keymap`], [`settings_store`], [`props`] and [`bus_address`]: pure Rust, compiled and
 //!   tested on every OS.
+//! - [`log`]: MinuxKey's few log lines, to stderr and the systemd journal.
 //! - `ibus` (Linux only): the D-Bus objects IBus calls, built with `zbus`.
 //!
 //! Privacy: nothing typed is logged, stored or sent anywhere (constitution IV). The only things
@@ -18,6 +19,7 @@
 
 pub mod bus_address;
 pub mod keymap;
+pub mod log;
 pub mod props;
 pub mod settings_store;
 

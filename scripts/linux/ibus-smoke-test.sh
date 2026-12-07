@@ -25,13 +25,14 @@ export XDG_CACHE_HOME="$work/home/.cache"
 export IBUS_COMPONENT_PATH="$work/component"
 unset DISPLAY WAYLAND_DISPLAY IBUS_ADDRESS
 
-# Inside a private D-Bus session: start ibus-daemon, wait for its address file, run the client,
+# Inside a private D-Bus session: start ibus-daemon (--verbose, or it sends the engine's stderr
+# to /dev/null), wait for its address file, run the client,
 # then show any errors the engine or the daemon printed. (Single quotes on purpose: the inner
 # shell expands the variables.)
 # shellcheck disable=SC2016
 dbus-run-session -- bash -c '
   set -u
-  ibus-daemon --panel=disable --config=disable --cache=none >"$0/daemon.log" 2>&1 &
+  ibus-daemon --verbose --panel=disable --config=disable --cache=none >"$0/daemon.log" 2>&1 &
   daemon=$!
   for _ in $(seq 50); do
     ls "$XDG_CONFIG_HOME"/ibus/bus/* >/dev/null 2>&1 && break
@@ -40,7 +41,7 @@ dbus-run-session -- bash -c '
   status=0
   timeout 120 python3 "$1" || status=$?
   kill "$daemon" 2>/dev/null || true
-  if grep -E "CRITICAL|minuxkey:" "$0/daemon.log"; then
+  if grep -E "CRITICAL|minuxkey: error" "$0/daemon.log"; then
     echo "FAIL errors in the ibus-daemon/engine log (above)"
     status=1
   fi

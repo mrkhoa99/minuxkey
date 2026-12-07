@@ -114,11 +114,20 @@ With v0.2.0 out (macOS and Windows), Linux was next. Two choices first:
   because correcting letters already sent to an app can lose or double them where MinuxKey can't
   read the app's text (terminals, some browser fields).
 
-- **Typing stopped once** after the VM showed its login screen: the VI menu lost MinuxKey's own
-  items. Switching input sources away and back fixed it; locking with Super+L and unlocking
-  didn't bring it back, and a container replay of an engine switch didn't either. It is kept
-  open as manual-test row 35 and a troubleshooting note that asks for `pgrep`/`journalctl`
-  output.
+- **Typing stopped** after the VM showed its login screen: the VI menu lost MinuxKey's own
+  items. Switching input sources away and back fixed it. Locking with Super+L didn't cause it;
+  letting the screen blank and lock by itself did. Still open (manual-test row 35).
+- **MinuxKey's error lines went nowhere.** Looking for them showed that ibus-daemon starts an
+  engine with stderr sent to `/dev/null` unless the daemon runs with `--verbose`. So the session
+  log was empty even if MinuxKey had complained, and the container test's check for error lines
+  could never fail. Now MinuxKey also writes to the systemd journal (`journalctl -b -t
+  minuxkey`), logs when it starts and exits, and the test runs ibus-daemon with `--verbose`; a
+  deliberate About failure now fails the test, as it should.
+  - Rust: `std::os::unix::net::UnixDatagram` sends one message to a Unix socket; the journal
+    reads each datagram as one entry of `FIELD=value` lines. No crate needed.
+  - Rust: `std::panic::set_hook` replaces what happens when the program panics (Rust's crash).
+    MinuxKey's hook logs only the file and line, never the panic's message, which could quote
+    data.
 
 ## Status
 

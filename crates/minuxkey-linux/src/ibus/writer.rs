@@ -31,14 +31,14 @@ pub fn spawn(path: Option<PathBuf>) -> Sender<Stored> {
                     // Once only, and without the values (they're settings, not typed text, but
                     // nothing more than needed goes to the log).
                     if !reported {
-                        eprintln!("minuxkey: could not save settings: {error}");
+                        crate::log::error(&format!("could not save settings: {error}"));
                         reported = true;
                     }
                 }
             }
         });
     if let Err(error) = spawned {
-        eprintln!("minuxkey: settings will not be saved: {error}");
+        crate::log::error(&format!("settings will not be saved: {error}"));
     }
     sender
 }

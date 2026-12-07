@@ -232,7 +232,7 @@ impl Engine {
 /// D-Bus problem happened.
 fn report(result: zbus::Result<()>) {
     if let Err(error) = result {
-        eprintln!("minuxkey: IBus signal failed: {error}");
+        crate::log::error(&format!("IBus signal failed: {error}"));
     }
 }
 

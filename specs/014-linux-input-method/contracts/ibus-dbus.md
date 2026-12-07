@@ -8,8 +8,13 @@ data-model.md.
 
 - Started by ibus-daemon as `ibus-engine-minuxkey --ibus` (component file, contracts/dev-install.md).
 - `--version` prints `about::title()`; any other use prints usage to stderr and exits 2.
-- Connects to the address from research R4; exits non-zero with a short stderr message (no
+- Connects to the address from research R4; exits non-zero with a short error message (no
   typed text, ever) if it can't.
+- **Log** (`log` module): each line goes to stderr and to the systemd journal (native socket
+  `/run/systemd/journal/socket`, `SYSLOG_IDENTIFIER=minuxkey`), because ibus-daemon sends an
+  engine's stderr to `/dev/null` unless it runs with `--verbose`. Errors (priority 3, stderr
+  prefix `minuxkey: error:`); start with version and pid, and exit with the reason (priority 6). A
+  panic logs only its file and line. Read with `journalctl -b -t minuxkey`.
 - Bus name: `org.freedesktop.IBus.MinuxKey`, requested after the factory is served.
 
 ## Factory — `/org/freedesktop/IBus/Factory`, interface `org.freedesktop.IBus.Factory`
@@ -77,7 +82,7 @@ Choosing the menu's About item calls, on the user's session bus:
 | `org.freedesktop.Notifications` | `/org/freedesktop/Notifications` | `Notify` `(susssasa{sv}i)` | `"MinuxKey"`, `0`, `"input-keyboard"`, `about::title()`, `about::details()`, `[]`, `{}`, `-1` |
 
 This is MinuxKey's only call outside IBus's bus. It carries no typed text. If it fails, one line
-goes to stderr.
+is logged.
 
 ## Values
 
