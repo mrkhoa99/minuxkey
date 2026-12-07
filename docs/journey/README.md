@@ -22,6 +22,7 @@ and the Rust concepts encountered.
 | 013 | [Windows installer and release](013-windows-installer.md) | specify → plan → tasks → implement → device test → v0.2.0 |
 | 014 | [Linux input method (IBus)](014-linux-input-method.md) | specify → plan → tasks → implement (+ CI test through a real ibus-daemon) |
 | 015 | [Linux package and release (`.deb`)](015-linux-package.md) | specify → plan → tasks → implement → device test → v0.3.0 |
+| 018 | [AppStream description for the Linux package](018-appstream-metainfo.md) | specify → plan (narrowed: 1 decision) → tasks → implement |
 
 ## Roadmap decisions
 
@@ -34,6 +35,7 @@ and the Rust concepts encountered.
 | 2026-12-03 | Planning 012 (Windows) came to ~19 tasks, over the constitution's ~15: **012 Windows input method** (typing, Ctrl+Shift, Telex/VNI and tone style, developer install) and **013 Windows installer and release**; Linux → 014, settings → 015 | Small features first: each half ends with something runnable (typing in Notepad; an installer on a release) |
 | 2026-12-05 | Linux split like Windows: **014 Linux input method** (IBus, typing, Ctrl+Shift, Telex/VNI and tone style, developer install) and **015 Linux package and release**; settings → 016. IBus rather than Fcitx5 first | IBus is the default on GNOME (Ubuntu, Fedora), the shortest path to typing in gedit; small features first |
 | 2026-12-07 | 015 ships a **`.deb` only** (x86_64 and ARM64), not Flatpak; first in v0.3.0. Also **017 type without underline** added (search boxes update only when a word ends) | Flatpak/Snap can't host an IBus input method; `.deb` covers Ubuntu, Debian and Mint, the tested desktop. `.rpm` and an APT repository later |
+| 2026-12-07 | **018 narrowed** while planning: App Center's page for a downloaded `.deb` reads only PackageKit (license always "unknown"), so 018 ships the AppStream description for the installed catalog entry and CI checks; the download page's listing moves to 019 (APT repository with a catalog) | A package can't change that page; the description is still needed, and 019's catalog is built from it |
 
 Lesson: running `/speckit-specify` is cheap, and a spec you don't build yet isn't wasted. Writing
 down what CI would need made it clear it protects the code but doesn't make the product usable.

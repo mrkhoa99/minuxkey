@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MinuxKey's AppStream description (specs/018-appstream-metainfo/).
+     scripts/linux/package.sh fills in @VERSION@ and @DATE@ (from Cargo.toml and the newest
+     entry of data/changelog) and installs it as
+     /usr/share/metainfo/io.github.mrkhoa99.minuxkey.metainfo.xml. Software catalogs (what App
+     Center, GNOME Software and appstreamcli search) read it once the package is installed, and
+     an APT repository's catalog (roadmap 019) is built from it.
+     The ID must never change: software centers and catalogs know MinuxKey by it.
+     Checked by scripts/linux/check-metainfo.sh (appstreamcli validate strict mode, then the
+     installed catalog entry). -->
+<component type="inputmethod">
+  <id>io.github.mrkhoa99.minuxkey</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <name>MinuxKey</name>
+  <summary>Vietnamese input method: Telex and VNI</summary>
+  <description>
+    <p>MinuxKey lets you type Vietnamese with the Telex or VNI method in any application, wherever IBus is the input framework, such as on the GNOME desktop. Ctrl+Shift switches between Vietnamese and English.</p>
+    <p>It never logs, stores or sends what you type, and never connects to the network.</p>
+    <p>After installing, log out and back in, then add MinuxKey in Settings → Keyboard → Add Input Source → Vietnamese.</p>
+  </description>
+  <developer id="io.github.mrkhoa99">
+    <name>Khoa Dinh Truong</name>
+  </developer>
+  <icon type="stock">io.github.mrkhoa99.minuxkey</icon>
+  <url type="homepage">https://github.com/mrkhoa99/minuxkey</url>
+  <url type="bugtracker">https://github.com/mrkhoa99/minuxkey/issues</url>
+  <keywords>
+    <keyword>Vietnamese</keyword>
+    <keyword>Telex</keyword>
+    <keyword>VNI</keyword>
+    <keyword>IBus</keyword>
+    <keyword>tiếng Việt</keyword>
+  </keywords>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>
