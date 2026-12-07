@@ -12,7 +12,12 @@ set -euo pipefail
 readonly PREFIX_DIR=/usr/local/lib/minuxkey
 readonly PROGRAM="$PREFIX_DIR/ibus-engine-minuxkey"
 readonly COMPONENT=/usr/share/ibus/component/minuxkey.xml
-readonly SETTINGS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/minuxkey"
+# As MinuxKey itself decides (settings_store::settings_path): XDG_CONFIG_HOME only if absolute.
+if [[ "${XDG_CONFIG_HOME:-}" == /* ]]; then
+  readonly SETTINGS_DIR="$XDG_CONFIG_HOME/minuxkey"
+else
+  readonly SETTINGS_DIR="$HOME/.config/minuxkey"
+fi
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 

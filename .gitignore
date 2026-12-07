@@ -1,3 +1,7 @@
+# Python bytecode (scripts/linux/ibus-smoke-test.py)
+__pycache__/
+*.pyc
+
 # Rust build output
 /target/
 **/*.rs.bk

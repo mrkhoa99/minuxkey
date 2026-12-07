@@ -138,6 +138,24 @@ device test ran on a new Ubuntu 26.04 VM. 26.04 has no X11 session, so X11 is un
   screen: for each password box it switches MinuxKey off and IBus creates a fresh engine, and
   one engine serves every app (IBus moves it between fields and sends each field's type).
 
+## Code review of the pull request (2026-12-07)
+
+- **Calls could be handled out of order.** zbus runs each incoming D-Bus call as its own task
+  unless the interface says `spawn = false`; IBus doesn't wait for one key's reply before
+  sending the next, so two fast keys (or a key and a focus change) could race. The Engine
+  interface now has `spawn = false`. A new container check sends a burst of keys without
+  waiting; it passed with and without the setting (that ibus-daemon passes calls on one at a
+  time), so it guards the result rather than proving the race.
+- **Keypad digits** (`KP_0`–`KP_9`) now count as digits, so VNI works from the keypad as on
+  macOS and Windows.
+- **Caps Lock** pressed while holding Ctrl+Shift now cancels the on/off shortcut.
+- `dev-install.sh --purge` now finds the settings folder the way MinuxKey does (a relative
+  `XDG_CONFIG_HOME` is ignored); the bus-address rules now match IBus's for an empty
+  `WAYLAND_DISPLAY` and a `DISPLAY` without `:`; a stray Python bytecode file was removed and
+  `__pycache__/` ignored.
+- **CI on Windows** failed: a test used `/x/config` as an absolute path, which it isn't on
+  Windows. The test now uses the system's temp folder.
+
 ## Status
 
 ✅ Device-tested on Ubuntu 26.04 (Wayland), 2026-12-07: [results](../linux/manual-test.md#results).

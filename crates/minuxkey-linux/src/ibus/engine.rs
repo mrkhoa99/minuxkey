@@ -251,6 +251,11 @@ impl Engine {
     /// A Control/Shift/Alt/… press or release: only the on/off shortcut cares (key table rows
     /// 1–2).
     async fn modifier_event(&mut self, emitter: &SignalEmitter<'_>, keyval: u32, state: u32) {
+        // Caps Lock changes no held modifier, but Ctrl+Shift+Caps Lock is not the bare toggle.
+        if keyval == keymap::KEY_CAPS_LOCK {
+            self.toggle.cancel();
+            return;
+        }
         let modifiers = keymap::modifiers_after(keyval, state);
         let now = self.shared.epoch.elapsed().as_secs_f64();
         if self.toggle.modifiers_changed(modifiers, now) {
@@ -267,7 +272,10 @@ fn report(result: zbus::Result<()>) {
     }
 }
 
-#[interface(name = "org.freedesktop.IBus.Engine")]
+// `spawn = false`: zbus otherwise runs each incoming call as its own task, and two calls that
+// arrive close together (IBus doesn't wait for one key's reply before sending the next) could
+// then be handled out of order, scrambling the word. With it, calls run one at a time, in order.
+#[interface(name = "org.freedesktop.IBus.Engine", spawn = false)]
 impl Engine {
     /// A key was pressed or released. `true`: MinuxKey used it and the app must not see it.
     async fn process_key_event(

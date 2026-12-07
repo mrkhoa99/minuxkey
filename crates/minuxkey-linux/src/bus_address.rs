@@ -2,15 +2,19 @@
 //!
 //! IBus runs its own small D-Bus daemon, separate from the desktop's session bus. Its address is
 //! written to a file whose name depends on the machine and the display; this module rebuilds
-//! that name and reads the file's text, exactly as IBus's own `ibus_get_address()` does
-//! (`src/ibusshare.c`). Pure functions: the caller reads the environment and the files.
+//! that name and reads the file's text, following IBus's own `ibus_get_socket_path()` and
+//! `ibus_get_address()` (`src/ibusshare.c`). Pure functions: the caller reads the environment and
+//! the files. Unlike IBus, MinuxKey doesn't check that the daemon named in the file is still
+//! running: ibus-daemon starts MinuxKey itself, so its file is current.
 
 use std::path::{Path, PathBuf};
 
-/// The address file's path: `<config_dir>/ibus/bus/<machine-id>-<host>-<display>`.
+/// The address file's path: `<config_dir>/ibus/bus/<machine-id>-<host>-<display>`, by IBus's
+/// rules:
 ///
-/// - Wayland (`wayland_display` set): host `unix`, display = the whole name (`wayland-0`).
-/// - X11 (`display` = `host:N.screen`): that host (`unix` if empty) and `N`.
+/// - `WAYLAND_DISPLAY` set (even to an empty value): host `unix`, display = that value.
+/// - Else `DISPLAY` = `host:N.screen`: that host (`unix` if empty) and `N`; with no `:`, host =
+///   the whole value and display `0`.
 /// - Neither: `unix` and `0`.
 pub fn socket_path(
     config_dir: &Path,
@@ -18,18 +22,16 @@ pub fn socket_path(
     wayland_display: Option<&str>,
     display: Option<&str>,
 ) -> PathBuf {
-    let (host, number) = match (wayland_display.filter(|w| !w.is_empty()), display) {
+    let (host, number) = match (wayland_display, display) {
         (Some(wayland), _) => ("unix", wayland),
-        (None, Some(display)) => {
+        (None, Some(display)) => match display.split_once(':') {
             // "host:N.screen" → ("host", "N.screen") → "N".
-            let (host, rest) = display.split_once(':').unwrap_or(("", display));
-            let number = rest.split('.').next().unwrap_or("");
-            (host, number)
-        }
+            Some((host, rest)) => (host, rest.split('.').next().unwrap_or("")),
+            None => (display, "0"),
+        },
         (None, None) => ("unix", "0"),
     };
     let host = if host.is_empty() { "unix" } else { host };
-    let number = if number.is_empty() { "0" } else { number };
     config_dir
         .join("ibus")
         .join("bus")
@@ -71,7 +73,9 @@ mod tests {
             (None, Some(":0"), "abc123-unix-0"),
             (None, Some(":1.0"), "abc123-unix-1"),
             (None, Some("host:2"), "abc123-host-2"),
-            (Some(""), Some(":3"), "abc123-unix-3"),
+            // Set but empty still means Wayland, as in IBus.
+            (Some(""), Some(":3"), "abc123-unix-"),
+            (None, Some("myhost"), "abc123-myhost-0"),
             (None, Some(""), "abc123-unix-0"),
             (None, None, "abc123-unix-0"),
         ];

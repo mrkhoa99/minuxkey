@@ -44,7 +44,7 @@ Engine {
 | # | Event | Action | Returns |
 |---|---|---|---|
 | 1 | Control or Shift press/release | update `modifiers`; if `toggle.modifiers_changed(…)` fires → `session.handle(Toggle)`, apply, flip `enabled`, save, `UpdateProperty(InputMode)` | `false` |
-| 2 | other modifier press/release (Alt, Super, Caps Lock, …) | update `modifiers`, `toggle.modifiers_changed(…)` (cancels it) | `false` |
+| 2 | other modifier press/release (Alt, Super, …) | update `modifiers`, `toggle.modifiers_changed(…)` (cancels it); Caps Lock: `toggle.cancel()` | `false` |
 | 3 | any other release | nothing | `false` |
 | 4 | press in a password/PIN field | `toggle.cancel()`; commit a leftover word | `false` |
 | 5 | any other press | `toggle.cancel()`; `keymap::key_input(keyval, state)` → `session.handle(key, enabled, config)`; apply actions | `response.consumed` |
@@ -54,6 +54,7 @@ Engine {
 | keyval / state | `KeyInput` |
 |---|---|
 | `a–z`, `A–Z`, `0–9` with no Control/Alt/Super/Hyper/Meta | `Char(c)` |
+| keypad `KP_0`–`KP_9` (Num Lock on), same condition | `Char('0'…'9')` (VNI from the keypad, as on macOS and Windows) |
 | `BackSpace` (0xff08) with no modifiers except Shift/Lock | `Backspace` |
 | anything else | `Other` |
 

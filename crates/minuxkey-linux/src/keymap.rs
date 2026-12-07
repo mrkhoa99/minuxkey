@@ -52,6 +52,9 @@ pub const KEY_CAPS_LOCK: u32 = 0xffe5;
 const KEY_OTHER_MODIFIERS: std::ops::RangeInclusive<u32> = 0xffe6..=0xffee;
 /// Keysym of AltGr on most layouts (`ISO_Level3_Shift`).
 const KEY_ALTGR: u32 = 0xfe03;
+/// Keysyms of the keypad digits `KP_0`…`KP_9`. The keypad sends them only with Num Lock on
+/// (without it, `KP_End`, `KP_Down`, …), so they always mean a digit.
+const KEY_KP_DIGITS: std::ops::RangeInclusive<u32> = 0xffb0..=0xffb9;
 
 /// `true` if the event is a key release.
 pub fn is_release(state: u32) -> bool {
@@ -99,6 +102,11 @@ pub fn key_input(keyval: u32, state: u32) -> KeyInput {
     if keyval == KEY_BACKSPACE {
         return KeyInput::Backspace;
     }
+    // Keypad digits are VNI's tone and mark keys too, as on macOS and Windows.
+    if KEY_KP_DIGITS.contains(&keyval) {
+        let digit = keyval - KEY_KP_DIGITS.start();
+        return char::from_digit(digit, 10).map_or(KeyInput::Other, KeyInput::Char);
+    }
     // Keysyms for ASCII letters and digits are their ASCII codes. `char::from_u32` returns an
     // `Option` (not every number is a character); `filter` keeps it only if the test passes.
     match char::from_u32(keyval).filter(char::is_ascii_alphanumeric) {
@@ -134,6 +142,16 @@ mod tests {
                 "{keyval:#x}"
             );
         }
+    }
+
+    #[test]
+    fn keypad_digits_are_digits() {
+        assert_eq!(key_input(0xffb0, 0), KeyInput::Char('0'));
+        assert_eq!(key_input(0xffb1, 0), KeyInput::Char('1'));
+        assert_eq!(key_input(0xffb9, 0), KeyInput::Char('9'));
+        // KP_End: the same key with Num Lock off.
+        assert_eq!(key_input(0xff9c, 0), KeyInput::Other);
+        assert_eq!(key_input(0xffb1, CONTROL_MASK), KeyInput::Other);
     }
 
     #[test]

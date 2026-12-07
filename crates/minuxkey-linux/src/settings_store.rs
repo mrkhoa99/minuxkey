@@ -176,8 +176,10 @@ mod tests {
 
     #[test]
     fn path_prefers_an_absolute_xdg_config_home() {
-        let path = settings_path(Some(OsStr::new("/x/config")), Some(OsStr::new("/home/u")));
-        assert_eq!(path, Some(PathBuf::from("/x/config/minuxkey/settings")));
+        // An absolute path on every OS that runs these tests (`/x` isn't one on Windows).
+        let config = std::env::temp_dir().join("x-config");
+        let path = settings_path(Some(config.as_os_str()), Some(OsStr::new("/home/u")));
+        assert_eq!(path, Some(config.join("minuxkey").join("settings")));
     }
 
     #[test]

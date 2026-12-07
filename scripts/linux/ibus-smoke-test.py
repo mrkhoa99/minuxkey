@@ -182,6 +182,20 @@ def focus_out():
     ic.focus_in()
 
 
+def fast_typing():
+    """Sends every key without waiting for MinuxKey's answer, as IBus may: the engine must still
+    handle them in order. (This ibus-daemon passes the calls on one at a time, so the check also
+    passed without the engine's `spawn = false`; it guards the result, not that setting.)"""
+    for ch in "tieesng vieetj ":
+        keyval = KEYSYMS.get(ch, ord(ch))
+        ic.process_key_event_async(keyval, 0, 0, -1, None, None, None)
+        ic.process_key_event_async(keyval, 0, RELEASE, -1, None, None, None)
+    pump(1.0)
+
+
+check("fast typing keeps the order", ["tiếng", "việt"], fast_typing)
+
+
 def about():
     ic.property_activate("about", IBus.PropState.UNCHECKED)
     pump(1.0)
