@@ -107,6 +107,12 @@ With v0.2.0 out (macOS and Windows), Linux was next. Two choices first:
   - Rust: `thread::Builder::new().spawn(|| …)` runs the call on a short-lived thread, so a slow
     notification service never holds up a key press. The closure takes no data from the engine,
     so it needs no `move`.
+- **Search boxes update only when a word ends** (GNOME search; the maintainer had seen the same in
+  Chrome's address bar on macOS). This is expected: the underlined word isn't in the field until
+  it ends, on every OS. It is now documented in the READMEs and release notes, and checked as row
+  34 of the manual test. Typing without the underline became roadmap **017** (opt-in, per app),
+  because correcting letters already sent to an app can lose or double them where MinuxKey can't
+  read the app's text (terminals, some browser fields).
 
 ## Status
 

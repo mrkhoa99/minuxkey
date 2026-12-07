@@ -45,7 +45,9 @@ Download MinuxKey only from this page.
 
 ### Use
 
-- Type Telex (`tieesng vieetj` → `tiếng việt`) or VNI (`tie6ng1 vie65t` → `tiếng việt`).
+- Type Telex (`tieesng vieetj` → `tiếng việt`) or VNI (`tie6ng1 vie65t` → `tiếng việt`). The word
+  you're typing is underlined until it's finished; search boxes and suggestion lists (Chrome's
+  address bar, for example) may update only then.
 - Press and release **Control+Shift** (no other key) to switch Vietnamese on and off; MinuxKey's
   own **VI**/**EN** icon shows the mode.
 - **Settings…** in that icon's menu: input method (Telex or VNI) and tone style (new `hoà` or

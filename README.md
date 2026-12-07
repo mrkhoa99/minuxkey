@@ -118,7 +118,8 @@ dừng lại với thông báo "there is already an Input Method"; thêm `--forc
 (cài đặt của bạn được giữ lại).
 
 **Sử dụng**: gõ Telex (hoặc VNI) trong mọi ứng dụng. Từ đang gõ được gạch chân cho đến khi gõ
-xong. Nhấn rồi thả **⌃⇧** (Control+Shift, không kèm phím nào khác), hoặc chọn "Turn Vietnamese
+xong; ô tìm kiếm và danh sách gợi ý (ví dụ thanh địa chỉ của Chrome) có thể chỉ cập nhật khi gõ
+xong từ, vì từ đang gạch chân chưa nằm trong ô; chế độ gõ không gạch chân là lộ trình 017. Nhấn rồi thả **⌃⇧** (Control+Shift, không kèm phím nào khác), hoặc chọn "Turn Vietnamese
 Off" trong menu của biểu tượng VI/EN, để chuyển sang tiếng Anh (biểu tượng **EN**) và ngược lại.
 **Settings…** trong cùng menu đó cho chọn kiểu gõ (Telex hoặc VNI) và kiểu bỏ dấu (mới `hoà` hoặc
 cũ `hòa`); thay đổi có hiệu lực từ từ tiếp theo. Mọi thứ được ghi nhớ giữa các ứng dụng và sau
@@ -158,7 +159,8 @@ và 32-bit), với cùng bộ máy xử lý như trên macOS.
 3. Chọn **MinuxKey** ở biểu tượng ngôn ngữ trên thanh tác vụ (hoặc Win+Space) và gõ Telex.
 
 **Sử dụng**:
-- **Gõ**: từ đang gõ được gạch chân cho đến khi gõ xong, như trên macOS.
+- **Gõ**: từ đang gõ được gạch chân cho đến khi gõ xong, như trên macOS (ô tìm kiếm có thể chỉ
+  cập nhật khi gõ xong từ; lộ trình 017).
 - **Bật/tắt**: nhấn rồi thả **Ctrl+Shift** (không kèm phím nào khác), hoặc nhấp chuột trái vào
   biểu tượng **VI**/**EN** trên thanh tác vụ, để chuyển giữa tiếng Việt và tiếng Anh.
 - **Cài đặt**: nhấp chuột phải vào biểu tượng để chọn **Telex** hoặc **VNI** và kiểu bỏ dấu (mới
@@ -190,6 +192,9 @@ scripts/linux/dev-install.sh      # cần Rust (https://rustup.rs) và IBus; scr
 Sau đó vào **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, rồi chọn nó bằng
 Super+Space. **Ctrl+Shift** chuyển giữa **VI** và **EN** (hiện trên thanh trên cùng); menu của
 biểu tượng có Telex/VNI và kiểu bỏ dấu. Gỡ bằng `scripts/linux/dev-install.sh --uninstall`.
+
+Như trên macOS và Windows, từ đang gõ được gạch chân cho đến khi gõ xong, và ô tìm kiếm có thể
+chỉ cập nhật lúc đó (lộ trình 017).
 
 Chi tiết, quyền riêng tư và các điểm khác biệt: [docs/linux/README.md](docs/linux/README.md)
 (tiếng Anh).

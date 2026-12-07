@@ -44,6 +44,7 @@ Apps:
 | 13 | Hold `a` (key repeat), then `␣` | no lost or doubled letters | | | | | |
 | 14 | Fast: `tieesng vieetj` at 10+ keys/s | `tiếng việt`, no delay | | | | | |
 | 15 | Super+Space to another input source with `vieetj` in progress | `việt` stays, once | | | | | |
+| 34 | In a search box (Activities, Settings, Firefox's address bar): `vieetj`, then `␣` | results don't follow the underlined word; they appear after `␣`, for `việt` (expected; roadmap 017) | | | | | |
 
 ## On/off (User Story 2)
 

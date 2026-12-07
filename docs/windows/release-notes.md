@@ -44,7 +44,8 @@ the default-keyboard option on; add `/NODEFAULTKEYBOARD` to leave those Windows 
 ### Use
 
 - Type Telex (`tieesng vieetj` → `tiếng việt`) or VNI (`tie6ng1 vie65t` → `tiếng việt`). The word
-  you're typing is underlined until it's finished.
+  you're typing is underlined until it's finished; search boxes and suggestion lists may update
+  only then.
 - Press and release **Ctrl+Shift** (no other key), or left-click the **VI**/**EN** icon in the
   taskbar, to switch Vietnamese on and off.
 - Right-click the icon to choose **Telex** or **VNI** and the tone style (new `hoà` or old `hòa`).

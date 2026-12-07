@@ -34,7 +34,11 @@ Running the script again installs the new build; settings are kept.
 
 ## Use
 
-- **Typing**: Telex by default. The word in progress is underlined until it ends.
+- **Typing**: Telex by default. The word in progress is underlined until it ends (Space,
+  punctuation, Enter). Until then it isn't in the field yet, so **search boxes and suggestion
+  lists** (the Activities search, Settings, a browser's address bar) update only when the word
+  ends; with **EN** they update with every letter. This is the same on macOS and Windows, and in
+  other IBus input methods' default mode. Typing without the underline is roadmap 017.
 - **On/off**: press and release **Ctrl+Shift** together, with no other key. The top bar shows
   **VI** or **EN**. You can also choose *Vietnamese (VI)* / *English (EN)* in the indicator's
   menu.
