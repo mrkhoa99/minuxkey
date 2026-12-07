@@ -5,9 +5,9 @@
 //! ([`KeyOutcome::WordEnded`]). See research.md, R4, and contracts/core-api.md.
 
 use crate::letter::Letter;
-use crate::marks::{self, MarkOutcome};
+use crate::marks::{self, MarkOutcome, MarkPlacement};
 use crate::method::InputMethod;
-use crate::placement::{self, ToneStyle};
+use crate::placement::{self, SplitToneTarget, ToneStyle};
 use crate::spelling;
 use crate::tone::{Tone, ToneKey};
 
@@ -51,17 +51,36 @@ pub struct Config {
     pub method: InputMethod,
     /// Where the tone goes in open `oa`, `oe`, `uy` (feature 009). Default: [`ToneStyle::New`].
     pub tone_style: ToneStyle,
+    /// Where a letter-mark key may put its mark (feature 016). Default: [`MarkPlacement::Free`].
+    pub placement: MarkPlacement,
+    /// Where the tone goes when the word's vowels are split by consonants (feature 016).
+    /// Default: [`SplitToneTarget::FirstGroup`].
+    pub split_tone: SplitToneTarget,
+}
+
+impl Config {
+    /// The default settings: restore on, Telex, new style, free placement, tone on the first
+    /// group of split vowels (feature 016 research R2).
+    ///
+    /// A `const` is a value the compiler knows at compile time, so it can be used where
+    /// `Config::default()` can't: inside another `const` (trait methods such as `default()`
+    /// can't be called there). Tests build their settings from it with struct update syntax,
+    /// `Config { restore: false, ..Config::DEFAULT }`, which keeps compiling when fields are
+    /// added.
+    pub const DEFAULT: Config = Config {
+        restore: true,
+        method: InputMethod::Telex,
+        tone_style: ToneStyle::New,
+        placement: MarkPlacement::Free,
+        split_tone: SplitToneTarget::FirstGroup,
+    };
 }
 
 // `Default` is the standard trait for "a sensible starting value". We write it by hand because
-// `#[derive(Default)]` would pick `false` for the `bool`.
+// `#[derive(Default)]` would pick `false` for the `bool`; it returns the one `DEFAULT` above.
 impl Default for Config {
     fn default() -> Self {
-        Config {
-            restore: true,
-            method: InputMethod::Telex,
-            tone_style: ToneStyle::New,
-        }
+        Config::DEFAULT
     }
 }
 
@@ -94,6 +113,14 @@ pub struct Engine {
     config: Config,
     // Feature 004: the keys of the word in progress, as typed (FR-001). Cleared with the word.
     keys: Vec<char>,
+    // Feature 016 (research R5): with `SplitToneTarget::PlainLetter`, set once the word's vowels
+    // split; tone keys are then plain letters (or digits) for the rest of the word.
+    tone_keys_literal: bool,
+    // Feature 016: how many letters the word had when it became literal (a cancel, 003, or a
+    // digit with nothing to change, 008). "Keep what is shown": with the tone on the *last* vowel
+    // group, letters typed after that point must not pull the tone to a new group (`u1` `6` `y`
+    // stays `ú6y`). `None` while the word follows the method's rules.
+    literal_from: Option<usize>,
 }
 
 /// How letter keys are handled in the word in progress.
@@ -153,6 +180,7 @@ impl Engine {
                     // Feature 007: `uơ` or `ươ`, depending on what follows the `o` now.
                     placement::normalize_uo_horn(&mut self.letters);
                     self.restore_if_hopeless();
+                    self.split_plain_letters();
                 }
                 // A literal word (after a cancel or a restore) takes every letter as typed.
                 Mode::Cancelled | Mode::Restored | Mode::Digit => {
@@ -176,7 +204,12 @@ impl Engine {
         let outcome = match method.mark_action(key) {
             Some(action) => {
                 let free_circumflex = method.free_circumflex(self.tone);
-                marks::apply(&mut self.letters, action, free_circumflex)
+                marks::apply(
+                    &mut self.letters,
+                    action,
+                    free_circumflex,
+                    self.config.placement,
+                )
             }
             None => MarkOutcome::NotMark,
         };
@@ -185,6 +218,7 @@ impl Engine {
             // Feature 003: the mark was cancelled (`aaa` → `aa`); the key becomes a letter
             // and the word becomes literal.
             MarkOutcome::Cancelled => {
+                self.literal_from = Some(self.letters.len());
                 self.letters.push(Letter::new(key));
                 self.mode = Mode::Cancelled;
                 return;
@@ -194,13 +228,20 @@ impl Engine {
         // Then as a tone key, but only if the word has a vowel to carry it (FR-007).
         // Each arm is one row of the tone-key table in specs/003-…/data-model.md.
         let has_vowel = self.has_vowel();
-        match method.tone_key(key) {
+        // Feature 016: in a plain-letter word whose vowels are split, a tone key is just a key.
+        let tone_key = if self.tone_keys_literal {
+            None
+        } else {
+            method.tone_key(key)
+        };
+        match tone_key {
             // A new or different tone replaces the current one (002 FR-001, FR-004).
             Some(ToneKey::Set(tone)) if has_vowel && tone != self.tone => self.tone = tone,
             // Feature 003: the same tone key again cancels the tone and types the key
             // (`ass` → `as`). This replaces 002's "plain letter, tone kept".
             Some(ToneKey::Set(_)) if has_vowel => {
                 self.tone = Tone::None;
+                self.literal_from = Some(self.letters.len());
                 self.letters.push(Letter::new(key));
                 self.mode = Mode::Cancelled;
             }
@@ -211,11 +252,12 @@ impl Engine {
             // Everything else is a plain character: `z` without a tone, tone keys without a
             // vowel, other letters, and VNI digits with nothing to change.
             _ => {
-                self.letters.push(Letter::new(key));
                 if key.is_ascii_digit() {
                     // A digit can't be part of a Vietnamese word: keep what is shown (R3).
+                    self.literal_from = Some(self.letters.len());
                     self.mode = Mode::Digit;
                 }
+                self.letters.push(Letter::new(key));
             }
         }
     }
@@ -236,6 +278,32 @@ impl Engine {
             self.tone = Tone::None;
             self.mode = Mode::Restored;
         }
+    }
+
+    /// Feature 016, `SplitToneTarget::PlainLetter` (research R5): once the word's vowels split
+    /// (`minu`, `bansi`), its tone keys become plain letters, where they were typed.
+    ///
+    /// The tone belongs to the word, not to a place in it, so the engine can't simply "put the
+    /// `s` back". Instead it *replays* the word: a fresh engine, with tone keys as letters from the
+    /// start, is fed the same typed keys (004 keeps them), and replaces this one. That happens at
+    /// most once per word: the flag stays on until the word ends.
+    fn split_plain_letters(&mut self) {
+        if self.config.split_tone != SplitToneTarget::PlainLetter
+            || self.mode != Mode::Normal
+            || self.tone_keys_literal
+            || !placement::has_split_vowels(&self.letters)
+        {
+            return;
+        }
+        let mut fresh = Engine::with_config(self.config);
+        fresh.tone_keys_literal = true;
+        for &key in &self.keys {
+            // The flag is already on, so this call never replays again.
+            fresh.process_key(key);
+        }
+        // `*self = fresh` replaces the whole engine through the `&mut self` borrow: every field
+        // takes the replayed value, and the old ones are dropped.
+        *self = fresh;
     }
 
     /// The text to commit when the word ends: the typed keys if the word is not a complete
@@ -266,7 +334,8 @@ impl Engine {
     fn canonical_keys(&self) -> Vec<char> {
         // The tone key takes the case of the letter that shows the tone, so an all-caps word
         // stays all caps (`VIỆ` → `VIEEJ`). The typed key's own case is not recorded.
-        let upper = placement::tone_position(&self.letters, self.config.tone_style)
+        let upper = self
+            .tone_index()
             .and_then(|index| self.letters.get(index))
             .is_some_and(|letter| letter.upper);
         let method = self.config.method;
@@ -309,6 +378,7 @@ impl Engine {
                     .any(|letter| letter.base.is_ascii_digit())
             {
                 self.mode = Mode::Normal;
+                self.literal_from = None;
             }
             if self.mode == Mode::Normal {
                 // Feature 007: removing a letter can change what follows `uo` (`hươu` ⌫ → `huơ`).
@@ -327,7 +397,7 @@ impl Engine {
     /// rendered text does not exist inside the engine; it is built on demand.
     pub fn preedit(&self) -> String {
         // `iter()` yields `&Letter`; `collect()` builds a `String` from the `char`s.
-        let tone_at = placement::tone_position(&self.letters, self.config.tone_style);
+        let tone_at = self.tone_index();
         // `enumerate()` pairs each item with its index: (0, first), (1, second), ...
         self.letters
             .iter()
@@ -373,6 +443,28 @@ impl Engine {
         self.tone = Tone::None;
         self.mode = Mode::Normal;
         self.keys.clear();
+        self.tone_keys_literal = false;
+        self.literal_from = None;
+    }
+
+    /// Feature 016: the index of the letter that shows the tone.
+    ///
+    /// With the tone on the last vowel group, a literal word chooses that group among the letters
+    /// it had when it became literal (`literal_from`), so letters typed after can't pull the tone
+    /// to a new group. Where the tone sits *inside* the group is decided on the whole word, as
+    /// always. The first group never moves to later letters, so the default is unchanged.
+    fn tone_index(&self) -> Option<usize> {
+        let (style, target) = (self.config.tone_style, self.config.split_tone);
+        let group = match self.literal_from {
+            Some(count) if target == SplitToneTarget::LastGroup => {
+                // `get(..count)` is `None` (no panic) if Backspace removed letters since; then
+                // the whole word is used.
+                let before = self.letters.get(..count).unwrap_or(&self.letters);
+                placement::vowel_group(before, target)?
+            }
+            _ => placement::vowel_group(&self.letters, target)?,
+        };
+        Some(placement::tone_position_in(&self.letters, group, style))
     }
 }
 

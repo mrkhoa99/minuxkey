@@ -133,7 +133,11 @@ mod tests {
         );
         for method in [InputMethod::Telex, InputMethod::Vni] {
             for tone_style in [ToneStyle::New, ToneStyle::Old] {
-                let settings = Settings { method, tone_style };
+                let settings = Settings {
+                    method,
+                    tone_style,
+                    ..Settings::DEFAULT
+                };
                 let (m, t) = settings_to_registry(settings);
                 assert_eq!(settings_from_registry(Some(m), Some(t)), settings);
             }

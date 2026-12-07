@@ -117,6 +117,24 @@ Results for v0.1.0 (2026-12-03):
 - H3–H5 still to run (H3 needs the next release).
 - Next release: rerun H1 on a fresh Mac or account to confirm the prompt is gone (research R15).
 
+### Settings (feature 016)
+
+Spec [016](../../specs/016-engine-options/quickstart.md), quickstart S1–S8. A build from 016 or
+later (`scripts/macos/install.sh`), in TextEdit.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| S1 | Menu-bar icon → Settings… | five choices with today's values (defaults: Telex, New, Restore on, Free, First group); "Only when Restore is off." under Split vowels; fits the screen | |
+| S2 | Uncheck Restore; type `text ` | `tẽt ` | |
+| S3 | Choose Strict; type `dduongw ` then `dduowngf ` (Restore still off) | `đuongw ` (the `w` is a plain letter), `đường ` | |
+| S4 | Choose Tone on last group; type `minus ` | `minú ` | |
+| S5 | Choose Tone key as a letter; type `bansi ` | `bansi ` | |
+| S6 | Quit MinuxKey (or log out and in); open Settings | the choices from S2–S5 are kept | |
+| S7 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | at most six keys: `vietnameseEnabled`, `inputMethod`, `toneStyle`, `restore`, `markPlacement`, `splitTone` | |
+| S8 | Back to the defaults; type `dduongw text minus ` | `đương text minus ` | |
+
+Results line: `Settings (016): S1–S8 <passed rows>; <build>`.
+
 ## Known macOS behavior (not bugs)
 
 - **Spotlight shows an empty floating box** under its search field while typing. macOS shows this
@@ -126,7 +144,7 @@ Results for v0.1.0 (2026-12-03):
   MinuxKey asks for the caret after the word, as Apple's Terminal and TextEdit show; iTerm
   places its own cursor while a word is underlined. The text is correct, and the cursor is
   back to normal once the word ends (reported 2026-12-02). Avoiding it would need inserting
-  directly instead of underlining, roadmap 016.
+  directly instead of underlining, roadmap 017.
 
 ## Results
 

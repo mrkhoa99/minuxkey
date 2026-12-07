@@ -80,6 +80,12 @@ This uses Vietnamese spelling rules, not a dictionary, so English words that are
 Vietnamese spelling stay Vietnamese (`mix` → `mĩ`). Run the demo with `--no-restore` to see the
 Telex rules alone (`text` → `tẽt`).
 
+**More options** (also in the macOS Settings window): restore can be turned off;
+`--placement strict` lets a mark key change only the letter right before it (`dduongw` stays
+`dduongw`; free placement, the default, gives `đương`); and with restore off,
+`--split-tone last` or `plain` decides where the tone goes when a word's vowels are split
+(`minus` → `minú` or `minus`; the default first group gives `mínu`).
+
 **Changed your mind?** Press the same key again to cancel a mark or tone and type the letter.
 After a cancel, the word is kept exactly as you see it:
 

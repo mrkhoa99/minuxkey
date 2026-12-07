@@ -131,7 +131,11 @@ mod tests {
     fn stored(enabled: bool, method: InputMethod, tone_style: ToneStyle) -> Stored {
         Stored {
             enabled,
-            settings: Settings { method, tone_style },
+            settings: Settings {
+                method,
+                tone_style,
+                ..Settings::DEFAULT
+            },
         }
     }
 

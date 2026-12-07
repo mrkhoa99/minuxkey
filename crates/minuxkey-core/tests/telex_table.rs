@@ -18,8 +18,7 @@ use minuxkey_core::{
 /// Engine settings for the 001–003 tables: Telex rules only, no restore (feature 004).
 const TELEX_ONLY: Config = Config {
     restore: false,
-    method: InputMethod::Telex,
-    tone_style: ToneStyle::New,
+    ..Config::DEFAULT
 };
 
 /// Transforms `keys` with restore off, as features 001–003 did.
@@ -759,9 +758,8 @@ fn words_typed_with_marks_at_the_end() {
 // ---------------------------------------------------------------------------------------------
 
 const OLD: Config = Config {
-    restore: true,
-    method: InputMethod::Telex,
     tone_style: ToneStyle::Old,
+    ..Config::DEFAULT
 };
 
 fn old_style(keys: &str) -> String {
