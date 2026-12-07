@@ -27,6 +27,10 @@ Other distributions (Fedora, Arch, …): build from source, see
    - Ubuntu's App Center says **"Potentially unsafe … Unknown publisher"** for every package
      downloaded from outside its store; that's expected. To check the file first, see **Verify
      your download** below.
+   - It also says **"License unknown"** and shows the package name, `minuxkey`, for every
+     downloaded package: App Center reads a downloaded file only through PackageKit, which
+     doesn't report licenses. MinuxKey's license is MIT OR Apache-2.0; once installed, the
+     system's software catalog lists it as **MinuxKey** with its icon and license.
    - `apt` may print `Notice: Download is performed unsandboxed as root …`: it only means apt
      read the file from your home folder as root. Harmless.
 3. **Log out and back in** (IBus looks for new input methods when it starts), or run

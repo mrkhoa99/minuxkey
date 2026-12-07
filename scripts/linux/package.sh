@@ -8,7 +8,8 @@
 # against an older glibc runs on newer ones, not the reverse (research R2).
 #
 # A .deb is an archive of the files exactly as they will sit under / plus a DEBIAN/control file
-# describing the package. This script lays those files out in a temporary folder ("staging
+# describing the package: the program, IBus's component file, the AppStream description and its
+# icon (spec 018), copyright and changelog. This script lays those files out in a temporary folder ("staging
 # root") and lets dpkg-deb pack it. No install scripts: IBus finds the new input method by
 # itself at the next log-in (research R5).
 set -euo pipefail
@@ -47,6 +48,15 @@ changelog_version="$(sed -n '1s/^minuxkey (\([^)]*\)).*/\1/p' "$data/changelog")
 # The maintainer, from the changelog's signature line (" -- Name <address>  date").
 maintainer="$(sed -n 's/^ -- \(.*>\)  .*/\1/p' "$data/changelog" | head -1)"
 [[ -n $maintainer ]] || die "could not read the maintainer from $data/changelog"
+# The release date for the AppStream description (spec 018, research R4): the date on that same
+# signature line, as YYYY-MM-DD. From the changelog, not today's date, so building the same tag
+# twice gives the same file. Only the day as written ("Mon, 07 Dec 2026 13:57:55 +0700" →
+# "07 Dec 2026"): converting the whole time would shift it by the build machine's time zone.
+changelog_day="$(sed -n 's/^ -- .*>  [A-Za-z]*, *\([0-9]* [A-Za-z]* [0-9]*\) .*/\1/p' "$data/changelog" | head -1)"
+# (Checked for empty first: `date -d ""` happily prints today.)
+[[ -n $changelog_day ]] || die "could not read the date of the newest entry in $data/changelog"
+release_date="$(date -d "$changelog_day" +%F 2>/dev/null)" ||
+  die "could not read the date of the newest entry in $data/changelog (got '${changelog_day}')"
 # Debian's name for this machine's architecture: amd64 (x86_64) or arm64.
 arch="$(dpkg --print-architecture)"
 
@@ -71,6 +81,17 @@ strip --strip-unneeded --remove-section=.comment --remove-section=.note "$root$p
 install -d "$root/usr/share/ibus/component"
 sed -e "s|@EXEC@|$program_path|" -e "s|@VERSION@|$version|" \
   "$data/minuxkey.xml.in" >"$root/usr/share/ibus/component/minuxkey.xml"
+# The AppStream description (spec 018): one XML file, named after MinuxKey's permanent ID, that
+# software catalogs collect so App Center, GNOME Software and appstreamcli know the installed
+# MinuxKey by its name, summary, license and icon. Filled the same way as IBus's component.
+install -d "$root/usr/share/metainfo"
+sed -e "s|@VERSION@|$version|" -e "s|@DATE@|$release_date|" \
+  "$data/minuxkey.metainfo.xml.in" >"$root/usr/share/metainfo/io.github.mrkhoa99.minuxkey.metainfo.xml"
+# Its icon: the leaf from docs/images, in the system icon theme under the name the description
+# gives. No install script needed: the icon theme's own package refreshes its cache by itself
+# when files appear in this folder (a dpkg "trigger", research R7).
+install -D -m 0644 "$repo_root/docs/images/minuxkey-leaf.svg" \
+  "$root/usr/share/icons/hicolor/scalable/apps/io.github.mrkhoa99.minuxkey.svg"
 # Debian Policy: every package carries its copyright file and a compressed changelog
 # (`-n`: no timestamp or name inside the .gz, so the same input gives the same bytes).
 install -D -m 0644 "$data/copyright" "$root/usr/share/doc/minuxkey/copyright"

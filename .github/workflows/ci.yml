@@ -146,6 +146,7 @@ jobs:
   # install it, type into it through a real ibus-daemon, reinstall it, remove it, and check that
   # none of its files is left and that a user's settings were never touched. On x86_64 the same
   # package is then installed and typed into in Ubuntu 24.04, 26.04 and Debian 12 containers.
+  # Spec 018: the package's AppStream description is validated and its catalog entry checked.
   linux-package:
     name: linux (package, ${{ matrix.arch }})
     runs-on: ${{ matrix.os }}
@@ -167,10 +168,27 @@ jobs:
           deb="$(scripts/linux/package.sh)"
           echo "DEB=$deb" >> "$GITHUB_ENV"
           dpkg-deb --info "$deb"
-          dpkg-deb --contents "$deb"
+          dpkg-deb --contents "$deb" | tee "$RUNNER_TEMP/contents.txt"
+          # The AppStream description and its icon (spec 018) are in the package.
+          for file in ./usr/share/metainfo/io.github.mrkhoa99.minuxkey.metainfo.xml \
+                      ./usr/share/icons/hicolor/scalable/apps/io.github.mrkhoa99.minuxkey.svg; do
+            grep -qF " $file" "$RUNNER_TEMP/contents.txt" || { echo "::error::not in the package: $file"; exit 1; }
+          done
       # Errors fail the job; tags accepted on purpose are listed in data/lintian-overrides.
       - name: lintian
         run: lintian --fail-on error --display-info "$DEB"
+      # The AppStream description (spec 018, contracts/metainfo.md): installed in Ubuntu 26.04,
+      # whose appstreamcli (1.x, what App Center uses) validates strictly; then the system's
+      # software catalog must return MinuxKey with the right name, license, icon and version.
+      - name: AppStream description (Ubuntu 26.04)
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          docker run --rm -v "$PWD:/src" -w /src -e DEBIAN_FRONTEND=noninteractive ubuntu:26.04 bash -c '
+            set -euo pipefail
+            apt-get update -qq
+            apt-get install -y -qq ./target/minuxkey_*.deb appstream > /dev/null
+            scripts/linux/check-metainfo.sh "$1"' _ "$version"
       - name: install, type, reinstall, type
         run: |
           set -euo pipefail

@@ -111,9 +111,22 @@ machine's architecture from a CI run's artifacts (`linux (package, …)`) or a r
 
 Results line: `Package (015): Q1–Q10 <passed rows>; <package file name>, from <CI run or release>`.
 
+## Software catalog (018)
+
+Spec [018](../../specs/018-appstream-metainfo/quickstart.md), quickstart M1–M3. A package built
+from 018 or later, installed as in Q2.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| M1 | `appstreamcli get --details io.github.mrkhoa99.minuxkey` | Name MinuxKey, the summary, developer, license MIT OR Apache-2.0, homepage, icon | |
+| M2 | Close and reopen App Center; search "MinuxKey", then "Vietnamese" | Best effort: MinuxKey listed with its name and leaf icon. If not, note what is shown (019 takes it up) | |
+| M3 | Open the downloaded `.deb` in App Center | As in Q2: "Potentially unsafe", "License unknown" (expected, a PackageKit limit); the release notes explain both | |
+
+Results line: `Software catalog (018): M1–M3 <passed rows>; <package file name>`.
+
 ## Results
 
 | Date | System | Machine | Rows passed | Notes |
 |---|---|---|---|---|
 | 2026-12-07 | Ubuntu 26.04, GNOME, Wayland | VMware Fusion VM, Apple Silicon Mac (ARM64) | 1, 9, 16, 17 (Text Editor); 26, 31, 32, 34; 35 with Super+L | **26** failed first (About showed nothing), fixed. **34**: search updates when the word ends, as expected. **35**: typing stopped once after the screen blanked and locked by itself (switching input sources fixed it); not reproduced in three more idle locks; trace on. Not run yet: other apps (Firefox, Terminal, Qt, VS Code) and rows 2–8, 10–15, 18–25, 27–30, 33. X11: not available on 26.04. |
-| 2026-12-07 | Ubuntu 26.04, GNOME, Wayland | VMware Fusion VM, Apple Silicon Mac (ARM64) | Package (015): Q1–Q9; `minuxkey_0.3.0_arm64.deb` built on the VM with `scripts/linux/package.sh` (and a pretend 0.3.1 for Q5) | **Q2**: App Center shows "Potentially unsafe / Unknown publisher" (any downloaded .deb) and "License unknown" (it reads AppStream metainfo, which the package doesn't ship). **Q3**: MinuxKey listed after a restart (`ibus restart` works too). **Q6**: apt prints a harmless `Notice: Download is performed unsandboxed as root` for files in the home folder. **Q7**: removing the package left a lowercase "minuxkey" entry in Input Sources until removed there (as the notes say: remove it first); settings file kept. **Q10** not run: needs the release's amd64 file. |
+| 2026-12-07 | Ubuntu 26.04, GNOME, Wayland | VMware Fusion VM, Apple Silicon Mac (ARM64) | Package (015): Q1–Q9; `minuxkey_0.3.0_arm64.deb` built on the VM with `scripts/linux/package.sh` (and a pretend 0.3.1 for Q5) | **Q2**: App Center shows "Potentially unsafe / Unknown publisher" (any downloaded .deb) and "License unknown" (corrected in 018: App Center reads a downloaded .deb only through PackageKit, which reports every such package's license as unknown; a description in the package can't change that, see [018 research R1](../../specs/018-appstream-metainfo/research.md)). **Q3**: MinuxKey listed after a restart (`ibus restart` works too). **Q6**: apt prints a harmless `Notice: Download is performed unsandboxed as root` for files in the home folder. **Q7**: removing the package left a lowercase "minuxkey" entry in Input Sources until removed there (as the notes say: remove it first); settings file kept. **Q10** not run: needs the release's amd64 file. |
