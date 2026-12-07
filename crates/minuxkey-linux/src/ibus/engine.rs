@@ -107,7 +107,7 @@ pub struct Engine {
     shared: Arc<Shared>,
     /// The number in the engine's object path, for the trace.
     id: u32,
-    /// The trace has logged the first key since the last focus-in.
+    /// The trace has logged the first key since the last focus-in or content type.
     key_traced: bool,
 }
 
@@ -390,6 +390,7 @@ impl Engine {
             "content type: purpose {} hints {}",
             value.0, value.1
         ));
+        self.key_traced = false;
     }
 
     /// MinuxKey doesn't need focus ids.
