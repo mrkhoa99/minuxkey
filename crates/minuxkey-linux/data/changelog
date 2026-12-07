@@ -1,0 +1,12 @@
+minuxkey (0.3.0) unstable; urgency=medium
+
+  * First release with Linux packages (.deb for amd64 and arm64).
+  * See the GitHub release v0.3.0.
+
+ -- Khoa Dinh Truong <6185767+mrkhoa99@users.noreply.github.com>  Mon, 07 Dec 2026 13:57:55 +0700
+
+minuxkey (0.2.0) unstable; urgency=medium
+
+  * See the GitHub release v0.2.0.
+
+ -- Khoa Dinh Truong <6185767+mrkhoa99@users.noreply.github.com>  Mon, 07 Dec 2026 13:09:01 +0700

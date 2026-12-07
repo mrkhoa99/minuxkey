@@ -90,6 +90,27 @@ Repeat rows 1, 8–11, 16–17 and 27 in an X11 session.
 | 32 | Run it again after a code change | the new build is used after the restart; settings kept | |
 | 33 | `scripts/linux/dev-install.sh --uninstall --purge` | MinuxKey gone from Add Input Source; `~/.config/minuxkey` gone | |
 
+## Package (015)
+
+Spec [015](../../specs/015-linux-package/quickstart.md), quickstart Q1–Q10. Use the `.deb` for the
+machine's architecture from a CI run's artifacts (`linux (package, …)`) or a release.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| Q1 | `scripts/linux/dev-install.sh --uninstall`, then download `minuxkey_<v>_<arch>.deb` | no MinuxKey left from the developer install | |
+| Q2 | Open the `.deb` in the software installer (or `sudo apt install ./…deb`) | installs; asks only for the password | |
+| Q3 | Log out and in; Settings → Keyboard → Add Input Source → Vietnamese | MinuxKey listed; add it | |
+| Q4 | Type `Tieengs Vieetj␣` in Text Editor; Ctrl+Shift; the menu; About | `Tiếng Việt `, as in rows 1–33; About shows the package's version | |
+| Q5 | Choose VNI and old style; install the next version's `.deb`; log out and in | settings kept; About shows the new version | |
+| Q6 | Install the same `.deb` again | succeeds; one MinuxKey in Add Input Source | |
+| Q8 | `dpkg -L minuxkey > ~/files.txt` (before Q7) | lists the program, the component, copyright, changelog | |
+| Q7 | Remove MinuxKey from input sources; `sudo apt remove minuxkey`; log out and in | gone from Add Input Source; `~/.config/minuxkey` still there | |
+| Q8 | After Q7: `while read f; do [ -f "$f" ] && echo "$f"; done < ~/files.txt` | prints nothing | |
+| Q9 | Reinstall the package; `scripts/linux/dev-install.sh` | refuses ("remove it first"), changes nothing | |
+| Q10 | `sudo apt install ./minuxkey_<v>_amd64.deb` on the ARM64 VM (or `arm64` on x86_64) | apt refuses (wrong architecture) | |
+
+Results line: `Package (015): Q1–Q10 <passed rows>; <package file name>, from <CI run or release>`.
+
 ## Results
 
 | Date | System | Machine | Rows passed | Notes |

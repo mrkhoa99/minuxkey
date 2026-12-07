@@ -1,0 +1,5 @@
+# Lintian tags accepted on purpose for the minuxkey package (specs/015-linux-package).
+# Installed as /usr/share/lintian/overrides/minuxkey by scripts/linux/package.sh.
+# Each line: a tag accepted on purpose, with a comment just above it saying why.
+#
+# None needed so far: lintian 2.114 (Ubuntu 22.04) reports no error or warning.

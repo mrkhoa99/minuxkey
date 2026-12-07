@@ -28,6 +28,7 @@ Prerequisites: Rust via `rustup` (the toolchain is pinned in `rust-toolchain.tom
 | `test (…)`, second step | `PROPTEST_CASES=10000 cargo test -p minuxkey-core --test properties` | macOS, Linux, Windows |
 | `windows (32-bit, ARM64, installer)` | Parses every `scripts/windows/*.ps1`; `rustup target add i686-pc-windows-msvc aarch64-pc-windows-msvc`, `cargo clippy -p minuxkey-windows --all-targets --target <t> -- -D warnings` for both, `cargo build -p minuxkey-windows --release --locked` for all three targets; `regsvr32` the 64- and 32-bit DLLs, `cargo run -p minuxkey-windows --release --example check-profile` (registered), unregister, check again (not registered); then `scripts\windows\package.ps1` (the installer) and `scripts\windows\ci-installer-test.ps1` (silent install, checks, repair, uninstall, checks) | Windows (`windows-2025`) |
 | `windows (ARM64 installer)` | `scripts\windows\ci-installer-test.ps1` with the installer and `load-tip` tools built above: MinuxKey must load in Arm64, x64 and x86 processes | Windows 11 on Arm64 |
+| `linux (package, amd64/arm64)` | On Ubuntu 22.04 (x86_64 and ARM64): `scripts/linux/package.sh`, `lintian --fail-on error` on the `.deb`, `sudo apt-get install` it, `scripts/linux/ibus-smoke-test.sh --installed`, reinstall and test again, `sudo apt-get remove minuxkey`, check none of its files is left and a user's settings file is untouched; on x86_64 also install and test it in `ubuntu:24.04`, `ubuntu:26.04` and `debian:12` containers | Linux |
 | `msrv (Rust 1.85)` | `rustup toolchain install 1.85 --profile minimal` then `cargo +1.85 test --workspace --locked` | Linux |
 | `ci` | passes only when all of the above passed, **except** `lint (macOS)` and `test (macOS)` | — |
 
@@ -75,13 +76,15 @@ Once, after the CI workflow is on `main`: GitHub → **Settings** → **Rules** 
 add a rule for `main` → **Require status checks to pass** → select **`ci`**. Require only `ci`:
 it already depends on every other check, and individual check names may change.
 
-## For the maintainer: cut a release (macOS and Windows)
+## For the maintainer: cut a release (macOS, Windows and Linux)
 
 Releases are built, signed, notarized and published by `.github/workflows/release.yml` when a
 version tag is pushed (specs: [010-macos-release](specs/010-macos-release/spec.md),
-[013-windows-installer](specs/013-windows-installer/spec.md)). Its `windows` job builds the
-Windows installer first, with no secrets; the `macos` job runs only if that succeeded, and
-publishes both platforms' files together.
+[013-windows-installer](specs/013-windows-installer/spec.md),
+[015-linux-package](specs/015-linux-package/spec.md)). Its `windows` job builds the Windows
+installer and its `linux` job the two `.deb` packages (amd64 and arm64, each on Ubuntu 22.04,
+installed and typed into before it's kept), with no secrets; the `macos` job runs only if both
+succeeded, and publishes all three platforms' files together.
 
 **Once**: GitHub → **Settings** → **Environments** → **New environment** `release` →
 deployment branches and tags: **Selected** → add the tag rule `v*`. Add these secrets to it:
@@ -130,8 +133,9 @@ Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
    expires, but the workflow would need an SSH checkout.)
 
 **Each release**:
-1. Set `version` in `[workspace.package]` of `Cargo.toml` (it shows in the menu and installer)
-   and merge.
+1. Set `version` in `[workspace.package]` of `Cargo.toml` (it shows in the menu and installer),
+   add a matching entry at the top of `crates/minuxkey-linux/data/changelog` (Debian changelog
+   format; `scripts/linux/package.sh` refuses to build when the two differ), and merge.
 2. Optional, on a Mac with the identities in the login keychain: `scripts/macos/package.sh`
    with the three `APPLE_API_*` variables (see the script header) to try signing locally.
 3. `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag must equal `v` + the version, or the
@@ -144,6 +148,10 @@ Never commit these files (`.gitignore` excludes `*.p12`, `*.p8`, `*.cer`).
    The same release has `MinuxKey-X.Y.Z-setup.exe` and its `.sha256`, attested too, and the
    Windows section of the notes from [docs/windows/release-notes.md](docs/windows/release-notes.md);
    run the installer rows of [docs/windows/manual-test.md](docs/windows/manual-test.md) on it.
+   It also has `minuxkey_X.Y.Z_amd64.deb` and `minuxkey_X.Y.Z_arm64.deb`, each with a `.sha256`
+   and attested, and the Linux section of the notes from
+   [docs/linux/release-notes.md](docs/linux/release-notes.md); run the "Package (015)" rows of
+   [docs/linux/manual-test.md](docs/linux/manual-test.md) on one.
 5. It also publishes `MinuxKey-X.Y.Z.zip` (the app alone) and then commits `minuxkey X.Y.Z` to
    the tap. If that last step fails (token missing or expired, `brew audit` problem), the
    release is already published and stays so; fix the cause, then run

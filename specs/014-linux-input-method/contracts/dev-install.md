@@ -53,3 +53,13 @@ scripts/linux/dev-install.sh --uninstall --purge   … and the settings file
 ```
 
 The 015 package will install the same file with a packaged `@EXEC@` path.
+
+## With the 015 package
+
+The package installs this component with `@EXEC@ = /usr/libexec/ibus-engine-minuxkey`
+([015 contracts/package.md](../../015-linux-package/contracts/package.md)). The script therefore:
+refuses to install while `dpkg-query -W -f='${Status}' minuxkey` reports `install ok installed`
+("MinuxKey's package is installed; remove it first: sudo apt remove minuxkey"), before building
+anything; and on `--uninstall`, when `dpkg -S /usr/share/ibus/component/minuxkey.xml` names the
+`minuxkey` package, removes only `/usr/local/lib/minuxkey/` (and with `--purge` the settings),
+says the packaged MinuxKey stays, and leaves the component alone.

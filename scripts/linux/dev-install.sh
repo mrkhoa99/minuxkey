@@ -7,6 +7,10 @@
 #
 # Run it as your normal user: it uses sudo only to copy or remove the two installed files,
 # because IBus reads its list of engines only from /usr/share/ibus/component/.
+#
+# The .deb package (spec 015) installs the same component file. So while the package is
+# installed, installing refuses (the file belongs to the package), and uninstalling removes only
+# this script's program in /usr/local/lib/minuxkey and leaves the packaged MinuxKey working.
 set -euo pipefail
 
 readonly PREFIX_DIR=/usr/local/lib/minuxkey
@@ -20,6 +24,16 @@ else
 fi
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+# True when the `minuxkey` .deb package is installed.
+package_installed() {
+  [[ "$(dpkg-query -W -f='${Status}' minuxkey 2>/dev/null)" == "install ok installed" ]]
+}
+
+# True when the component file belongs to the package (dpkg knows which package owns each file).
+component_from_package() {
+  dpkg -S "$COMPONENT" 2>/dev/null | grep -q '^minuxkey:'
+}
 
 die() {
   echo "error: $*" >&2
@@ -44,6 +58,8 @@ do_install() {
   [[ $EUID -ne 0 ]] || die "run this as your normal user, not with sudo (it asks for sudo itself)."
   need cargo "Install Rust from https://rustup.rs"
   need ibus "Install IBus (sudo apt install ibus) and choose it as the input method framework."
+  ! package_installed ||
+    die "MinuxKey's package is installed; remove it first: sudo apt remove minuxkey"
 
   echo "Building MinuxKey (release)..."
   cargo build --release -p minuxkey-linux --manifest-path "$repo_root/Cargo.toml"
@@ -81,6 +97,14 @@ do_uninstall() {
   local purge=$1
   need ibus "Nothing to restart without IBus."
   echo "Removing MinuxKey (sudo asks for your password)..."
+  if component_from_package; then
+    # The component now belongs to the package and points to its program: keep both.
+    sudo rm -f "$PROGRAM"
+    sudo rmdir "$PREFIX_DIR" 2>/dev/null || true
+    echo "Removed the developer copy in $PREFIX_DIR; the packaged MinuxKey stays installed."
+    [[ $purge == no ]] || { rm -rf "$SETTINGS_DIR"; echo "Removed the settings in $SETTINGS_DIR."; }
+    return
+  fi
   sudo rm -f "$PROGRAM" "$COMPONENT"
   sudo rmdir "$PREFIX_DIR" 2>/dev/null || true
   if [[ $purge == yes ]]; then
@@ -102,6 +126,6 @@ case "${1:-}" in
       *) die "unknown option: $2" ;;
     esac
     ;;
-  -h | --help) sed -n '2,10p' "$0" ;;
+  -h | --help) sed -n '2,14p' "$0" ;;
   *) die "unknown option: $1 (try --help)" ;;
 esac

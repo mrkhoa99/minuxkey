@@ -141,6 +141,81 @@ jobs:
       - run: cargo build -p minuxkey-linux --locked
       - run: scripts/linux/ibus-smoke-test.sh target/debug/ibus-engine-minuxkey
 
+  # The Linux package (spec 015, research R8), tested the way users get it: build the .deb on
+  # Ubuntu 22.04 (the oldest supported system, so the program runs on every later one), lint it,
+  # install it, type into it through a real ibus-daemon, reinstall it, remove it, and check that
+  # none of its files is left and that a user's settings were never touched. On x86_64 the same
+  # package is then installed and typed into in Ubuntu 24.04, 26.04 and Debian 12 containers.
+  linux-package:
+    name: linux (package, ${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, arch: amd64 }
+          - { os: ubuntu-22.04-arm, arch: arm64 }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # dpkg-dev: dpkg-shlibdeps (package.sh); lintian: Debian's package checker; the rest: the
+      # end-to-end test (as in `linux (IBus)`).
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dpkg-dev lintian ibus python3-gi gir1.2-ibus-1.0 dbus
+      - name: build the package
+        run: |
+          set -euo pipefail
+          deb="$(scripts/linux/package.sh)"
+          echo "DEB=$deb" >> "$GITHUB_ENV"
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb"
+      # Errors fail the job; tags accepted on purpose are listed in data/lintian-overrides.
+      - name: lintian
+        run: lintian --fail-on error --display-info "$DEB"
+      - name: install, type, reinstall, type
+        run: |
+          set -euo pipefail
+          # The package's files, as they will sit under / (no folders): checked after removal.
+          dpkg-deb --fsys-tarfile "$DEB" | tar -t | grep -v '/$' | sed 's|^\./|/|' > "$RUNNER_TEMP/files.txt"
+          # A user's settings file (US2): the package must never touch it.
+          mkdir -p ~/.config/minuxkey
+          printf 'enabled=true\nmethod=vni\ntone_style=old\n' > ~/.config/minuxkey/settings
+          sha256sum ~/.config/minuxkey/settings > "$RUNNER_TEMP/settings.sha256"
+          sudo apt-get install -y "$DEB"
+          scripts/linux/ibus-smoke-test.sh --installed
+          # Installing the same version again repairs it (spec edge case): still one MinuxKey.
+          sudo apt-get install -y --reinstall "$DEB"
+          scripts/linux/ibus-smoke-test.sh --installed
+          sha256sum -c "$RUNNER_TEMP/settings.sha256"
+      - name: remove, check nothing is left
+        run: |
+          set -euo pipefail
+          sudo apt-get remove -y minuxkey
+          left=0
+          while read -r file; do
+            if [[ -e $file ]]; then
+              echo "::error::still there after removal: $file"
+              left=1
+            fi
+          done < "$RUNNER_TEMP/files.txt"
+          # Users' settings stay (FR-006): the release notes say how to delete them.
+          sha256sum -c "$RUNNER_TEMP/settings.sha256"
+          exit "$left"
+      # The other supported releases (FR-003, SC-002), in containers: the same .deb, a fresh
+      # system each, nothing installed beforehand but what the test itself needs.
+      - name: install and type on Ubuntu 24.04, 26.04 and Debian 12
+        if: matrix.arch == 'amd64'
+        run: |
+          set -euo pipefail
+          for image in ubuntu:24.04 ubuntu:26.04 debian:12; do
+            echo "::group::$image"
+            docker run --rm -v "$PWD:/src" -w /src -e DEBIAN_FRONTEND=noninteractive "$image" bash -c '
+              set -euo pipefail
+              apt-get update -qq
+              apt-get install -y -qq ./target/minuxkey_*.deb python3-gi gir1.2-ibus-1.0 dbus > /dev/null
+              scripts/linux/ibus-smoke-test.sh --installed'
+            echo "::endgroup::"
+          done
+
   # The declared minimum Rust version still builds and passes the tests (clarification Q1).
   msrv:
     name: msrv (Rust 1.85)
@@ -320,7 +395,7 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-latest
-    needs: [format, dependencies, lint, test, linux-arm64, linux-ibus, msrv, cask, windows, windows-arm64]
+    needs: [format, dependencies, lint, test, linux-arm64, linux-ibus, linux-package, msrv, cask, windows, windows-arm64]
     if: always()
     steps:
       - name: all checks passed

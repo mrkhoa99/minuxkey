@@ -2,12 +2,29 @@
 
 MinuxKey runs as an **IBus** input method on Linux, in X11 and Wayland sessions, on x86_64 and
 ARM64 (spec [014](../../specs/014-linux-input-method/spec.md)). It types through the same engine as
-macOS and Windows. Tested on Ubuntu 26.04 (GNOME, Wayland); the automated test also runs against
-the IBus of Ubuntu 22.04 and 24.04. Other desktops that use IBus should work too.
+macOS and Windows. Tested on Ubuntu 26.04 (GNOME, Wayland); the automated tests also run against
+the IBus of Ubuntu 22.04, 24.04 and 26.04 and Debian 12. Other desktops that use IBus should work too.
 
-A package (`.deb`, Flatpak) comes with roadmap item 015. Until then, install from source.
+## Install the package (Ubuntu, Debian, Linux Mint)
 
-## Install from source
+Each [release](https://github.com/mrkhoa99/minuxkey/releases/latest) has a `.deb` package for
+Ubuntu 22.04, 24.04 and 26.04, Debian 12 or later, and systems based on them (spec
+[015](../../specs/015-linux-package/spec.md)):
+
+1. Download `minuxkey_<version>_amd64.deb` (most PCs) or `minuxkey_<version>_arm64.deb` (ARM64,
+   e.g. a VM on an Apple Silicon Mac); `dpkg --print-architecture` tells which.
+2. Open it in the software installer, or `sudo apt install ./minuxkey_<version>_amd64.deb`.
+3. Log out and back in, then **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**,
+   and pick it with **Super+Space**.
+
+To update, install the newer `.deb` the same way (settings are kept; the new version is used
+after you log out and in). The release notes also show how to verify the download.
+
+The package installs the program as `/usr/libexec/ibus-engine-minuxkey` and IBus's component
+file as `/usr/share/ibus/component/minuxkey.xml`, plus its copyright and changelog in
+`/usr/share/doc/minuxkey/`. It runs no scripts when installing or removing.
+
+## Install from source (developers, other distributions)
 
 Prerequisites (Ubuntu 24.04 shown):
 
@@ -32,6 +49,11 @@ yet, log out and back in), and pick it with **Super+Space** or the indicator in 
 
 Running the script again installs the new build; settings are kept.
 
+The script refuses to run while the package is installed (`sudo apt remove minuxkey` first). If
+you installed from source before and then install the package, the package takes over; remove
+the old copy with `scripts/linux/dev-install.sh --uninstall`, which then leaves the package
+alone.
+
 ## Use
 
 - **Typing**: Telex by default. The word in progress is underlined until it ends (Space,
@@ -52,12 +74,19 @@ Delete the file to go back to the defaults.
 
 ## Uninstall
 
+First remove MinuxKey from **Settings → Keyboard** (otherwise GNOME keeps an entry that no longer
+works).
+
+The package: `sudo apt remove minuxkey` (or in the software installer). Your settings stay;
+`rm -r ~/.config/minuxkey` removes them.
+
+From source:
+
 ```sh
 scripts/linux/dev-install.sh --uninstall           # keeps your settings
 scripts/linux/dev-install.sh --uninstall --purge   # also deletes ~/.config/minuxkey
 ```
 
-Then remove MinuxKey from Settings → Keyboard if it is still listed.
 
 ## Privacy
 
@@ -102,6 +131,11 @@ every key through unchanged.
 ## For developers
 
 - Code: `crates/minuxkey-linux` (pure modules tested on every OS; the D-Bus part in `src/ibus/`).
+- `scripts/linux/package.sh` builds `target/minuxkey_<version>_<arch>.deb` for the machine it
+  runs on (Debian/Ubuntu; needs `dpkg-dev`). Build on Ubuntu 22.04, the oldest supported system,
+  so the program runs on all later ones. Its data files (copyright, changelog, lintian overrides)
+  are in `crates/minuxkey-linux/data/`. `scripts/linux/ibus-smoke-test.sh --installed` types into
+  the installed package; CI does both on every pull request (`linux (package, …)`).
 - `cargo test -p minuxkey-linux` on Linux also tests the IBus wire format.
 - `scripts/linux/ibus-smoke-test.sh target/debug/ibus-engine-minuxkey` types into the engine
   through a private ibus-daemon, without a desktop (needs `ibus python3-gi gir1.2-ibus-1.0 dbus`).

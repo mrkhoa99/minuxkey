@@ -181,17 +181,23 @@ gõ, và không bao giờ kết nối mạng. Windows tự tắt bộ gõ trong 
 ## Dùng trên Linux
 
 MinuxKey cũng chạy như một bộ gõ **IBus** trên Linux (X11 và Wayland; máy x86_64 và ARM64), với
-cùng bộ máy xử lý như trên macOS và Windows. GNOME (Ubuntu, Fedora) là môi trường đã được thử. Gói
-cài đặt sẽ có sau (lộ trình 015); hiện tại, cài từ mã nguồn:
+cùng bộ máy xử lý như trên macOS và Windows. GNOME (Ubuntu) là môi trường đã được thử.
 
-```sh
-git clone https://github.com/mrkhoa99/minuxkey && cd minuxkey
-scripts/linux/dev-install.sh      # cần Rust (https://rustup.rs) và IBus; script sẽ hỏi sudo
-```
+1. Trên Ubuntu 22.04, 24.04, 26.04, Debian 12 trở lên và Linux Mint: tải
+   **minuxkey_<phiên bản>_amd64.deb** (đa số máy) hoặc **…_arm64.deb** (máy ARM64) từ
+   [bản phát hành mới nhất](https://github.com/mrkhoa99/minuxkey/releases/latest), rồi mở nó bằng
+   trình cài phần mềm hoặc chạy `sudo apt install ./minuxkey_<phiên bản>_amd64.deb`.
+2. Đăng xuất rồi đăng nhập lại.
+3. Vào **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, rồi chọn nó bằng
+   Super+Space.
 
-Sau đó vào **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, rồi chọn nó bằng
-Super+Space. **Ctrl+Shift** chuyển giữa **VI** và **EN** (hiện trên thanh trên cùng); menu của
-biểu tượng có Telex/VNI và kiểu bỏ dấu. Gỡ bằng `scripts/linux/dev-install.sh --uninstall`.
+**Ctrl+Shift** chuyển giữa **VI** và **EN** (hiện trên thanh trên cùng); menu của biểu tượng có
+Telex/VNI và kiểu bỏ dấu. **Cập nhật**: cài file `.deb` mới hơn, cài đặt được giữ lại. **Gỡ cài
+đặt**: bỏ MinuxKey trong Settings → Keyboard, rồi `sudo apt remove minuxkey`; cài đặt của bạn nằm
+trong `~/.config/minuxkey` (`rm -r ~/.config/minuxkey` để xoá).
+
+Các bản phân phối khác (Fedora, Arch, …) và lập trình viên: cài từ mã nguồn bằng
+`scripts/linux/dev-install.sh` (cần Rust và IBus), xem [docs/linux/README.md](docs/linux/README.md).
 
 Như trên macOS và Windows, từ đang gõ được gạch chân cho đến khi gõ xong, và ô tìm kiếm có thể
 chỉ cập nhật lúc đó (lộ trình 017).
