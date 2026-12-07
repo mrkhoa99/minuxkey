@@ -33,7 +33,7 @@ v0.3.0 after merging (US3 independent test).
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Add the Debian data files in `crates/minuxkey-linux/data/`:
+- [X] T001 [P] Add the Debian data files in `crates/minuxkey-linux/data/`:
   - `copyright`: Debian machine-readable format (`Format:` URL of copyright-format 1.0,
     `Upstream-Name: MinuxKey`, `Source:` GitHub page; `Files: *`,
     `Copyright: 2026 Khoa Dinh Truong`, `License: MIT or Apache-2.0`), then a `License: MIT`
@@ -51,7 +51,7 @@ v0.3.0 after merging (US3 independent test).
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write `scripts/linux/package.sh` (contracts/package.md, research R1–R4):
+- [X] T002 Write `scripts/linux/package.sh` (contracts/package.md, research R1–R4):
   - header comment (what it builds, usage, needs), `set -euo pipefail`, a `need` helper naming
     missing tools (`cargo`, `dpkg-deb`, `dpkg-shlibdeps`, `gzip`), `die` helper;
   - version from the first `version = "…"` line of `Cargo.toml` (same `sed` as
@@ -86,12 +86,12 @@ v0.3.0 after merging (US3 independent test).
 `apt-get install ./target/minuxkey_*.deb` then `scripts/linux/ibus-smoke-test.sh --installed`
 passes.
 
-- [ ] T003 [US1] Add `--installed` to `scripts/linux/ibus-smoke-test.sh` (contracts/package.md):
+- [X] T003 [US1] Add `--installed` to `scripts/linux/ibus-smoke-test.sh` (contracts/package.md):
   with it, skip rendering the component, set `IBUS_COMPONENT_PATH=/usr/share/ibus/component`,
   and start `ibus-daemon` without `--cache=none` (default cache, research R5 **verify**); keep
   `--verbose` and every check. Update the usage comment. Run it in a container against a package
   from T002 (Ubuntu 22.04 and 24.04); shellcheck-clean.
-- [ ] T004 [US1] Add the CI job `linux-package` (name `linux (package)`) to
+- [X] T004 [US1] Add the CI job `linux-package` (name `linux (package)`) to
   `.github/workflows/ci.yml` and to the `ci` gate's `needs` (research R8):
   - matrix `ubuntu-22.04` and `ubuntu-22.04-arm`; checkout and rust-cache pinned as the other
     jobs; `apt-get install` `dpkg-dev lintian ibus python3-gi gir1.2-ibus-1.0 dbus`;
@@ -104,7 +104,7 @@ passes.
     container with the checkout mounted, `apt-get install -y ./target/minuxkey_*.deb python3-gi
     gir1.2-ibus-1.0 dbus`, and run `scripts/linux/ibus-smoke-test.sh --installed`.
   - Comment the job like the others (what, why).
-- [ ] T005 [P] [US1] Write the Linux part of the release notes, `docs/linux/release-notes.md`
+- [X] T005 [P] [US1] Write the Linux part of the release notes, `docs/linux/release-notes.md`
   (contracts/release.md): `## MinuxKey @VERSION@ for Linux`; which file (amd64/arm64,
   `dpkg --print-architecture`); install (`sudo apt install ./minuxkey_@VERSION@_amd64.deb` or
   the software installer), log out and in, add the input source, Super+Space; supported
@@ -127,7 +127,7 @@ version; and a rebuilt one with a bumped version), check the file is kept; remov
 package's files are gone and the settings file stays; `dev-install.sh` refuses while the
 package is installed.
 
-- [ ] T006 [US2] Change `scripts/linux/dev-install.sh` (contracts/package.md, research R7):
+- [X] T006 [US2] Change `scripts/linux/dev-install.sh` (contracts/package.md, research R7):
   install refuses while `dpkg-query -W -f='${Status}' minuxkey` reports `install ok
   installed` ("MinuxKey's package is installed; remove it first: sudo apt remove minuxkey"),
   before building; `--uninstall` removes only `/usr/local/lib/minuxkey` (and, with `--purge`,
@@ -135,11 +135,11 @@ package is installed.
   the packaged MinuxKey stays. Update the header comment and
   `specs/014-linux-input-method/contracts/dev-install.md` (one paragraph). Test both cases in a
   container; shellcheck-clean.
-- [ ] T007 [US2] Extend the CI job from T004 (`.github/workflows/ci.yml`, `ubuntu-22.04` entry):
+- [X] T007 [US2] Extend the CI job from T004 (`.github/workflows/ci.yml`, `ubuntu-22.04` entry):
   before removing, write a settings file in the runner user's `~/.config/minuxkey/`, reinstall
   the same `.deb` (`apt-get install --reinstall`), check the file is unchanged and the smoke
   test still passes; after removing, check the settings file is still there.
-- [ ] T008 [P] [US2] Add update, uninstall and verify sections to `docs/linux/release-notes.md`:
+- [X] T008 [P] [US2] Add update, uninstall and verify sections to `docs/linux/release-notes.md`:
   update (install the new `.deb`; log out and in; settings kept); uninstall (remove the input
   source in Settings → Keyboard first, then `sudo apt remove minuxkey`;
   `rm -r ~/.config/minuxkey` for the settings); coming from the 014 developer install
@@ -156,7 +156,7 @@ package is installed.
 
 **Independent Test**: contracts/release.md "Users can verify" on the v0.3.0 release.
 
-- [ ] T009 [US3] Change `.github/workflows/release.yml` (contracts/release.md, research R9):
+- [X] T009 [US3] Change `.github/workflows/release.yml` (contracts/release.md, research R9):
   - new job `linux` (name `Linux packages`), matrix `ubuntu-22.04`→`amd64`,
     `ubuntu-22.04-arm`→`arm64`; no secrets, no environment; steps: checkout,
     `scripts/release/check-version.sh "$GITHUB_REF_NAME"`, install `dpkg-dev ibus python3-gi
@@ -175,7 +175,7 @@ package is installed.
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T010 [P] Docs:
+- [X] T010 [P] Docs:
   - `docs/linux/README.md`: install from the release's `.deb` first (link to the release
     page; which file; log out and in), build from source second (developers, other
     distributions); uninstall for both; developers: `scripts/linux/package.sh`;
@@ -183,12 +183,12 @@ package is installed.
     from the release; source install as the alternative;
   - `CONTRIBUTING.md` release section: the Linux job, the changelog entry per version
     (`crates/minuxkey-linux/data/changelog`), the files published.
-- [ ] T011 [P] Add package rows to `docs/linux/manual-test.md` (quickstart Q1–Q10) in a new
+- [X] T011 [P] Add package rows to `docs/linux/manual-test.md` (quickstart Q1–Q10) in a new
   "Package (015)" table, and a Results line format for them.
 - [ ] T012 Device test (maintainer runs; agent records results): quickstart Q1–Q10 on the
   Ubuntu 26.04 VM (ARM64) with the `arm64` package from CI's artifact, and on x86_64 if
   available; fill in `docs/linux/manual-test.md`; fix anything found.
-- [ ] T013 Release preparation and records:
+- [X] T013 Release preparation and records:
   - `Cargo.toml` version `0.3.0` (and `Cargo.lock` via `cargo check`); add the
     `minuxkey (0.3.0)` entry to `crates/minuxkey-linux/data/changelog`;
   - `ROADMAP.md` 015 → ✅ (after T012) with the result; spec status → Implemented;

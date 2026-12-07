@@ -89,7 +89,11 @@ ic.connect("commit-text", lambda _ic, text: commits.append(text.get_text()))
 ic.connect("register-properties", on_props)
 ic.connect("update-property", on_prop)
 ic.focus_in()
-ic.set_engine("minuxkey")
+# Pick MinuxKey the way the desktop's panel does: as the engine for every input context.
+# (IBus 1.5.34, Ubuntu 26.04, refuses an input context's own SetEngine while its default
+# "use-global-engine" setting is on: "Cannot set engines when use-global-engine is enabled".)
+if not bus.set_global_engine("minuxkey"):
+    sys.exit("IBus refused to select the minuxkey engine")
 pump(0.5)
 
 

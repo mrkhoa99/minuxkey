@@ -181,18 +181,23 @@ connects to the network. Windows turns input methods off in password fields.
 ## Use it on Linux
 
 MinuxKey also runs as an **IBus** input method on Linux (X11 and Wayland; x86_64 and ARM64),
-with the same engine as macOS and Windows. GNOME (Ubuntu, Fedora) is the tested desktop. A
-package comes later (roadmap 015); for now, install from source:
+with the same engine as macOS and Windows. GNOME (Ubuntu) is the tested desktop.
 
-```sh
-git clone https://github.com/mrkhoa99/minuxkey && cd minuxkey
-scripts/linux/dev-install.sh      # needs Rust (https://rustup.rs) and IBus; asks for sudo
-```
+1. On Ubuntu 22.04, 24.04, 26.04, Debian 12 or later and Linux Mint: download
+   **minuxkey_<version>_amd64.deb** (most PCs) or **…_arm64.deb** (ARM64) from the
+   [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest), and open it in the
+   software installer or run `sudo apt install ./minuxkey_<version>_amd64.deb`.
+2. Log out and back in.
+3. **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, and pick it with
+   Super+Space.
 
-Then **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, and pick it with
-Super+Space. **Ctrl+Shift** switches between **VI** and **EN** (shown in the top bar); the
-indicator's menu has Telex/VNI and the tone style. Uninstall with
-`scripts/linux/dev-install.sh --uninstall`.
+**Ctrl+Shift** switches between **VI** and **EN** (shown in the top bar); the indicator's menu has
+Telex/VNI and the tone style. **Update**: install the newer `.deb`; settings are kept.
+**Uninstall**: remove MinuxKey in Settings → Keyboard, then `sudo apt remove minuxkey`; your
+settings stay in `~/.config/minuxkey` (`rm -r ~/.config/minuxkey` removes them).
+
+Other distributions (Fedora, Arch, …) and developers: install from source with
+`scripts/linux/dev-install.sh` (needs Rust and IBus), see [docs/linux/README.md](docs/linux/README.md).
 
 As on macOS and Windows, the word you're typing is underlined until it ends, and search boxes
 may update only then (roadmap 017).

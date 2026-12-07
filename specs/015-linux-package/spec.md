@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft
+**Status**: Implemented (2026-12-07); device test (quickstart Q1–Q10) pending
 
 **Builds on**: 014 Linux input method (IBus), which ships with a developer install script that
 builds from source. 014's `contracts/dev-install.md` (what gets installed where) and the CI job

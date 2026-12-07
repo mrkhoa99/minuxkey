@@ -1,18 +1,21 @@
-# Release: builds the Windows installer, builds, signs and notarizes the macOS installer, and
-# publishes them together when a version tag is pushed (specs: 010-macos-release,
-# 011-homebrew-cask, 013-windows-installer; contracts/release.md of each).
+# Release: builds the Windows installer and the Linux packages, builds, signs and notarizes the
+# macOS installer, and publishes them together when a version tag is pushed (specs:
+# 010-macos-release, 011-homebrew-cask, 013-windows-installer, 015-linux-package;
+# contracts/release.md of each).
 #
 # How to cut a release: bump `version` in Cargo.toml, merge, then
 #   git tag v0.2.0 && git push origin v0.2.0
 # This workflow then creates the GitHub release v0.2.0 with MinuxKey-0.2.0.dmg (a disk image
 # holding the macOS installer), MinuxKey-0.2.0.pkg (the macOS installer itself),
 # MinuxKey-0.2.0.zip (the macOS app alone, for Homebrew), MinuxKey-0.2.0-setup.exe (the Windows
-# installer) and their checksums, and then updates the Homebrew tap mrkhoa99/homebrew-tap.
+# installer), minuxkey_0.2.0_amd64.deb and minuxkey_0.2.0_arm64.deb (the Linux packages) and
+# their checksums, and then updates the Homebrew tap mrkhoa99/homebrew-tap.
 #
-# Order (013 research R7): the `windows` job builds the Windows installer first, without secrets.
-# The `macos` job starts only if it succeeded (`needs: windows`), so a Windows failure publishes
-# nothing and asks for no approval; `macos` then builds, notarizes, and publishes every file in
-# one `gh release create`. Either both platforms are published, or neither.
+# Order (013 research R7, 015 research R9): the `windows` and `linux` jobs build their files
+# first, in parallel and without secrets. The `macos` job starts only if both succeeded
+# (`needs: [windows, linux]`), so a Windows or Linux failure publishes nothing and asks for no
+# approval; `macos` then builds, notarizes, and publishes every file in one `gh release create`.
+# Either all three platforms are published, or none.
 #
 # Secrets: they live in the GitHub *environment* `release` (Settings → Environments), whose
 # deployment rule allows only `v*` tags. Pull requests and branch pushes never run this file
@@ -65,10 +68,49 @@ jobs:
           path: target/MinuxKey-*-setup.exe
           if-no-files-found: error
 
+  # The Linux packages (015), one per architecture, each built on Ubuntu 22.04 (the oldest
+  # supported system, research R2). No environment and no secrets, like `windows`. The package is
+  # installed and typed into before it is handed on: the release ships only a package that works.
+  linux:
+    name: Linux package (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-22.04, arch: amd64 }
+          - { os: ubuntu-22.04-arm, arch: arm64 }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: tag matches the version
+        run: scripts/release/check-version.sh "$GITHUB_REF_NAME"
+
+      - name: install the build and test tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends dpkg-dev ibus python3-gi gir1.2-ibus-1.0 dbus
+
+      - name: tests
+        run: cargo test --workspace --locked
+
+      - name: build the package
+        run: scripts/linux/package.sh
+
+      - name: install it and type into it
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y ./target/minuxkey_*.deb
+          scripts/linux/ibus-smoke-test.sh --installed
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-deb-${{ matrix.arch }}
+          path: target/minuxkey_*.deb
+          if-no-files-found: error
+
   macos:
     name: macOS installer
-    # Only after the Windows installer was built (013 research R7).
-    needs: windows
+    # Only after the Windows installer and the Linux packages were built (013 research R7, 015
+    # research R9).
+    needs: [windows, linux]
     runs-on: macos-latest
     # The environment that holds the signing secrets (research R8).
     environment: release
@@ -142,7 +184,17 @@ jobs:
           name: windows-installer
           path: target
 
-      # A signed, public statement that these four files were built by this workflow from this
+      # The Linux packages built by the `linux` job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-deb-amd64
+          path: target
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-deb-arm64
+          path: target
+
+      # A signed, public statement that these files were built by this workflow from this
       # tag's commit (research R17). Anyone can check a download with
       #   gh attestation verify MinuxKey-<version>.dmg --repo mrkhoa99/minuxkey
       # It runs before the release is created, so a failure here publishes nothing.
@@ -154,6 +206,7 @@ jobs:
             target/MinuxKey-*.dmg
             target/MinuxKey-*.zip
             target/MinuxKey-*-setup.exe
+            target/minuxkey_*.deb
 
       # The release is created only after notarization succeeded, so a failed run publishes
       # nothing (US4 scenario 3).
@@ -167,6 +220,8 @@ jobs:
           dmg="MinuxKey-$version.dmg"
           zip="MinuxKey-$version.zip"
           exe="MinuxKey-$version-setup.exe"
+          deb_amd64="minuxkey_${version}_amd64.deb"
+          deb_arm64="minuxkey_${version}_arm64.deb"
           cd target
           # Run inside target/ so each checksum file names its file without a path. One checksum
           # file per download, so `shasum -c` works with only the file you downloaded.
@@ -174,14 +229,18 @@ jobs:
           shasum -a 256 "$dmg" > "$dmg.sha256"
           shasum -a 256 "$zip" > "$zip.sha256"
           shasum -a 256 "$exe" > "$exe.sha256"
-          # The notes: the macOS section, then the Windows one (013 research R7).
-          cat ../docs/macos/release-notes.md ../docs/windows/release-notes.md |
+          shasum -a 256 "$deb_amd64" > "$deb_amd64.sha256"
+          shasum -a 256 "$deb_arm64" > "$deb_arm64.sha256"
+          # The notes: the macOS section, then Windows, then Linux (013 research R7, 015 R9).
+          cat ../docs/macos/release-notes.md ../docs/windows/release-notes.md \
+            ../docs/linux/release-notes.md |
             sed "s/@VERSION@/$version/g" > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "MinuxKey $version" \
             --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
             "$dmg" "$dmg.sha256" "$pkg" "$pkg.sha256" "$zip" "$zip.sha256" \
-            "$exe" "$exe.sha256"
+            "$exe" "$exe.sha256" \
+            "$deb_amd64" "$deb_amd64.sha256" "$deb_arm64" "$deb_arm64.sha256"
 
       # Homebrew (011, research R10). After the release on purpose: if anything here fails, the
       # release is already published and stays so; the run shows the failure.
