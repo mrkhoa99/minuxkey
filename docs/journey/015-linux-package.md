@@ -22,3 +22,4 @@ Spec: [specs/015-linux-package](../../specs/015-linux-package/spec.md)
   `/usr/libexec`; dependencies computed by `dpkg-shlibdeps`; CI installs the package, types into
   it through IBus and removes it on every supported release; the release's publishing job waits
   for the Linux job, so a release is still all-or-nothing.
+- **`/speckit-tasks`**: 13 tasks (budget 15). No new Rust tests: the engine is unchanged; the package itself is tested end to end in CI (lintian, install, type through IBus, remove) on every supported release.

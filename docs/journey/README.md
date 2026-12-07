@@ -21,7 +21,7 @@ and the Rust concepts encountered.
 | 012 | [Windows input method](012-windows-input-method.md) | specify → plan → tasks (split: installer → 013) → implement |
 | 013 | [Windows installer and release](013-windows-installer.md) | specify → plan → tasks → implement → device test → v0.2.0 |
 | 014 | [Linux input method (IBus)](014-linux-input-method.md) | specify → plan → tasks → implement (+ CI test through a real ibus-daemon) |
-| 015 | [Linux package and release (`.deb`)](015-linux-package.md) | specify → plan |
+| 015 | [Linux package and release (`.deb`)](015-linux-package.md) | specify → plan → tasks |
 
 ## Roadmap decisions
 
