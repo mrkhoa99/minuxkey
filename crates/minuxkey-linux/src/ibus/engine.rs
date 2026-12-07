@@ -54,16 +54,25 @@ pub struct Shared {
     writer: Sender<Stored>,
     /// Time zero for the toggle's 0.6 s limit (IBus key events carry no time).
     epoch: Instant,
+    /// Log what IBus tells each engine (focus, purpose; never keys): `~/.config/minuxkey/trace`
+    /// exists. For diagnosing; read with `journalctl -b -t minuxkey`.
+    trace: bool,
 }
 
 impl Shared {
     /// Shared state starting from the saved settings.
-    pub fn new(stored: Stored, writer: Sender<Stored>) -> Arc<Self> {
+    pub fn new(stored: Stored, writer: Sender<Stored>, trace: bool) -> Arc<Self> {
         Arc::new(Shared {
             stored: Mutex::new(stored),
             writer,
             epoch: Instant::now(),
+            trace,
         })
+    }
+
+    /// Tracing is on.
+    pub fn trace(&self) -> bool {
+        self.trace
     }
 
     /// The current mode and settings (a copy).
@@ -96,18 +105,40 @@ pub struct Engine {
     purpose: u32,
     hints: u32,
     shared: Arc<Shared>,
+    /// The number in the engine's object path, for the trace.
+    id: u32,
+    /// The trace has logged the first key since the last focus-in.
+    key_traced: bool,
 }
 
 impl Engine {
     /// A new engine with an empty word.
-    pub fn new(shared: Arc<Shared>) -> Self {
-        Engine {
+    pub fn new(shared: Arc<Shared>, id: u32) -> Self {
+        let engine = Engine {
             session: Session::new(),
             toggle: ToggleDetector::default(),
             preedit_shown: false,
             purpose: 0,
             hints: 0,
             shared,
+            id,
+            key_traced: false,
+        };
+        engine.trace("created");
+        engine
+    }
+
+    /// Logs an event when tracing is on. Only event names and numbers: never a key or text.
+    fn trace(&self, event: &str) {
+        if self.shared.trace {
+            crate::log::info(&format!("engine {}: {event}", self.id));
+        }
+    }
+
+    /// Traces how the first key after a focus-in was handled (not which key).
+    fn trace_first_key(&mut self, how: &str) {
+        if self.shared.trace && !std::mem::replace(&mut self.key_traced, true) {
+            self.trace(&format!("first key: {how} (purpose {})", self.purpose));
         }
     }
 
@@ -258,6 +289,7 @@ impl Engine {
         }
         self.toggle.cancel();
         if secret {
+            self.trace_first_key("passed through, password field");
             // Row 4: a password or PIN field gets every key unchanged.
             self.commit(&emitter).await;
             return false;
@@ -271,30 +303,41 @@ impl Engine {
         // The signals go out before this method's reply, so the app gets a committed word before
         // it handles a passed-through key (research R6).
         self.apply(&emitter, response.actions).await;
+        self.trace_first_key(if stored.enabled {
+            "Vietnamese"
+        } else {
+            "English mode"
+        });
         response.consumed
     }
 
     async fn focus_in(&mut self, #[zbus(signal_emitter)] emitter: SignalEmitter<'_>) {
+        self.trace(&format!("focus in (purpose {})", self.purpose));
+        self.key_traced = false;
         self.register_props(&emitter).await;
     }
 
     /// The field lost focus. IBus (or the app) has already committed the underlined word
     /// (`PREEDIT_COMMIT`), so MinuxKey only forgets it; committing it again would type it twice.
     fn focus_out(&mut self) {
+        self.trace("focus out");
         self.forget_word();
     }
 
     /// The app reset the field (a click elsewhere in the text): as for `focus_out`.
     fn reset(&mut self) {
+        self.trace("reset");
         self.forget_word();
     }
 
     async fn enable(&mut self, #[zbus(signal_emitter)] emitter: SignalEmitter<'_>) {
+        self.trace("enable");
         self.register_props(&emitter).await;
     }
 
     /// MinuxKey was switched away from (another input source): as for `focus_out`.
     fn disable(&mut self) {
+        self.trace("disable");
         self.forget_word();
     }
 
@@ -343,6 +386,10 @@ impl Engine {
     #[zbus(property)]
     fn set_content_type(&mut self, value: (u32, u32)) {
         (self.purpose, self.hints) = value;
+        self.trace(&format!(
+            "content type: purpose {} hints {}",
+            value.0, value.1
+        ));
     }
 
     /// MinuxKey doesn't need focus ids.
@@ -386,11 +433,16 @@ impl Engine {
 pub struct Service {
     /// The engine's object path.
     pub path: OwnedObjectPath,
+    /// Tracing is on (see [`Shared`]).
+    pub trace: bool,
 }
 
 #[interface(name = "org.freedesktop.IBus.Service")]
 impl Service {
     fn destroy(&self, #[zbus(connection)] connection: &Connection) {
+        if self.trace {
+            crate::log::info(&format!("{}: destroyed", self.path.as_str()));
+        }
         // Removing the objects from inside a call on one of them is done afterwards, on zbus's
         // executor, so this call can finish (and reply) first.
         // `clone` here is cheap: a `Connection` is a reference-counted handle.

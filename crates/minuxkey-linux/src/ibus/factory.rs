@@ -46,9 +46,13 @@ impl Factory {
             .map_err(zbus::Error::from)?;
         let path = OwnedObjectPath::from(path);
         server
-            .at(&path, Engine::new(Arc::clone(&self.shared)))
+            .at(&path, Engine::new(Arc::clone(&self.shared), self.last_id))
             .await?;
-        server.at(&path, Service { path: path.clone() }).await?;
+        let service = Service {
+            path: path.clone(),
+            trace: self.shared.trace(),
+        };
+        server.at(&path, service).await?;
         Ok(path)
     }
 }

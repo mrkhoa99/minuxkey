@@ -30,7 +30,12 @@ pub const FACTORY_PATH: &str = "/org/freedesktop/IBus/Factory";
 /// is a short message for the log.
 pub fn run(stored: Stored, settings_path: Option<PathBuf>) -> Result<(), String> {
     let address = ibus_address()?;
-    let shared = engine::Shared::new(stored, writer::spawn(settings_path));
+    // Tracing: on while `trace` exists next to the settings file (read once, at start).
+    let trace = settings_path
+        .as_deref()
+        .and_then(Path::parent)
+        .is_some_and(|dir| dir.join("trace").exists());
+    let shared = engine::Shared::new(stored, writer::spawn(settings_path), trace);
 
     // The blocking (non-async) connection API: zbus still runs the objects on its own executor
     // thread, while this thread just waits. `?` passes each error up, converted to a message by
@@ -41,9 +46,10 @@ pub fn run(stored: Stored, settings_path: Option<PathBuf>) -> Result<(), String>
         .and_then(|b| b.build())
         .map_err(|e| format!("could not connect to IBus: {e}"))?;
     crate::log::info(&format!(
-        "{} started (pid {})",
+        "{} started (pid {}{})",
         minuxkey_frontend::about::title(),
-        std::process::id()
+        std::process::id(),
+        if trace { ", tracing" } else { "" }
     ));
 
     // Wait for the connection to close. Listening for one rare signal (a lost bus name) keeps

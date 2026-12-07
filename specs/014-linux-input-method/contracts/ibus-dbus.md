@@ -15,6 +15,10 @@ data-model.md.
   engine's stderr to `/dev/null` unless it runs with `--verbose`. Errors (priority 3, stderr
   prefix `minuxkey: error:`); start with version and pid, and exit with the reason (priority 6). A
   panic logs only its file and line. Read with `journalctl -b -t minuxkey`.
+- **Trace**: when `trace` exists next to the settings file at start, each engine also logs
+  `created`, `focus in (purpose n)`, `focus out`, `reset`, `enable`, `disable`, `content type`,
+  `destroyed`, and how the first key after a focus-in or content-type change was handled (not
+  which key). Off by default.
 - Bus name: `org.freedesktop.IBus.MinuxKey`, requested after the factory is served.
 
 ## Factory — `/org/freedesktop/IBus/Factory`, interface `org.freedesktop.IBus.Factory`

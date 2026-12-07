@@ -93,6 +93,11 @@ every key through unchanged.
   id), when it exits and why, and errors. Never typed text. Read them with
   `journalctl -b -t minuxkey`. (IBus discards an input method's own error output, so the journal
   is where they are.)
+- **Trace** (for diagnosing): `touch ~/.config/minuxkey/trace` then `ibus restart` makes
+  MinuxKey also log what IBus tells it: text fields created, focus in/out, enable/disable, the
+  field's purpose (normal, password), and for the first key after each focus whether MinuxKey
+  handled it or passed it through. Never which key, never text. Turn it off with
+  `rm ~/.config/minuxkey/trace` and `ibus restart`.
 
 ## For developers
 
