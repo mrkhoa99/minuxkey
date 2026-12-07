@@ -111,7 +111,12 @@ impl Compartments {
         let method = store::method_from_compartment(get(&self.method));
         let tone = store::tone_style_from_compartment(get(&self.tone));
         let settings = match (method, tone) {
-            (Some(method), Some(tone_style)) => Settings { method, tone_style },
+            // The 016 options aren't shared on Windows yet (roadmap 020): defaults.
+            (Some(method), Some(tone_style)) => Settings {
+                method,
+                tone_style,
+                ..Settings::DEFAULT
+            },
             _ => {
                 let saved = store::settings_from_registry(
                     read_string(store::METHOD_VALUE).as_deref(),
@@ -121,6 +126,7 @@ impl Compartments {
                 let settings = Settings {
                     method: method.unwrap_or(saved.method),
                     tone_style: tone.unwrap_or(saved.tone_style),
+                    ..saved
                 };
                 self.publish_settings(settings);
                 settings
@@ -144,6 +150,7 @@ impl Compartments {
             method: store::method_from_compartment(get(&self.method)).unwrap_or(defaults.method),
             tone_style: store::tone_style_from_compartment(get(&self.tone))
                 .unwrap_or(defaults.tone_style),
+            ..defaults
         }
     }
 
@@ -231,6 +238,9 @@ impl TextService_Impl {
         Settings {
             method: config.method,
             tone_style: config.tone_style,
+            restore: config.restore,
+            placement: config.placement,
+            split_tone: config.split_tone,
         }
     }
 
