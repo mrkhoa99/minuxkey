@@ -2,12 +2,40 @@
 //!
 //! The rules here are about Vietnamese, not about keys. Each input method (Telex, VNI) maps its
 //! keys to a [`MarkAction`] (Telex `w` → [`MarkAction::HornOrBreve`], VNI `7` →
-//! [`MarkAction::Horn`], …) and [`apply`] does the rest: free placement (007), cancel (003) and
-//! the `qu`/`gi` rules (002), the same for every method (specs/008-…/research.md, R2).
+//! [`MarkAction::Horn`], …) and [`apply`] does the rest: free placement (007) or strict placement
+//! (016), cancel (003) and the `qu`/`gi` rules (002), the same for every method
+//! (specs/008-…/research.md, R2).
 
 use crate::letter::{Letter, Mark};
 use crate::placement;
 use crate::spelling;
+
+/// Where a letter-mark key may put its mark (feature 016).
+///
+/// `#[derive(Default)]` on an enum needs one variant marked `#[default]`: that's the value
+/// `MarkPlacement::default()` returns.
+///
+/// ```
+/// use minuxkey_core::{Config, MarkPlacement, transform_text_with};
+///
+/// let strict = Config { placement: MarkPlacement::Strict, ..Config::DEFAULT };
+/// assert_eq!(transform_text_with("dduongw", Config::DEFAULT), "đương");
+/// // Strict: `w` isn't right after a letter it can mark, so it's a plain letter, and the
+/// // word comes back as typed (restore, feature 004).
+/// assert_eq!(transform_text_with("dduongw", strict), "dduongw");
+/// assert_eq!(transform_text_with("dduowngf", strict), "đường");
+/// ```
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum MarkPlacement {
+    /// Free placement, the default (feature 007): the letter right before the key first, then
+    /// any matching letter of the word's vowel group (and `đ` at the start), as long as the word
+    /// can still be Vietnamese (`dduongw` → `đương`).
+    #[default]
+    Free,
+    /// Strict placement (feature 001's rule): only the letter right before the key, or the
+    /// `u o` pair ending there; otherwise the key is a plain letter (Telex) or digit (VNI).
+    Strict,
+}
 
 /// What happened when a key was tried as a letter mark.
 ///
@@ -183,12 +211,21 @@ fn free_targets(letters: &[Letter], action: MarkAction, free_circumflex: bool) -
 }
 
 /// Applies `action` to the word: picks the target (007), applies or cancels the mark there.
+///
+/// With [`MarkPlacement::Strict`] (016) only the letter right before the key counts, as in 001.
 pub(crate) fn apply(
     letters: &mut [Letter],
     action: MarkAction,
     free_circumflex: bool,
+    placement: MarkPlacement,
 ) -> MarkOutcome {
     let adjacent = adjacent_target(letters, action);
+
+    if placement == MarkPlacement::Strict {
+        // `Option::map_or(default, f)`: `default` if there is no adjacent target, otherwise
+        // `f(target)`. No validity check: 001 marked the letter before the key whatever came of it.
+        return adjacent.map_or(MarkOutcome::NotMark, |target| target.try_apply(letters));
+    }
 
     // The candidates in order: the letter before the key (001), then free targets (007).
     // `Option::into_iter` yields zero or one item, so it can start a `Vec`.
@@ -240,7 +277,12 @@ mod tests {
         // VNI `6` (008): `tieng` → `tiêng`, the `e`, behind consonants.
         let mut letters = word("tieng");
         assert_eq!(
-            apply(&mut letters, MarkAction::Circumflex(None), true),
+            apply(
+                &mut letters,
+                MarkAction::Circumflex(None),
+                true,
+                MarkPlacement::Free
+            ),
             MarkOutcome::Applied
         );
         assert_eq!(letters[2].mark, Mark::Circumflex);
@@ -250,17 +292,17 @@ mod tests {
     fn horn_never_breves_and_breve_never_horns() {
         let mut letters = word("a");
         assert_eq!(
-            apply(&mut letters, MarkAction::Horn, true),
+            apply(&mut letters, MarkAction::Horn, true, MarkPlacement::Free),
             MarkOutcome::NotMark
         );
         let mut letters = word("o");
         assert_eq!(
-            apply(&mut letters, MarkAction::Breve, true),
+            apply(&mut letters, MarkAction::Breve, true, MarkPlacement::Free),
             MarkOutcome::NotMark
         );
         let mut letters = word("ca");
         assert_eq!(
-            apply(&mut letters, MarkAction::Breve, true),
+            apply(&mut letters, MarkAction::Breve, true, MarkPlacement::Free),
             MarkOutcome::Applied
         );
         assert_eq!(marks(&letters), [Mark::None, Mark::Breve]);
@@ -270,7 +312,7 @@ mod tests {
     fn horn_marks_the_uo_pair_like_telex_w() {
         let mut letters = word("nguoi");
         assert_eq!(
-            apply(&mut letters, MarkAction::Horn, true),
+            apply(&mut letters, MarkAction::Horn, true, MarkPlacement::Free),
             MarkOutcome::Applied
         );
         assert_eq!((letters[2].mark, letters[3].mark), (Mark::Horn, Mark::Horn));
@@ -280,8 +322,81 @@ mod tests {
     fn without_free_circumflex_only_the_adjacent_vowel_counts() {
         let mut letters = word("tien");
         assert_eq!(
-            apply(&mut letters, MarkAction::Circumflex(None), false),
+            apply(
+                &mut letters,
+                MarkAction::Circumflex(None),
+                false,
+                MarkPlacement::Free
+            ),
             MarkOutcome::NotMark
         );
+    }
+
+    // ---- Feature 016: strict placement ----
+
+    #[test]
+    fn strict_marks_the_letter_right_before_the_key() {
+        let mut letters = word("ca");
+        let outcome = apply(&mut letters, MarkAction::Breve, true, MarkPlacement::Strict);
+        assert_eq!(outcome, MarkOutcome::Applied);
+        assert_eq!(marks(&letters), [Mark::None, Mark::Breve]);
+    }
+
+    #[test]
+    fn strict_never_reaches_further_back() {
+        // Free placement would horn the `uo` of `duong` (`đương`); strict sees only the `g`.
+        let mut letters = word("duong");
+        let outcome = apply(&mut letters, MarkAction::Horn, true, MarkPlacement::Strict);
+        assert_eq!(outcome, MarkOutcome::NotMark);
+        assert!(marks(&letters).iter().all(|&mark| mark == Mark::None));
+        // VNI `6` in `tieng`: free reaches the `e`, strict doesn't.
+        let mut letters = word("tieng");
+        let outcome = apply(
+            &mut letters,
+            MarkAction::Circumflex(None),
+            true,
+            MarkPlacement::Strict,
+        );
+        assert_eq!(outcome, MarkOutcome::NotMark);
+        // `d` + stroke at the start only when it is right before the key.
+        let mut letters = word("di");
+        let outcome = apply(
+            &mut letters,
+            MarkAction::Stroke,
+            true,
+            MarkPlacement::Strict,
+        );
+        assert_eq!(outcome, MarkOutcome::NotMark);
+    }
+
+    #[test]
+    fn strict_keeps_the_uo_pair_and_the_qu_exception() {
+        let mut letters = word("nguo");
+        let outcome = apply(
+            &mut letters,
+            MarkAction::HornOrBreve,
+            true,
+            MarkPlacement::Strict,
+        );
+        assert_eq!(outcome, MarkOutcome::Applied);
+        assert_eq!((letters[2].mark, letters[3].mark), (Mark::Horn, Mark::Horn));
+        let mut letters = word("quo");
+        let outcome = apply(
+            &mut letters,
+            MarkAction::HornOrBreve,
+            true,
+            MarkPlacement::Strict,
+        );
+        assert_eq!(outcome, MarkOutcome::Applied);
+        assert_eq!(marks(&letters), [Mark::None, Mark::None, Mark::Horn]);
+    }
+
+    #[test]
+    fn strict_still_cancels() {
+        let mut letters = word("ca");
+        apply(&mut letters, MarkAction::Breve, true, MarkPlacement::Strict);
+        let outcome = apply(&mut letters, MarkAction::Breve, true, MarkPlacement::Strict);
+        assert_eq!(outcome, MarkOutcome::Cancelled);
+        assert_eq!(marks(&letters), [Mark::None, Mark::None]);
     }
 }

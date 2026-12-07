@@ -169,13 +169,11 @@ pub fn activate(key: &str, state: u32, settings: Settings) -> Option<Change> {
 mod tests {
     use super::*;
 
-    const TELEX_NEW: Settings = Settings {
-        method: InputMethod::Telex,
-        tone_style: ToneStyle::New,
-    };
+    const TELEX_NEW: Settings = Settings::DEFAULT;
     const VNI_OLD: Settings = Settings {
         method: InputMethod::Vni,
         tone_style: ToneStyle::Old,
+        ..Settings::DEFAULT
     };
 
     fn keys(items: &[Prop]) -> Vec<&str> {

@@ -298,3 +298,80 @@ fn help_lists_tone_style() {
     let output = run_with(&["--help"], b"");
     assert!(String::from_utf8_lossy(&output.stdout).contains("--tone-style new|old"));
 }
+
+// ---- Feature 016: --placement ----
+
+#[test]
+fn placement_strict_marks_only_right_after_a_letter() {
+    for args in [&["--placement", "strict"][..], &["--placement=strict"][..]] {
+        let output = run_with(args, b"dduongw did xuaw dduowngf\n");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "dduongw did xuaw đường\n"
+        );
+        assert!(output.status.success(), "exit status: {}", output.status);
+    }
+}
+
+#[test]
+fn placement_free_is_the_default_and_can_be_named() {
+    for args in [&[][..], &["--placement", "free"][..]] {
+        let output = run_with(args, b"dduongw\n");
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "đương\n");
+    }
+}
+
+#[test]
+fn bad_or_missing_placement_is_a_usage_error() {
+    for args in [&["--placement", "loose"][..], &["--placement"][..]] {
+        let output = run_with(args, b"");
+        assert_eq!(output.status.code(), Some(2), "args: {args:?}");
+        assert!(String::from_utf8_lossy(&output.stderr).contains("--placement"));
+    }
+}
+
+// ---- Feature 016: --split-tone ----
+
+#[test]
+fn split_tone_last_and_plain_with_no_restore() {
+    let cases = [
+        ("last", "minú hotél baní\n"),
+        ("plain", "minus hotels bansi\n"),
+        ("first", "mínu hótel báni\n"),
+    ];
+    for (target, expected) in cases {
+        let output = run_with(
+            &["--no-restore", "--split-tone", target],
+            b"minus hotels bansi\n",
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            expected,
+            "{target}"
+        );
+        assert!(output.status.success(), "exit status: {}", output.status);
+    }
+}
+
+#[test]
+fn split_tone_with_restore_on_changes_nothing() {
+    let output = run_with(&["--split-tone=last"], b"minus\n");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "minus\n");
+}
+
+#[test]
+fn bad_or_missing_split_tone_is_a_usage_error() {
+    for args in [&["--split-tone", "middle"][..], &["--split-tone"][..]] {
+        let output = run_with(args, b"");
+        assert_eq!(output.status.code(), Some(2), "args: {args:?}");
+        assert!(String::from_utf8_lossy(&output.stderr).contains("--split-tone"));
+    }
+}
+
+#[test]
+fn help_lists_the_016_options() {
+    let output = run_with(&["--help"], b"");
+    let help = String::from_utf8_lossy(&output.stdout);
+    assert!(help.contains("--placement free|strict"));
+    assert!(help.contains("--split-tone first|last|plain"));
+}

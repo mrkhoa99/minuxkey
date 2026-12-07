@@ -5,13 +5,12 @@
 // Word lists shared with `telex_table.rs`.
 mod common;
 
-use minuxkey_core::{Config, InputMethod, ToneStyle, transform_text, transform_text_with};
+use minuxkey_core::{Config, InputMethod, transform_text, transform_text_with};
 
 /// VNI with restore on (the default for everything but the method).
 const VNI: Config = Config {
-    restore: true,
     method: InputMethod::Vni,
-    tone_style: ToneStyle::New,
+    ..Config::DEFAULT
 };
 
 fn vni(keys: &str) -> String {

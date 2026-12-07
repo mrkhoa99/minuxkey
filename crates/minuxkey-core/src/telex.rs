@@ -6,7 +6,7 @@
 use crate::letter::{Letter, Mark};
 use crate::marks::MarkAction;
 #[cfg(test)]
-use crate::marks::{self, MarkOutcome};
+use crate::marks::{self, MarkOutcome, MarkPlacement};
 use crate::tone::{Tone, ToneKey};
 
 /// The mark a Telex key asks for, or `None` if the key is not a mark key.
@@ -33,7 +33,7 @@ pub(crate) fn mark_action(key: char) -> Option<MarkAction> {
 /// lets us change existing letters but not add or remove any.
 pub(crate) fn mark_key(letters: &mut [Letter], key: char) -> MarkOutcome {
     match mark_action(key) {
-        Some(action) => marks::apply(letters, action, true),
+        Some(action) => marks::apply(letters, action, true, MarkPlacement::Free),
         None => MarkOutcome::NotMark,
     }
 }

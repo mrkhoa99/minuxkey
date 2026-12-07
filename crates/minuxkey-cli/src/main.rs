@@ -23,16 +23,24 @@
 //!
 //! Tone style (feature 009): new style by default (`hoà`); `--tone-style old` gives `hòa`.
 //!
+//! Engine options (feature 016): `--placement strict` lets a mark key mark only the letter right
+//! before it (`dduongw` stays `dduongw`); `--split-tone last|plain` decides where the tone goes
+//! when a word's vowels are split, with `--no-restore` (`minus` → `minú` or `minus`). See
+//! specs/016-engine-options/contracts/cli.md.
+//!
 //! Privacy: input is only ever written to stdout, never logged or stored.
 
 use std::io::{self, BufRead, BufWriter, ErrorKind, Write};
 use std::process::ExitCode;
 
-use minuxkey_core::{BACKSPACE, Config, InputMethod, ToneStyle, transform_text_with};
+use minuxkey_core::{
+    BACKSPACE, Config, InputMethod, MarkPlacement, SplitToneTarget, ToneStyle, transform_text_with,
+};
 
 /// Printed for `--help` and for unknown arguments.
 const USAGE: &str = "\
 Usage: minuxkey-cli [--method telex|vni] [--tone-style new|old] [--no-restore]
+                    [--placement free|strict] [--split-tone first|last|plain]
 
 Reads lines from stdin and prints each one as typed with Telex (or VNI).
 Type \\b for Backspace.
@@ -41,6 +49,12 @@ Options:
   --method telex|vni    Input method (default: telex); VNI types tones and marks with digits
   --tone-style new|old  Tone on open oa, oe, uy: new hoà (default) or old hòa
   --no-restore          Don't restore non-Vietnamese words to the typed keys
+  --placement free|strict
+                        Letter marks: free (default, dduongw → đương) or strict
+                        (only the letter right before the key)
+  --split-tone first|last|plain
+                        Tone when vowels are split by consonants, with --no-restore:
+                        first group (default, minus → mínu), last (minú) or plain (minus)
   -h, --help            Show this help";
 
 /// `main` can return `ExitCode` to choose the process exit status without calling
@@ -97,6 +111,20 @@ fn main() -> ExitCode {
                 }
                 None => false,
             },
+            "--placement" => match value().as_deref().and_then(parse_placement) {
+                Some(placement) => {
+                    config.placement = placement;
+                    true
+                }
+                None => false,
+            },
+            "--split-tone" => match value().as_deref().and_then(parse_split_tone) {
+                Some(target) => {
+                    config.split_tone = target;
+                    true
+                }
+                None => false,
+            },
             _ => false,
         };
         if !ok {
@@ -130,6 +158,25 @@ fn parse_tone_style(name: &str) -> Option<ToneStyle> {
     match name {
         "new" => Some(ToneStyle::New),
         "old" => Some(ToneStyle::Old),
+        _ => None,
+    }
+}
+
+/// The mark placement named on the command line, or `None` for an unknown name (feature 016).
+fn parse_placement(name: &str) -> Option<MarkPlacement> {
+    match name {
+        "free" => Some(MarkPlacement::Free),
+        "strict" => Some(MarkPlacement::Strict),
+        _ => None,
+    }
+}
+
+/// The split-vowel tone target named on the command line, or `None` for an unknown name (016).
+fn parse_split_tone(name: &str) -> Option<SplitToneTarget> {
+    match name {
+        "first" => Some(SplitToneTarget::FirstGroup),
+        "last" => Some(SplitToneTarget::LastGroup),
+        "plain" => Some(SplitToneTarget::PlainLetter),
         _ => None,
     }
 }

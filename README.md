@@ -81,6 +81,12 @@ Việc này dựa vào quy tắc chính tả tiếng Việt chứ không dùng t
 đúng chính tả tiếng Việt thì vẫn thành tiếng Việt (`mix` → `mĩ`). Chạy bản dòng lệnh với
 `--no-restore` để thấy riêng quy tắc Telex (`text` → `tẽt`).
 
+**Thêm tuỳ chọn** (cũng có trong cửa sổ Settings trên macOS): có thể tắt khôi phục;
+`--placement strict` chỉ cho phím dấu sửa chữ ngay trước nó (`dduongw` giữ nguyên `dduongw`;
+mặc định đặt dấu tự do cho `đương`); và khi tắt khôi phục, `--split-tone last` hoặc `plain`
+quyết định dấu thanh nằm ở đâu khi nguyên âm của từ bị phụ âm tách ra (`minus` → `minú` hoặc
+`minus`; mặc định nhóm đầu cho `mínu`).
+
 **Đổi ý?** Nhấn lại đúng phím đó để huỷ dấu và gõ ra chữ cái. Sau khi huỷ, từ được giữ đúng như
 bạn thấy:
 

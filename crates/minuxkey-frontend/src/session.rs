@@ -105,7 +105,7 @@ impl Session {
     fn edit(&mut self, key: char, config: Config) -> Response {
         // Feature 010 (research R3): new settings take effect only between words, so a word
         // in progress always finishes the way it started. `Config` is `Copy`, so comparing and
-        // storing it copies two small enums and a `bool`, no allocation.
+        // storing it copies four small enums and a `bool`, no allocation.
         if config != self.config && self.engine.preedit().is_empty() {
             self.engine = Engine::with_config(config);
             self.config = config;
@@ -138,11 +138,7 @@ mod tests {
     use minuxkey_core::{Config, InputMethod, ToneStyle};
 
     /// The 005 behavior: Telex, new style, restore on.
-    const TELEX: Config = Config {
-        restore: true,
-        method: InputMethod::Telex,
-        tone_style: ToneStyle::New,
-    };
+    const TELEX: Config = Config::DEFAULT;
     const TELEX_OLD: Config = Config {
         tone_style: ToneStyle::Old,
         ..TELEX

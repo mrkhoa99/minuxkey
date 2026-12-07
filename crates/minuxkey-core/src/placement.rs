@@ -25,13 +25,41 @@ pub enum ToneStyle {
     Old,
 }
 
+/// Where the tone goes when a word's vowels are split by consonants (feature 016).
+///
+/// No Vietnamese syllable has two groups of vowels, so this only matters for other words, and
+/// only with restore off: with restore on such a word goes back to its typed keys as soon as its
+/// vowels split.
+///
+/// ```
+/// use minuxkey_core::{Config, SplitToneTarget, transform_text_with};
+///
+/// let off = Config { restore: false, ..Config::DEFAULT };
+/// let last = Config { split_tone: SplitToneTarget::LastGroup, ..off };
+/// let plain = Config { split_tone: SplitToneTarget::PlainLetter, ..off };
+/// assert_eq!(transform_text_with("minus", off), "mínu");
+/// assert_eq!(transform_text_with("minus", last), "minú");
+/// assert_eq!(transform_text_with("minus", plain), "minus");
+/// ```
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum SplitToneTarget {
+    /// The first group of vowels, the default (feature 002, FR-008a): `minus` → `mínu`.
+    #[default]
+    FirstGroup,
+    /// The last group of vowels: `minus` → `minú`.
+    LastGroup,
+    /// No tone: every tone key of the word is a plain letter (or digit) where it was typed:
+    /// `minus` → `minus`.
+    PlainLetter,
+}
+
 /// The letters that can carry the tone: the word's first run of consecutive vowels.
 ///
 /// Returns `None` if the word has no vowel. Rule 1 lives here: in `qu…` and `gi…` the
 /// `u`/`i` belongs to the consonant, unless it is the only vowel (`gì`).
 ///
-/// **Single choke point** for the future "which vowel group" setting (roadmap 016,
-/// clarification Q2): only this function decides that the *first* group is used.
+/// Letter marks (007), spelling and `has_vowel` always use this first group. Only where the
+/// *tone* shows can use another group: see [`vowel_group`] (feature 016).
 pub(crate) fn first_vowel_group(letters: &[Letter]) -> Option<Range<usize>> {
     // `?` on an `Option`: if there is no vowel, return `None` from the function right here.
     let mut start = letters.iter().position(|letter| letter.is_vowel())?;
@@ -52,17 +80,65 @@ pub(crate) fn first_vowel_group(letters: &[Letter]) -> Option<Range<usize>> {
     Some(start..end)
 }
 
+/// The word's last run of consecutive vowels, or `None` if it has no vowel. When the word has
+/// one group (every Vietnamese word), this is [`first_vowel_group`], `qu`/`gi` rule included.
+fn last_vowel_group(letters: &[Letter]) -> Option<Range<usize>> {
+    let first = first_vowel_group(letters)?;
+    // `rposition` searches from the end: the last vowel, then the last non-vowel before it.
+    let end = letters.iter().rposition(|letter| letter.is_vowel())? + 1;
+    let start = letters[..end]
+        .iter()
+        .rposition(|letter| !letter.is_vowel())
+        .map_or(0, |index| index + 1);
+    // The last run starts inside the first group: it *is* the first group.
+    if start < first.end {
+        Some(first)
+    } else {
+        Some(start..end)
+    }
+}
+
+/// The group of vowels that shows the tone for `target` (feature 016, research R4).
+///
+/// `PlainLetter` uses the first group: once such a word's vowels split, the engine turns its tone
+/// keys back into letters (`Engine::split_plain_letters`), so there is no tone left to place.
+pub(crate) fn vowel_group(letters: &[Letter], target: SplitToneTarget) -> Option<Range<usize>> {
+    match target {
+        SplitToneTarget::LastGroup => last_vowel_group(letters),
+        SplitToneTarget::FirstGroup | SplitToneTarget::PlainLetter => first_vowel_group(letters),
+    }
+}
+
+/// Whether the word's vowels form more than one group (`minu`, `hotel`): never true of a
+/// Vietnamese syllable (feature 016).
+pub(crate) fn has_split_vowels(letters: &[Letter]) -> bool {
+    first_vowel_group(letters) != last_vowel_group(letters)
+}
+
 /// Index of the letter that shows the word's tone, or `None` if the word has no vowel
-/// (then a tone key is typed as a plain letter, FR-007).
-pub(crate) fn tone_position(letters: &[Letter], style: ToneStyle) -> Option<usize> {
-    let group = first_vowel_group(letters)?;
+/// (then a tone key is typed as a plain letter, FR-007). `target` picks the group when the
+/// vowels are split (016).
+// Only the unit tests below call it: the engine chooses the group itself (`Engine::tone_index`).
+#[cfg(test)]
+pub(crate) fn tone_position(
+    letters: &[Letter],
+    style: ToneStyle,
+    target: SplitToneTarget,
+) -> Option<usize> {
+    let group = vowel_group(letters, target)?;
+    Some(tone_position_in(letters, group, style))
+}
+
+/// Index of the letter of `group` that shows the tone, by rules 2–6 (002, 009). The rules look
+/// at the whole word (`letters`), for instance to see whether a final consonant follows.
+pub(crate) fn tone_position_in(letters: &[Letter], group: Range<usize>, style: ToneStyle) -> usize {
     // `Range` is not `Copy`, so we clone it to slice with it and still use it afterwards.
     let vowels = &letters[group.clone()];
 
     // Rule 2: a marked vowel takes the tone; with several (`ươ`), the last one (`ơ`).
     // `rposition` searches from the end and returns the index within `vowels`.
     if let Some(offset) = vowels.iter().rposition(|letter| letter.has_vowel_mark()) {
-        return Some(group.start + offset);
+        return group.start + offset;
     }
 
     let has_final_consonant = group.end < letters.len();
@@ -85,7 +161,7 @@ pub(crate) fn tone_position(letters: &[Letter], style: ToneStyle) -> Option<usiz
         [_, _] => 0,
         _ => 1,
     };
-    Some(group.start + offset)
+    group.start + offset
 }
 
 /// Feature 007: `u` + horned `o` shows `uơ` when nothing follows the `o` (`thuở`, `huơ`) and
@@ -136,7 +212,7 @@ mod tests {
     }
 
     fn pos(keys: &str) -> Option<usize> {
-        tone_position(&word(keys), ToneStyle::New)
+        tone_position(&word(keys), ToneStyle::New, SplitToneTarget::FirstGroup)
     }
 
     // ---- Feature 009: old style ----
@@ -145,12 +221,12 @@ mod tests {
     fn old_style_puts_the_tone_on_the_first_vowel_of_open_pairs() {
         for (keys, new, old) in [("hoa", 2, 1), ("hoe", 2, 1), ("thuy", 3, 2), ("uy", 1, 0)] {
             assert_eq!(
-                tone_position(&word(keys), ToneStyle::New),
+                tone_position(&word(keys), ToneStyle::New, SplitToneTarget::FirstGroup),
                 Some(new),
                 "{keys}"
             );
             assert_eq!(
-                tone_position(&word(keys), ToneStyle::Old),
+                tone_position(&word(keys), ToneStyle::Old, SplitToneTarget::FirstGroup),
                 Some(old),
                 "{keys}"
             );
@@ -163,8 +239,8 @@ mod tests {
             "hoan", "toan", "huyt", "ngoai", "xoay", "khuyu", "qua", "tieeng", "nguowi",
         ] {
             assert_eq!(
-                tone_position(&word(keys), ToneStyle::Old),
-                tone_position(&word(keys), ToneStyle::New),
+                tone_position(&word(keys), ToneStyle::Old, SplitToneTarget::FirstGroup),
+                tone_position(&word(keys), ToneStyle::New, SplitToneTarget::FirstGroup),
                 "{keys}"
             );
         }
@@ -281,5 +357,49 @@ mod tests {
         assert!(pos("aeiouy").is_some());
         assert!(pos("q").is_none());
         assert!(pos("qu").is_some()); // `u` is the only vowel, so it stays a vowel
+    }
+
+    // ---- Feature 016: which group shows the tone ----
+
+    #[test]
+    fn last_group_is_the_last_run_of_vowels() {
+        let group = |keys, target| vowel_group(&word(keys), target);
+        assert_eq!(group("minu", SplitToneTarget::FirstGroup), Some(1..2));
+        assert_eq!(group("minu", SplitToneTarget::LastGroup), Some(3..4));
+        assert_eq!(group("hotel", SplitToneTarget::LastGroup), Some(3..4));
+        assert_eq!(group("hetoa", SplitToneTarget::LastGroup), Some(3..5));
+        assert_eq!(group("bnt", SplitToneTarget::LastGroup), None);
+    }
+
+    #[test]
+    fn one_group_is_the_same_for_every_target() {
+        // Including the `qu`/`gi` rule, which only the first group can have.
+        for keys in [
+            "qua", "quooc", "gia", "gi", "nguowi", "tieeng", "ba", "khuyu",
+        ] {
+            let first = vowel_group(&word(keys), SplitToneTarget::FirstGroup);
+            for target in [SplitToneTarget::LastGroup, SplitToneTarget::PlainLetter] {
+                assert_eq!(vowel_group(&word(keys), target), first, "{keys} {target:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn split_vowels() {
+        for keys in ["minu", "hotel", "bani", "minus"] {
+            assert!(has_split_vowels(&word(keys)), "{keys}");
+        }
+        for keys in ["tieeng", "nguowi", "qua", "gi", "khuyu", "nh", ""] {
+            assert!(!has_split_vowels(&word(keys)), "{keys}");
+        }
+    }
+
+    #[test]
+    fn last_group_tone_position_uses_the_usual_rules() {
+        let at = |keys, style| tone_position(&word(keys), style, SplitToneTarget::LastGroup);
+        assert_eq!(at("minu", ToneStyle::New), Some(3)); // minú
+        assert_eq!(at("hetoa", ToneStyle::New), Some(4)); // hetoá
+        assert_eq!(at("hetoa", ToneStyle::Old), Some(3)); // hetóa
+        assert_eq!(at("hoa", ToneStyle::New), Some(2)); // one group: hoà as always
     }
 }

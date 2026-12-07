@@ -39,6 +39,9 @@
 //! assert_eq!(transform_text_with("hoaf hoanf", old), "hòa hoàn");
 //! ```
 //!
+//! Feature 016 adds two more: strict mark placement ([`MarkPlacement`]) and where the tone goes
+//! when a word's vowels are split ([`SplitToneTarget`]). The defaults keep the behavior above.
+//!
 //! ## Privacy
 //!
 //! This crate performs no I/O, keeps no history beyond the current word, and never logs
@@ -60,5 +63,6 @@ mod tone;
 mod vni;
 
 pub use engine::{BACKSPACE, Config, Engine, KeyOutcome, transform_text, transform_text_with};
+pub use marks::MarkPlacement;
 pub use method::InputMethod;
-pub use placement::ToneStyle;
+pub use placement::{SplitToneTarget, ToneStyle};
