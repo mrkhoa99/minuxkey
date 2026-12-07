@@ -20,6 +20,7 @@ and the Rust concepts encountered.
 | 011 | [Homebrew cask](011-homebrew-cask.md) | specify → plan → tasks → implement → released in v0.1.0 |
 | 012 | [Windows input method](012-windows-input-method.md) | specify → plan → tasks (split: installer → 013) → implement |
 | 013 | [Windows installer and release](013-windows-installer.md) | specify → plan → tasks → implement → device test → v0.2.0 |
+| 014 | [Linux input method (IBus)](014-linux-input-method.md) | specify → plan → tasks → implement (+ CI test through a real ibus-daemon) |
 
 ## Roadmap decisions
 
@@ -30,6 +31,7 @@ and the Rust concepts encountered.
 | 2026-12-02 | After 009: **macOS release first** (010: Settings window + signed, notarized installer + GitHub release, one item), then Windows (011), Linux (012); remaining settings become 013 (renumbered on the next row) | A real release for Mac users before starting another platform |
 | 2026-12-02 | During the 010 follow-ups: **011 Homebrew cask** (own tap `mrkhoa99/homebrew-tap`, updated by the release workflow); Windows → 012, Linux → 013, settings → 014. Not the Mac App Store | Easier install and updates for Mac users who use Homebrew; an input method can't live in the App Store's sandbox |
 | 2026-12-03 | Planning 012 (Windows) came to ~19 tasks, over the constitution's ~15: **012 Windows input method** (typing, Ctrl+Shift, Telex/VNI and tone style, developer install) and **013 Windows installer and release**; Linux → 014, settings → 015 | Small features first: each half ends with something runnable (typing in Notepad; an installer on a release) |
+| 2026-12-05 | Linux split like Windows: **014 Linux input method** (IBus, typing, Ctrl+Shift, Telex/VNI and tone style, developer install) and **015 Linux package and release**; settings → 016. IBus rather than Fcitx5 first | IBus is the default on GNOME (Ubuntu, Fedora), the shortest path to typing in gedit; small features first |
 
 Lesson: running `/speckit-specify` is cheap, and a spec you don't build yet isn't wasted. Writing
 down what CI would need made it clear it protects the code but doesn't make the product usable.

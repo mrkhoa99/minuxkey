@@ -17,8 +17,8 @@ A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**,
 ## Try it
 
 Telex typing (letter marks, tones, Backspace & cancel, English words restored) works as a
-command-line demo, VNI too (`--method vni`), and on macOS and Windows as a real input method (see
-"Use it on macOS" and "Use it on Windows" below).
+command-line demo, VNI too (`--method vni`), and on macOS, Windows and Linux as a real input
+method (see "Use it on macOS", "Use it on Windows" and "Use it on Linux" below).
 
 ```bash
 # 1. Install Rust (once): https://rustup.rs
@@ -117,6 +117,9 @@ stops with "there is already an Input Method"; add `--force` to let Homebrew tak
 settings are kept).
 
 **Use**: type Telex (or VNI) in any app. The word you're typing is underlined until it's finished.
+Search boxes and suggestion lists (Chrome's address bar, for example) may update only when the
+word ends, because the underlined word isn't in the field yet; typing without the underline is
+roadmap 017.
 Press and release **⌃⇧** (Control+Shift, no other key), or choose "Turn Vietnamese Off" in the
 VI/EN icon's menu, to switch to English (icon **EN**) and back. **Settings…** in the same menu
 chooses the input method (Telex or VNI) and the tone style (new `hoà` or old `hòa`); changes
@@ -156,7 +159,8 @@ MinuxKey also runs as a Windows input method (Windows 10 and 11; x64 and Arm64 P
 3. Pick **MinuxKey** in the taskbar's input indicator (or Win+Space) and type Telex.
 
 **Use**:
-- **Typing**: the word you're typing is underlined until it's finished, as on macOS.
+- **Typing**: the word you're typing is underlined until it's finished, as on macOS (search boxes
+  may update only when the word ends; roadmap 017).
 - **On/off**: press and release **Ctrl+Shift** (no other key), or left-click the **VI**/**EN**
   icon in the taskbar, to switch between Vietnamese and English.
 - **Settings**: right-click the icon to choose **Telex** or **VNI** and the tone style (new `hoà`
@@ -173,6 +177,27 @@ connects to the network. Windows turns input methods off in password fields.
 
 **Developers**: to build and install from source instead, see
 [CONTRIBUTING.md](CONTRIBUTING.md#windows-develop-and-build-the-installer).
+
+## Use it on Linux
+
+MinuxKey also runs as an **IBus** input method on Linux (X11 and Wayland; x86_64 and ARM64),
+with the same engine as macOS and Windows. GNOME (Ubuntu, Fedora) is the tested desktop. A
+package comes later (roadmap 015); for now, install from source:
+
+```sh
+git clone https://github.com/mrkhoa99/minuxkey && cd minuxkey
+scripts/linux/dev-install.sh      # needs Rust (https://rustup.rs) and IBus; asks for sudo
+```
+
+Then **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, and pick it with
+Super+Space. **Ctrl+Shift** switches between **VI** and **EN** (shown in the top bar); the
+indicator's menu has Telex/VNI and the tone style. Uninstall with
+`scripts/linux/dev-install.sh --uninstall`.
+
+As on macOS and Windows, the word you're typing is underlined until it ends, and search boxes
+may update only then (roadmap 017).
+
+Details, privacy and known differences: [docs/linux/README.md](docs/linux/README.md).
 
 ## Goals
 

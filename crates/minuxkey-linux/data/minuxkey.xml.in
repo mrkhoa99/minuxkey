@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IBus component file for MinuxKey (specs/014-linux-input-method/contracts/dev-install.md).
+     scripts/linux/dev-install.sh fills in @EXEC@ and @VERSION@ and installs it as
+     /usr/share/ibus/component/minuxkey.xml. -->
+<component>
+  <name>org.freedesktop.IBus.MinuxKey</name>
+  <description>MinuxKey Vietnamese input method</description>
+  <exec>@EXEC@ --ibus</exec>
+  <version>@VERSION@</version>
+  <author>Khoa Dinh Truong</author>
+  <license>MIT OR Apache-2.0</license>
+  <homepage>https://github.com/mrkhoa99/minuxkey</homepage>
+  <textdomain>minuxkey</textdomain>
+  <engines>
+    <engine>
+      <name>minuxkey</name>
+      <language>vi</language>
+      <license>MIT OR Apache-2.0</license>
+      <author>Khoa Dinh Truong</author>
+      <layout>us</layout>
+      <longname>MinuxKey</longname>
+      <description>Vietnamese: Telex and VNI</description>
+      <rank>0</rank>
+      <symbol>VI</symbol>
+    </engine>
+  </engines>
+</component>
