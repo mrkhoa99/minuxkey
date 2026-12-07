@@ -5,7 +5,7 @@ ARM64 (spec [014](../../specs/014-linux-input-method/spec.md)). It types through
 macOS and Windows. Tested on Ubuntu 26.04 (GNOME, Wayland); the automated test also runs against
 the IBus of Ubuntu 22.04 and 24.04. Other desktops that use IBus should work too.
 
-A package (`.deb`, Flatpak) comes with roadmap item 015. Until then, install from source.
+A `.deb` package (Ubuntu, Debian, Mint) comes with roadmap item 015. Until then, install from source.
 
 ## Install from source
 
