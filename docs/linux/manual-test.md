@@ -73,6 +73,7 @@ Apps:
 |---|---|---|---|
 | 27 | Firefox, a password field (e.g. a login page): `aas` | `aas`, nothing underlined | |
 | 28 | `ibus restart` while MinuxKey is selected | typing works again after a few seconds | |
+| 35 | Lock (Super+L), unlock, type `vieetj␣`; then let the screen blank and lock by itself (Settings → Power → Screen Blank: 1 minute), unlock, type again | `việt ` both times; the VI menu still has Telex/VNI and About | |
 | 29 | `grep -r . ~/.config/minuxkey/` | only `enabled`, `method`, `tone_style` | |
 | 30 | `journalctl --user -b \| grep minuxkey` after typing | no typed text | |
 

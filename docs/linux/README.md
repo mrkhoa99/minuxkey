@@ -84,6 +84,11 @@ every key through unchanged.
   it.
 - **Nothing happens when typing**: make sure IBus is the input method framework (`im-config` on
   Ubuntu, "IBus"), and that MinuxKey is selected (top bar shows VI or EN).
+- **Typing stops working** (the VI menu has no Telex/VNI or About items): seen once in the
+  device test after the VM showed its login screen; not reproduced yet. Before fixing it, run
+  `pgrep -af minuxkey; ibus engine` and `journalctl --user -b | grep -iE "minuxkey|ibus" | tail`
+  and report the output (it never contains typed text). Then switch to another input source and
+  back, or run `ibus restart`.
 - **Errors**: MinuxKey writes short error lines (never typed text) to stderr, which IBus passes to
   the session log: `journalctl --user -b | grep minuxkey`.
 

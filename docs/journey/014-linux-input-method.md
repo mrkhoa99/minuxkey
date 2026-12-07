@@ -114,6 +114,12 @@ With v0.2.0 out (macOS and Windows), Linux was next. Two choices first:
   because correcting letters already sent to an app can lose or double them where MinuxKey can't
   read the app's text (terminals, some browser fields).
 
+- **Typing stopped once** after the VM showed its login screen: the VI menu lost MinuxKey's own
+  items. Switching input sources away and back fixed it; locking with Super+L and unlocking
+  didn't bring it back, and a container replay of an engine switch didn't either. It is kept
+  open as manual-test row 35 and a troubleshooting note that asks for `pgrep`/`journalctl`
+  output.
+
 ## Status
 
 Built. CI builds and tests it on x86_64 and ARM64 and types into it through a real ibus-daemon.
