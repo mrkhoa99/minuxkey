@@ -95,6 +95,19 @@ With v0.2.0 out (macOS and Windows), Linux was next. Two choices first:
 - **`collect::<Result<Vec<_>, _>>()`**. Turning a list of `Result`s into one `Result` holding a
   list: the first error stops it. Used to build the menu, where any item could fail to encode.
 
+## Device test (Ubuntu 24.04, VMware Fusion on Apple Silicon, 2026-12-07)
+
+- Installing, adding MinuxKey, the VI indicator, the menu and typing in Text Editor worked the
+  first time.
+- **About showed nothing.** The plan (R8) put the About text in the menu item's tooltip, to avoid
+  a window toolkit, but GNOME Shell's input menu shows no tooltips. Choosing About now sends a
+  desktop notification: a D-Bus call to `org.freedesktop.Notifications` on the session bus,
+  made with the same `zbus`. The container test now plays the notification service too, and
+  checks that About sends exactly one notification with the right text.
+  - Rust: `thread::Builder::new().spawn(|| …)` runs the call on a short-lived thread, so a slow
+    notification service never holds up a key press. The closure takes no data from the engine,
+    so it needs no `move`.
+
 ## Status
 
 Built. CI builds and tests it on x86_64 and ARM64 and types into it through a real ibus-daemon.

@@ -75,6 +75,8 @@ pub enum Change {
     Toggle,
     /// New input method or tone style.
     Settings(Settings),
+    /// Show the About text (as a desktop notification: GNOME's menu shows no tooltips).
+    About,
 }
 
 /// The `InputMode` item: `VI` or `EN` in the top bar; choosing it switches.
@@ -141,6 +143,7 @@ pub fn activate(key: &str, state: u32, settings: Settings) -> Option<Change> {
     let checked = state == STATE_CHECKED;
     let new = match key {
         INPUT_MODE => return Some(Change::Toggle),
+        ABOUT => return Some(Change::About),
         "method.telex" if checked => Settings {
             method: InputMethod::Telex,
             ..settings
@@ -274,10 +277,10 @@ mod tests {
                     ..VNI_OLD
                 })),
             ),
-            // The item being unchecked, the current choice again, About, unknown keys.
+            ("about", 0, TELEX_NEW, Some(Change::About)),
+            // The item being unchecked, the current choice again, unknown keys.
             ("method.telex", 0, VNI_OLD, None),
             ("method.telex", STATE_CHECKED, TELEX_NEW, None),
-            ("about", 0, TELEX_NEW, None),
             ("sep.1", 0, TELEX_NEW, None),
             ("nonsense", STATE_CHECKED, TELEX_NEW, None),
         ];

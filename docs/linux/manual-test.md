@@ -64,7 +64,7 @@ Apps:
 | 23 | Menu → Old style; Telex `hoaf␣` / VNI `hoa2␣` | `hòa ` | |
 | 24 | Choose VNI while `vieetj` is in progress, then `␣` | `việt ` (the word finishes as Telex) | |
 | 25 | Log out and back in | VNI and old style still chosen | |
-| 26 | Menu → *MinuxKey 0.x.y* (About) | nothing happens; its tooltip shows the About text | |
+| 26 | Menu → *MinuxKey 0.x.y* (About) | a notification shows the version, author, license and project link; nothing is typed | |
 
 ## Privacy and robustness
 

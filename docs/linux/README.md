@@ -40,6 +40,8 @@ Running the script again installs the new build; settings are kept.
   menu.
 - **Settings**: the indicator's menu has **Telex** / **VNI** and **New style (hoà)** /
   **Old style (hòa)**. They apply from the next word, in every app, and are remembered.
+- **About**: the last menu item, *MinuxKey 0.x.y*, shows the version, author, license and
+  project link in a notification.
 
 Settings live in `~/.config/minuxkey/settings` (three lines: `enabled`, `method`, `tone_style`).
 Delete the file to go back to the defaults.
@@ -56,7 +58,8 @@ Then remove MinuxKey from Settings → Keyboard if it is still listed.
 ## Privacy
 
 MinuxKey never logs, stores or sends what you type and never connects to the network. It talks
-only to IBus, over a local socket. In fields that apps mark as password or PIN, MinuxKey passes
+only to IBus, over a local socket, and to the desktop's notification service when you choose
+About. In fields that apps mark as password or PIN, MinuxKey passes
 every key through unchanged.
 
 ## Known differences from macOS and Windows

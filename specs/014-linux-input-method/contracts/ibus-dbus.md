@@ -68,6 +68,17 @@ Never emitted: `ForwardKeyEvent`, lookup-table and auxiliary-text signals.
 |---|---|
 | `Destroy` `()` | commit nothing, drop the engine's state, remove the object |
 
+## About notification (session bus)
+
+Choosing the menu's About item calls, on the user's session bus:
+
+| Destination | Path | Method | Arguments |
+|---|---|---|---|
+| `org.freedesktop.Notifications` | `/org/freedesktop/Notifications` | `Notify` `(susssasa{sv}i)` | `"MinuxKey"`, `0`, `"input-keyboard"`, `about::title()`, `about::details()`, `[]`, `{}`, `-1` |
+
+This is MinuxKey's only call outside IBus's bus. It carries no typed text. If it fails, one line
+goes to stderr.
+
 ## Values
 
 | Name | Value |

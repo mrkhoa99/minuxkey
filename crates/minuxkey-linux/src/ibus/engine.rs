@@ -24,7 +24,7 @@ use zbus::object_server::SignalEmitter;
 use zbus::zvariant::{OwnedObjectPath, Value};
 use zbus::{Connection, interface};
 
-use super::wire;
+use super::{notify, wire};
 use crate::keymap;
 use crate::props::{self, Change, Prop};
 use crate::settings_store::Stored;
@@ -309,6 +309,7 @@ impl Engine {
         match props::activate(name, state, current) {
             Some(Change::Toggle) => self.toggle_mode(&emitter).await,
             Some(Change::Settings(settings)) => self.change_settings(&emitter, settings).await,
+            Some(Change::About) => notify::show_about(),
             None => {}
         }
     }

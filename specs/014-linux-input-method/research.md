@@ -139,7 +139,10 @@ every OS); only reading the env and files happens in `main`.
   `tone.new` / `tone.old`, a separator, NORMAL `about`. Flat rather than sub-menus: fewer
   clicks and simpler to test.
 - **About** has no window on Linux (no GUI toolkit dependency): its menu label shows
-  `about::title()` and its tooltip `about::details()`; activating it does nothing.
+  `about::title()`, and activating it shows `about::details()` as a desktop notification
+  (`org.freedesktop.Notifications.Notify` on the session bus, sent with `zbus` from a short-lived
+  thread). *Changed in the device test (2026-12-07):* the first design put the text in the item's
+  tooltip, but GNOME Shell's input menu shows no tooltips, so the text was never visible.
 - Sent with `RegisterProperties` on `FocusIn` and `Enable` (the indicator belongs to the focused
   engine), and `UpdateProperty` for each changed property after a toggle or a menu choice.
 

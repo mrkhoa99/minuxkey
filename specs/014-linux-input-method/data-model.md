@@ -73,7 +73,7 @@ Engine {
 |---|---|
 | `FocusIn`, `Enable` | `RegisterProperties(menu)` |
 | `FocusOut`, `Reset`, `Disable` | IBus already committed the shown word (COMMIT mode, research R6): `session.cancel()`, `toggle.cancel()`, `preedit_shown = false`; nothing sent |
-| `PropertyActivate(key, state)` | `props::activate` → change → commit word, update `Shared`, save, `UpdateProperty` for changed items |
+| `PropertyActivate(key, state)` | `props::activate` → change → commit word, update `Shared`, save, `UpdateProperty` for changed items; About → notification |
 | `ContentType` (write) | store `purpose`; if password/PIN, commit the word |
 | `SetCapabilities`, `SetCursorLocation`, `SetSurroundingText`, `PageUp`, `PageDown`, `CursorUp`, `CursorDown`, `CandidateClicked`, `PropertyShow`, `PropertyHide`, `FocusInId`, `FocusOutId` | accepted and ignored (so the daemon gets no "unknown method" errors) |
 | `Destroy` (`org.freedesktop.IBus.Service`) | remove this engine object |
@@ -90,14 +90,15 @@ Engine {
 | `tone.new` | RADIO | "New style (hoà)" | CHECKED if new | |
 | `tone.old` | RADIO | "Old style (hòa)" | CHECKED if old | |
 | `sep.3` | SEPARATOR | | | |
-| `about` | NORMAL | `about::title()` | — | tooltip `about::details()` |
+| `about` | NORMAL | `about::title()` | — | — (activating it shows `about::details()` as a notification) |
 
 `props::activate(key, state, current) -> Option<Change>`:
 
 - `InputMode` → `Change::Toggle`;
 - `method.*` / `tone.*` with state CHECKED → `Change::Settings(new)`, or `None` if unchanged;
-- a RADIO item with state UNCHECKED (GNOME also reports the one being unchecked), `about`, or
-  an unknown key → `None`.
+- `about` → `Change::About` (the engine shows the About notification);
+- a RADIO item with state UNCHECKED (GNOME also reports the one being unchecked), or an unknown
+  key → `None`.
 
 ## Bus address (`bus_address` module, pure)
 

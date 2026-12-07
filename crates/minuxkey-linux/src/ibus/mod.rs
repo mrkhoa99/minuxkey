@@ -7,6 +7,7 @@
 // the helper methods zbus's macro generates, which can't carry doc comments.)
 mod engine;
 mod factory;
+mod notify;
 mod wire;
 mod writer;
 

@@ -13,7 +13,7 @@ import time
 import gi
 
 gi.require_version("IBus", "1.0")
-from gi.repository import GLib, IBus  # noqa: E402
+from gi.repository import Gio, GLib, IBus  # noqa: E402
 
 RELEASE = IBus.ModifierType.RELEASE_MASK
 CTRL = IBus.ModifierType.CONTROL_MASK
@@ -23,6 +23,7 @@ CONTROL_L, SHIFT_L = 0xFFE3, 0xFFE1
 
 commits = []
 mode_symbols = []
+notifications = []
 failures = []
 
 
@@ -49,6 +50,32 @@ def on_prop(_ic, prop):
     if prop.get_key() == "InputMode":
         mode_symbols.append(prop.get_symbol().get_text())
 
+
+# Stands in for the desktop's notification service (GNOME Shell), on the private session bus:
+# records what MinuxKey's About item shows.
+NOTIFICATIONS_XML = """<node><interface name="org.freedesktop.Notifications">
+<method name="Notify"><arg type="s"/><arg type="u"/><arg type="s"/><arg type="s"/>
+<arg type="s"/><arg type="as"/><arg type="a{sv}"/><arg type="i"/>
+<arg type="u" direction="out"/></method></interface></node>"""
+
+
+def on_notify(_conn, _sender, _path, _iface, _method, params, invocation):
+    _app, _id, _icon, summary, body = params.unpack()[:5]
+    notifications.append((summary, body))
+    invocation.return_value(GLib.Variant("(u)", (len(notifications),)))
+
+
+session = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+session.register_object(
+    "/org/freedesktop/Notifications",
+    Gio.DBusNodeInfo.new_for_xml(NOTIFICATIONS_XML).interfaces[0],
+    on_notify,
+    None,
+    None,
+)
+Gio.bus_own_name_on_connection(
+    session, "org.freedesktop.Notifications", Gio.BusNameOwnerFlags.NONE, None, None
+)
 
 IBus.init()
 bus = IBus.Bus()
@@ -153,6 +180,20 @@ def focus_out():
     ic.focus_out()
     pump(0.2)
     ic.focus_in()
+
+
+def about():
+    ic.property_activate("about", IBus.PropState.UNCHECKED)
+    pump(1.0)
+
+
+check("about: no text typed", [], about)
+if len(notifications) == 1 and notifications[0][0].startswith("MinuxKey ") and (
+    "github.com/mrkhoa99/minuxkey" in notifications[0][1]
+):
+    print("ok   about shows a notification")
+else:
+    failures.append(f"about: expected one MinuxKey notification, got {notifications}")
 
 
 check("focus out commits the word once", ["việt"], focus_out)
