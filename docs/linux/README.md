@@ -2,8 +2,8 @@
 
 MinuxKey runs as an **IBus** input method on Linux, in X11 and Wayland sessions, on x86_64 and
 ARM64 (spec [014](../../specs/014-linux-input-method/spec.md)). It types through the same engine as
-macOS and Windows. GNOME (Ubuntu, Fedora) is the tested desktop; other desktops that use IBus
-should work too.
+macOS and Windows. Tested on Ubuntu 26.04 (GNOME, Wayland); the automated test also runs against
+the IBus of Ubuntu 22.04 and 24.04. Other desktops that use IBus should work too.
 
 A package (`.deb`, Flatpak) comes with roadmap item 015. Until then, install from source.
 

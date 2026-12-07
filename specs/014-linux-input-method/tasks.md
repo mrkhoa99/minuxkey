@@ -239,7 +239,12 @@ results (T014).
   - `docs/journey/014-linux-input-method.md`: commands run, decisions (IBus, zbus 5, CLEAR
     preedit, settings file), and the Rust concepts listed above.
 
-- [ ] T014 Device test on Ubuntu 24.04 (maintainer runs; agent records results).
+- [X] T014 Device test on Ubuntu 24.04 (maintainer runs; agent records results).
+  - *Done 2026-12-07 on Ubuntu 26.04 (GNOME, Wayland) in VMware Fusion on an Apple Silicon Mac;
+    results in `docs/linux/manual-test.md` "Results". X11 not tested: Ubuntu 26.04 has no X11
+    session. Fixed on the way: About (notification), logging (journal). Open: row 35 (typing
+    stopped once after an idle lock; trace added). R3 `Destroy` seen in the trace; R6 order
+    seen in Text Editor.*
   - Quickstart Q1–Q12 in a Wayland and an X11 session; fill in `docs/linux/manual-test.md`.
   - Settle the research **verify** items: bus name request (R3), `Destroy` (R3), commit before a
     passed-through key (R6). Fix anything found; record outcomes in research.md and the journey.

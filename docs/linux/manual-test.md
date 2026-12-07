@@ -8,12 +8,13 @@ Run it after every change to `crates/minuxkey-linux/src/ibus/`.
 
 ## Setup
 
-1. Ubuntu 24.04 LTS (GNOME), a VM is fine. Install with `scripts/linux/dev-install.sh`
+1. Ubuntu 24.04 or 26.04 LTS (GNOME), a VM is fine. Install with `scripts/linux/dev-install.sh`
    ([README](README.md)).
 2. **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**, then pick it with
    Super+Space. The top bar shows **VI**.
 3. Run each row in a **Wayland** session (Ubuntu's default) and, where marked, in an **X11**
-   session ("Ubuntu on Xorg", chosen with the gear on the login screen).
+   session ("Ubuntu on Xorg", chosen with the gear on the login screen). Ubuntu 26.04 has no X11
+   session; test X11 on 24.04.
 
 `Ctrl+Shift` = press and release Control and Shift together, with no other key.
 `␣` = Space, `⌫` = Backspace, `⏎` = Enter. "Expect" is the text in the field afterwards.
@@ -93,4 +94,4 @@ Repeat rows 1, 8–11, 16–17 and 27 in an X11 session.
 
 | Date | System | Machine | Rows passed | Notes |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-07 | Ubuntu 26.04, GNOME, Wayland | VMware Fusion VM, Apple Silicon Mac (ARM64) | 1, 9, 16, 17 (Text Editor); 26, 31, 32, 34; 35 with Super+L | **26** failed first (About showed nothing), fixed. **34**: search updates when the word ends, as expected. **35**: typing stopped once after the screen blanked and locked by itself (switching input sources fixed it); not reproduced in three more idle locks; trace on. Not run yet: other apps (Firefox, Terminal, Qt, VS Code) and rows 2–8, 10–15, 18–25, 27–30, 33. X11: not available on 26.04. |

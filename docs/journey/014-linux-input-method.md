@@ -95,7 +95,11 @@ With v0.2.0 out (macOS and Windows), Linux was next. Two choices first:
 - **`collect::<Result<Vec<_>, _>>()`**. Turning a list of `Result`s into one `Result` holding a
   list: the first error stops it. Used to build the menu, where any item could fail to encode.
 
-## Device test (Ubuntu 24.04, VMware Fusion on Apple Silicon, 2026-12-07)
+## Device test (Ubuntu 26.04, VMware Fusion on Apple Silicon, 2026-12-07)
+
+The maintainer first had Ubuntu 22.04; the container test passed there too (IBus 1.5.26), but the
+device test ran on a new Ubuntu 26.04 VM. 26.04 has no X11 session, so X11 is untested.
+
 
 - Installing, adding MinuxKey, the VI indicator, the menu and typing in Text Editor worked the
   first time.
@@ -129,8 +133,14 @@ With v0.2.0 out (macOS and Windows), Linux was next. Two choices first:
     MinuxKey's hook logs only the file and line, never the panic's message, which could quote
     data.
 
+- **Results**: typing, Ctrl+S right after a word, Ctrl+Shift, the menu, About, install and
+  reinstall passed in Text Editor on Wayland. The trace also showed how GNOME handles the lock
+  screen: for each password box it switches MinuxKey off and IBus creates a fresh engine, and
+  one engine serves every app (IBus moves it between fields and sends each field's type).
+
 ## Status
 
-Built. CI builds and tests it on x86_64 and ARM64 and types into it through a real ibus-daemon.
-Typing in real apps on a desktop: [docs/linux/manual-test.md](../linux/manual-test.md), on the
-maintainer's Ubuntu machine or VM (T014).
+✅ Device-tested on Ubuntu 26.04 (Wayland), 2026-12-07: [results](../linux/manual-test.md#results).
+CI builds and tests it on x86_64 and ARM64 and types into it through a real ibus-daemon. Still
+open: X11 (on a 24.04 machine), other apps (Firefox, Terminal, Qt, VS Code), and the one stop
+after an idle lock (row 35).

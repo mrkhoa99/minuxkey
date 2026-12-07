@@ -114,7 +114,8 @@ every OS); only reading the env and files happens in `main`.
   zbus sends signals emitted inside a method before the method's reply on the same connection,
   so the app gets the text before it handles the key. The smoke test confirms the commit arrives
   (Ctrl+S case); the order as seen by a real app is **verified** on device (gedit, Firefox, a
-  terminal).
+  terminal). *Device test 2026-12-07 (Ubuntu 26.04, Text Editor): `vieet` then Ctrl+S puts
+  `vieet` in the document before the Save dialog. Firefox and a terminal not yet checked.*
 - Apps without preedit support (`SetCapabilities` without `PREEDIT_TEXT`, bit 0): IBus shows the
   preedit in its own popup; typing still works. Documented in the checklist.
 
