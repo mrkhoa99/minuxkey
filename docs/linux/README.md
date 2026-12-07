@@ -108,6 +108,9 @@ every key through unchanged.
 
 ## Troubleshooting
 
+- **A "minuxkey" entry (lowercase) is left in Input Sources after uninstalling**: GNOME keeps the
+  input sources you added even when the input method is gone. Remove it: Settings → Keyboard →
+  ⋮ next to it → Remove.
 - **MinuxKey isn't in Add Input Source**: log out and back in (or `ibus restart`). Check that
   `/usr/share/ibus/component/minuxkey.xml` exists and `ibus list-engine | grep -i minuxkey` shows
   it.

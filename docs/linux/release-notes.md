@@ -20,11 +20,17 @@ Other distributions (Fedora, Arch, …): build from source, see
 ### Install
 
 1. Download the `.deb` for your computer below.
-2. Open it in the software installer (double-click it, or right-click → *Open With Software
-   Install*), or in a terminal, in the folder you downloaded it to:
+2. Open it in the software installer (double-click it, or right-click → *Open With App
+   Center*), or in a terminal, in the folder you downloaded it to:
    `sudo apt install ./minuxkey_@VERSION@_amd64.deb` (`…_arm64.deb` on ARM64). It asks only for
    your password and installs IBus too if it is missing.
-3. **Log out and back in** (IBus looks for new input methods when it starts).
+   - Ubuntu's App Center says **"Potentially unsafe … Unknown publisher"** for every package
+     downloaded from outside its store; that's expected. To check the file first, see **Verify
+     your download** below.
+   - `apt` may print `Notice: Download is performed unsandboxed as root …`: it only means apt
+     read the file from your home folder as root. Harmless.
+3. **Log out and back in** (IBus looks for new input methods when it starts), or run
+   `ibus restart` in a terminal.
 4. **Settings → Keyboard → Add Input Source → Vietnamese → MinuxKey**.
 5. Pick it with **Super+Space** or the input indicator in the top bar, and type.
 

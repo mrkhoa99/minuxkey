@@ -68,8 +68,29 @@ the Mac, ARM64), the same checks CI runs on x86_64 and ARM64.
   `macos` now `needs: [windows, linux]` and attests and publishes the two `.deb` files and their
   `.sha256` with everything else.
 - **T013**: version 0.3.0 in `Cargo.toml` and a `minuxkey (0.3.0)` changelog entry.
-- **Pending**: the device test (T012, quickstart Q1–Q10 on the Ubuntu 26.04 VM), then the
-  v0.3.0 tag.
+- PR #21 merged; CI's `linux (package, …)` passed on x86_64 and ARM64 the first time.
+
+## Step 3: device test (2026-12-07)
+
+On the Ubuntu 26.04 VM (ARM64), with a package built there by `scripts/linux/package.sh`:
+Q1–Q9 passed. Q10 (the wrong architecture) waits for the release's `amd64` file. What the
+maintainer saw, and what changed because of it:
+
+- **App Center** opened the `.deb` with "Potentially unsafe … Unknown publisher" (true of any
+  downloaded package), "License unknown" and the package name in lowercase. App Center reads an
+  **AppStream metainfo** file for those, not Debian's copyright file. The warning went into the
+  release notes; the metainfo file is a possible follow-up.
+- **IBus needed a restart** (the maintainer rebooted) before MinuxKey appeared, as designed;
+  the notes now also offer `ibus restart`.
+- `apt install ./…deb` from the home folder prints a harmless `Notice: Download is performed
+  unsandboxed as root`; noted in the release notes.
+- **The update test (Q5)** needed a pretend 0.3.1: changing `Cargo.toml`'s version also changes
+  `Cargo.lock`, and `package.sh` builds with `--locked` (on purpose), so
+  `cargo update --workspace --offline` first. VNI and old style survived the update.
+- **After `apt remove`**, GNOME still listed a lowercase "minuxkey" input source until it was
+  removed in Settings: GNOME keeps its own list. The release notes already said "remove it
+  there first"; the Linux README's troubleshooting now says how to clean it up afterwards.
+  Nothing else was left (Q8), and the settings file stayed.
 
 ## Concepts: Debian packages, for newcomers
 

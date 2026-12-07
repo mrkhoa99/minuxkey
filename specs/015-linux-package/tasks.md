@@ -185,7 +185,7 @@ package is installed.
     (`crates/minuxkey-linux/data/changelog`), the files published.
 - [X] T011 [P] Add package rows to `docs/linux/manual-test.md` (quickstart Q1–Q10) in a new
   "Package (015)" table, and a Results line format for them.
-- [ ] T012 Device test (maintainer runs; agent records results): quickstart Q1–Q10 on the
+- [X] T012 Device test (maintainer runs; agent records results): quickstart Q1–Q10 on the
   Ubuntu 26.04 VM (ARM64) with the `arm64` package from CI's artifact, and on x86_64 if
   available; fill in `docs/linux/manual-test.md`; fix anything found.
 - [X] T013 Release preparation and records:
