@@ -40,11 +40,20 @@ The macOS checks (`lint (macOS)`, `test (macOS)`) still run on every pull reques
 block merging: GitHub's hosted macOS runners are often unavailable. Run the commands above on a
 Mac before pushing changes to the macOS frontend.
 
-**The Windows input method from a Mac or Linux machine**: `rustup target add x86_64-pc-windows-msvc
-i686-pc-windows-msvc aarch64-pc-windows-msvc`, then
-`cargo clippy -p minuxkey-windows --all-targets --target x86_64-pc-windows-msvc -- -D warnings`
-(and the other two targets). This type-checks the Windows code without a Windows linker. Building
-and running it needs Windows: see the next section.
+**The Windows and Linux code from any machine**: `rustup target add x86_64-pc-windows-msvc
+i686-pc-windows-msvc aarch64-pc-windows-msvc x86_64-unknown-linux-gnu`, then
+
+```sh
+for t in x86_64-pc-windows-msvc aarch64-pc-windows-msvc i686-pc-windows-msvc x86_64-unknown-linux-gnu; do
+  cargo clippy --workspace --all-targets --target "$t" -- -D warnings
+done
+```
+
+This type-checks the platform code without a Windows or Linux linker. Run it for **every change
+to shared code** (`minuxkey-core`, `minuxkey-frontend`), not only to the Windows or Linux crates:
+code under `#[cfg(windows)]` or `#[cfg(target_os = "linux")]` is invisible to a Mac build, and
+016's new settings fields broke the Windows build that way (fixed before merging). Building and
+running needs the OS itself: see the next section.
 
 ## Windows: develop and build the installer
 

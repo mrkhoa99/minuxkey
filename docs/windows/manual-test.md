@@ -72,6 +72,21 @@ Apps:
 | 29 | Sign out and back in | still VNI and old style |
 | 30 | Choose **Telex** and **new** again | back to the defaults |
 
+## Engine options (spec 020)
+
+Spec [020](../../specs/020-engine-options-windows-linux/quickstart.md), quickstart W1–W6.
+
+| # | Do | Expect |
+|---|---|---|
+| E1 | Right-click VI → the menu | as [contracts/menus.md](../../specs/020-engine-options-windows-linux/contracts/menus.md): Restore ✓, Marks: free ●, Split vowels: first ●, the grayed hint |
+| E2 | Uncheck **Restore English words**; Notepad: `text␣` | `tẽt ` |
+| E3 | Switch to an app opened before E2 (WordPad, a browser field): `text␣` | `tẽt ` |
+| E4 | **Marks: strict**; `dduongw␣` then `dduowngf␣` | `đuongw ` (restore off), `đường ` |
+| E5 | **Split vowels: tone on last group**; `minus␣` | `minú ` |
+| E6 | Sign out and in; the menu; then `reg query HKCU\Software\MinuxKey` | choices kept; `Restore`, `MarkPlacement`, `SplitTone` next to the older values |
+
+Results line: `Engine options (020): E1–E6 <passed rows>; <installer>`.
+
 ## ARM64 (quickstart W8, if an ARM64 PC is available)
 
 | # | Do | Expect |

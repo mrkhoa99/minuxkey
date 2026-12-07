@@ -48,8 +48,9 @@ the default-keyboard option on; add `/NODEFAULTKEYBOARD` to leave those Windows 
   only then.
 - Press and release **Ctrl+Shift** (no other key), or left-click the **VI**/**EN** icon in the
   taskbar, to switch Vietnamese on and off.
-- Right-click the icon to choose **Telex** or **VNI** and the tone style (new `hoà` or old `hòa`).
-  They apply in every app and are remembered.
+- Right-click the icon to choose **Telex** or **VNI**, the tone style (new `hoà` or old `hòa`),
+  **Restore English words** (on: `text` stays `text`), **Marks: free / strict** and where the
+  tone goes when a word's vowels are split. They apply in every app and are remembered.
 - If you unticked the default-keyboard option and Ctrl+Shift switches keyboards instead, turn off
   Windows' shortcut: Settings → Time & language → Typing → Advanced keyboard settings → Input
   language hot keys → *Between input languages* → Change Key Sequence → *Switch Keyboard Layout*:

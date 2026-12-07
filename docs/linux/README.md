@@ -64,12 +64,16 @@ alone.
 - **On/off**: press and release **Ctrl+Shift** together, with no other key. The top bar shows
   **VI** or **EN**. You can also choose *Vietnamese (VI)* / *English (EN)* in the indicator's
   menu.
-- **Settings**: the indicator's menu has **Telex** / **VNI** and **New style (hoà)** /
-  **Old style (hòa)**. They apply from the next word, in every app, and are remembered.
+- **Settings**: the indicator's menu has **Telex** / **VNI**, **New style (hoà)** /
+  **Old style (hòa)**, a **Restore English words** switch (on: `text` stays `text`; off:
+  `tẽt`), **Marks: free / strict** (strict: a mark key only changes the letter right before it)
+  and **Split vowels** (where the tone goes in words like `minus`, only with restore off). They
+  apply from the next word, in every app, and are remembered.
 - **About**: the last menu item, *MinuxKey 0.x.y*, shows the version, author, license and
   project link in a notification.
 
-Settings live in `~/.config/minuxkey/settings` (three lines: `enabled`, `method`, `tone_style`).
+Settings live in `~/.config/minuxkey/settings` (`enabled`, `method`, `tone_style`, and since 020
+`restore`, `placement`, `split_tone`).
 Delete the file to go back to the defaults.
 
 ## Uninstall
@@ -104,7 +108,7 @@ every key through unchanged.
 - **Apps without IBus preedit support** (some X11 apps, some terminals) show the word in IBus's
   own small popup instead of underlined in place; the text is the same.
 - **Ctrl+Shift conflicts**: GNOME doesn't use Ctrl+Shift, but some apps and desktops do. If
-  Ctrl+Shift does something else, use the menu instead; a configurable shortcut is roadmap 016.
+  Ctrl+Shift does something else, use the menu instead; a configurable shortcut is roadmap 021.
 
 ## Troubleshooting
 

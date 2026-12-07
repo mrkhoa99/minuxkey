@@ -124,6 +124,22 @@ from 018 or later, installed as in Q2.
 
 Results line: `Software catalog (018): M1–M3 <passed rows>; <package file name>`.
 
+## Engine options (020)
+
+Spec [020](../../specs/020-engine-options-windows-linux/quickstart.md), quickstart L1–L6.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| L1 | Top bar VI → the menu | as [contracts/menus.md](../../specs/020-engine-options-windows-linux/contracts/menus.md): Restore is a switch, on; Marks: free; Split vowels: first group | |
+| L2 | Turn **Restore English words** off; Text Editor: `text␣` | `tẽt ` | |
+| L3 | **Marks: strict**; `dduongw␣` | `đuongw ` | |
+| L4 | **Split vowels: tone key as a letter**; `bansi␣` | `bansi ` | |
+| L5 | Log out and in; the menu | choices kept | |
+| L6 | `cat ~/.config/minuxkey/settings` | six lines: `enabled`, `method`, `tone_style`, `restore`, `placement`, `split_tone` | |
+
+If GNOME doesn't show Restore as a switch, note what it shows (research R5's fallback is two
+radio items). Results line: `Engine options (020): L1–L6 <passed rows>; <package>`.
+
 ## Results
 
 | Date | System | Machine | Rows passed | Notes |

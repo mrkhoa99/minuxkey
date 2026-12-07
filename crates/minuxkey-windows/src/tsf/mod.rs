@@ -48,6 +48,14 @@ pub const GUID_COMPARTMENT_ENABLED: GUID = GUID::from_u128(0xd1379d14_1ba2_421e_
 pub const GUID_COMPARTMENT_METHOD: GUID = GUID::from_u128(0x1540e369_cc1f_4524_89e6_7b6427eff9d0);
 /// Global compartment: the tone style (new or old).
 pub const GUID_COMPARTMENT_TONE: GUID = GUID::from_u128(0x23d98799_63cc_45d3_9299_2735cf0643a6);
+/// Global compartment: restore English words, on or off (020).
+pub const GUID_COMPARTMENT_RESTORE: GUID = GUID::from_u128(0xfb92e021_b15f_4833_a84a_cc421c0ee8e1);
+/// Global compartment: mark placement, free or strict (020).
+pub const GUID_COMPARTMENT_PLACEMENT: GUID =
+    GUID::from_u128(0x7c753c31_e680_4901_8d42_54c565386cdb);
+/// Global compartment: the split-vowel tone target, first, last or plain (020).
+pub const GUID_COMPARTMENT_SPLIT_TONE: GUID =
+    GUID::from_u128(0x52aa7e8c_7612_4e00_9030_7972ba319a40);
 
 /// Vietnamese (Vietnam), the language MinuxKey registers under.
 pub const LANGID_VIETNAMESE: u16 = 0x042A;

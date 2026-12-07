@@ -23,6 +23,7 @@ and the Rust concepts encountered.
 | 014 | [Linux input method (IBus)](014-linux-input-method.md) | specify → plan → tasks → implement (+ CI test through a real ibus-daemon) |
 | 015 | [Linux package and release (`.deb`)](015-linux-package.md) | specify → plan → tasks → implement → device test → v0.3.0 |
 | 016 | [Engine options on macOS](016-engine-options.md) | specify (scope split) → plan → tasks → analyze → implement (+ a bug found by property tests) |
+| 020 | [Engine options on Windows and Linux](020-engine-options-windows-linux.md) | specify (scope split: shortcut → 021) → plan (found a Windows build break in 016) → tasks → implement |
 | 018 | [AppStream description for the Linux package](018-appstream-metainfo.md) | specify → plan (narrowed: 1 decision) → tasks → implement |
 
 ## Roadmap decisions
@@ -39,6 +40,7 @@ and the Rust concepts encountered.
 | 2026-12-07 | **018 narrowed** while planning: App Center's page for a downloaded `.deb` reads only PackageKit (license always "unknown"), so 018 ships the AppStream description for the installed catalog entry and CI checks; the download page's listing moves to 019 (APT repository with a catalog) | A package can't change that page; the description is still needed, and 019's catalog is built from it |
 | 2026-12-07 | **016 split**: 016 = restore switch, strict/free placement and split-vowel tone target in the core, CLI and macOS Settings window; settings on Windows and Linux plus the on/off shortcut → **020** (appended, not renumbered: 018 was in flight); the underline option dropped (017 covers it) | Small features first; one platform's settings window first, as with 010 |
 | 2026-12-07 | **017 (type without underline) deferred**; next is **020** (settings on Windows and Linux, on/off shortcut) | Typing straight into the app needs synthetic Backspaces per OS (Accessibility permission on macOS), risks lost or doubled letters in terminals and some fields, and complicates the privacy promise, for a benefit limited to search boxes. Kept in the roadmap with the reasons, not deleted |
+| 2026-12-07 | **020 split**: 020 = the three 016 options in the Windows and Linux menus; the configurable on/off shortcut → **021** (all three OSes) | 020 as written was 16–18 tasks; small features first |
 
 Lesson: running `/speckit-specify` is cheap, and a spec you don't build yet isn't wasted. Writing
 down what CI would need made it clear it protects the code but doesn't make the product usable.

@@ -3,15 +3,21 @@
 //!
 //! Pure Rust, compiled and tested on every OS: plain structs here, turned into IBus's D-Bus format
 //! by `ibus::wire`. GNOME Shell shows the `InputMode` property's symbol (`VI` or `EN`) in the top
-//! bar and turns the list into menu items: radio items for Telex/VNI and the tone style.
+//! bar and turns the list into menu items: radio items for Telex/VNI and the tone style, and since
+//! 020 a switch for restore and radio items for the mark placement and the split-vowel tone target
+//! (specs/020-engine-options-windows-linux/contracts/menus.md).
 
-use minuxkey_core::{InputMethod, ToneStyle};
+use minuxkey_core::{InputMethod, MarkPlacement, SplitToneTarget, ToneStyle};
 use minuxkey_frontend::{about, settings::Settings};
 
 /// Key of the property whose symbol GNOME shows in the top bar.
 pub const INPUT_MODE: &str = "InputMode";
 /// Key of the About item.
 pub const ABOUT: &str = "about";
+/// Key of the restore switch (020).
+pub const RESTORE: &str = "restore";
+/// Tooltip of the split-vowel items (020, research R6 of 016).
+const SPLIT_HINT: &str = "Only when Restore English words is off.";
 
 /// IBus's `PROP_STATE_CHECKED`.
 pub const STATE_CHECKED: u32 = 1;
@@ -21,6 +27,8 @@ pub const STATE_CHECKED: u32 = 1;
 pub enum PropType {
     /// A plain item (`PROP_TYPE_NORMAL`).
     Normal = 0,
+    /// An on/off item (`PROP_TYPE_TOGGLE`), shown by GNOME as a switch (020).
+    Toggle = 1,
     /// One choice of a group (`PROP_TYPE_RADIO`).
     Radio = 2,
     /// A line between groups (`PROP_TYPE_SEPARATOR`).
@@ -38,7 +46,7 @@ pub struct Prop {
     pub label: String,
     /// Shown on hover, where the desktop supports it.
     pub tooltip: String,
-    /// A radio item is the current choice.
+    /// A radio item is the current choice, or a toggle is on.
     pub checked: bool,
     /// Short text for the top bar (only `InputMode` has one).
     pub symbol: String,
@@ -60,6 +68,13 @@ impl Prop {
         Prop {
             checked,
             ..Prop::new(key, PropType::Radio, label)
+        }
+    }
+
+    fn toggle(key: &'static str, label: &str, on: bool) -> Self {
+        Prop {
+            checked: on,
+            ..Prop::new(key, PropType::Toggle, label)
         }
     }
 
@@ -121,6 +136,57 @@ pub fn tone_items(settings: Settings) -> [Prop; 2] {
     ]
 }
 
+/// The restore switch (020): on means words that can't be Vietnamese come back as typed.
+pub fn restore_item(settings: Settings) -> Prop {
+    Prop::toggle(
+        RESTORE,
+        "Restore English words (text stays text)",
+        settings.restore,
+    )
+}
+
+/// The radio items for the mark placement (020).
+pub fn placement_items(settings: Settings) -> [Prop; 2] {
+    [
+        Prop::radio(
+            "placement.free",
+            "Marks: free (dduongw → đương)",
+            settings.placement == MarkPlacement::Free,
+        ),
+        Prop::radio(
+            "placement.strict",
+            "Marks: strict (only right after a letter)",
+            settings.placement == MarkPlacement::Strict,
+        ),
+    ]
+}
+
+/// The radio items for the split-vowel tone target (020), with the "restore off" hint as
+/// tooltip.
+pub fn split_items(settings: Settings) -> [Prop; 3] {
+    let item = |key, label, target| Prop {
+        tooltip: SPLIT_HINT.to_string(),
+        ..Prop::radio(key, label, settings.split_tone == target)
+    };
+    [
+        item(
+            "split.first",
+            "Split vowels: first group (minus → mínu)",
+            SplitToneTarget::FirstGroup,
+        ),
+        item(
+            "split.last",
+            "Split vowels: last group (minus → minú)",
+            SplitToneTarget::LastGroup,
+        ),
+        item(
+            "split.plain",
+            "Split vowels: tone key as a letter (minus → minus)",
+            SplitToneTarget::PlainLetter,
+        ),
+    ]
+}
+
 /// The whole menu, in order.
 pub fn menu(enabled: bool, settings: Settings) -> Vec<Prop> {
     let mut items = vec![input_mode(enabled), Prop::separator("sep.1")];
@@ -128,6 +194,12 @@ pub fn menu(enabled: bool, settings: Settings) -> Vec<Prop> {
     items.push(Prop::separator("sep.2"));
     items.extend(tone_items(settings));
     items.push(Prop::separator("sep.3"));
+    items.push(restore_item(settings));
+    items.push(Prop::separator("sep.4"));
+    items.extend(placement_items(settings));
+    items.push(Prop::separator("sep.5"));
+    items.extend(split_items(settings));
+    items.push(Prop::separator("sep.6"));
     items.push(Prop {
         tooltip: about::details(),
         ..Prop::new(ABOUT, PropType::Normal, &about::title())
@@ -138,7 +210,8 @@ pub fn menu(enabled: bool, settings: Settings) -> Vec<Prop> {
 /// What choosing the item `key` (reported with `state`) changes, or `None` if nothing does.
 ///
 /// GNOME reports a radio choice for the item chosen (`state` = checked) and may also report the
-/// one being unchecked; only the checked one counts.
+/// one being unchecked; only the checked one counts. For the restore switch, `state` is its new
+/// position (checked = on).
 pub fn activate(key: &str, state: u32, settings: Settings) -> Option<Change> {
     let checked = state == STATE_CHECKED;
     let new = match key {
@@ -158,6 +231,30 @@ pub fn activate(key: &str, state: u32, settings: Settings) -> Option<Change> {
         },
         "tone.old" if checked => Settings {
             tone_style: ToneStyle::Old,
+            ..settings
+        },
+        RESTORE => Settings {
+            restore: checked,
+            ..settings
+        },
+        "placement.free" if checked => Settings {
+            placement: MarkPlacement::Free,
+            ..settings
+        },
+        "placement.strict" if checked => Settings {
+            placement: MarkPlacement::Strict,
+            ..settings
+        },
+        "split.first" if checked => Settings {
+            split_tone: SplitToneTarget::FirstGroup,
+            ..settings
+        },
+        "split.last" if checked => Settings {
+            split_tone: SplitToneTarget::LastGroup,
+            ..settings
+        },
+        "split.plain" if checked => Settings {
+            split_tone: SplitToneTarget::PlainLetter,
             ..settings
         },
         _ => return None,
@@ -197,6 +294,15 @@ mod tests {
                 "tone.new",
                 "tone.old",
                 "sep.3",
+                "restore",
+                "sep.4",
+                "placement.free",
+                "placement.strict",
+                "sep.5",
+                "split.first",
+                "split.last",
+                "split.plain",
+                "sep.6",
                 "about"
             ]
         );
@@ -206,14 +312,57 @@ mod tests {
     fn radios_follow_the_settings() {
         assert_eq!(
             checked(&menu(true, TELEX_NEW)),
-            ["method.telex", "tone.new"]
+            [
+                "method.telex",
+                "tone.new",
+                "restore",
+                "placement.free",
+                "split.first"
+            ]
         );
-        assert_eq!(checked(&menu(true, VNI_OLD)), ["method.vni", "tone.old"]);
+        assert_eq!(
+            checked(&menu(true, VNI_OLD)),
+            [
+                "method.vni",
+                "tone.old",
+                "restore",
+                "placement.free",
+                "split.first"
+            ]
+        );
         assert!(
             menu(true, VNI_OLD)
                 .iter()
                 .filter(|p| p.key.contains('.') && !p.key.starts_with("sep"))
                 .all(|p| p.prop_type == PropType::Radio)
+        );
+    }
+
+    #[test]
+    fn engine_options_follow_the_settings() {
+        let options = Settings {
+            restore: false,
+            placement: MarkPlacement::Strict,
+            split_tone: SplitToneTarget::PlainLetter,
+            ..TELEX_NEW
+        };
+        let items = menu(true, options);
+        assert_eq!(
+            checked(&items),
+            [
+                "method.telex",
+                "tone.new",
+                "placement.strict",
+                "split.plain"
+            ]
+        );
+        let restore = items.iter().find(|p| p.key == RESTORE);
+        assert_eq!(restore.map(|p| p.prop_type), Some(PropType::Toggle));
+        assert!(
+            items
+                .iter()
+                .filter(|p| p.key.starts_with("split."))
+                .all(|p| p.tooltip == SPLIT_HINT)
         );
     }
 
@@ -276,6 +425,46 @@ mod tests {
                 })),
             ),
             ("about", 0, TELEX_NEW, Some(Change::About)),
+            // 020: the restore switch reports its new position.
+            (
+                "restore",
+                0,
+                TELEX_NEW,
+                Some(Change::Settings(Settings {
+                    restore: false,
+                    ..TELEX_NEW
+                })),
+            ),
+            ("restore", STATE_CHECKED, TELEX_NEW, None),
+            (
+                "placement.strict",
+                STATE_CHECKED,
+                TELEX_NEW,
+                Some(Change::Settings(Settings {
+                    placement: MarkPlacement::Strict,
+                    ..TELEX_NEW
+                })),
+            ),
+            (
+                "split.last",
+                STATE_CHECKED,
+                TELEX_NEW,
+                Some(Change::Settings(Settings {
+                    split_tone: SplitToneTarget::LastGroup,
+                    ..TELEX_NEW
+                })),
+            ),
+            (
+                "split.plain",
+                STATE_CHECKED,
+                TELEX_NEW,
+                Some(Change::Settings(Settings {
+                    split_tone: SplitToneTarget::PlainLetter,
+                    ..TELEX_NEW
+                })),
+            ),
+            ("placement.free", 0, TELEX_NEW, None),
+            ("split.first", STATE_CHECKED, TELEX_NEW, None),
             // The item being unchecked, the current choice again, unknown keys.
             ("method.telex", 0, VNI_OLD, None),
             ("method.telex", STATE_CHECKED, TELEX_NEW, None),

@@ -49,6 +49,9 @@ would orphan existing installs.
   - separator;
   - `Tone style: new (hoà)` ● / `Tone style: old (hòa)`;
   - separator;
+  - since 020: `Restore English words` ✓, `Marks: free / strict`, `Split vowels: …` and a grayed
+    hint, each group after a separator (specs/020-engine-options-windows-linux/contracts/menus.md);
+  - separator;
   - `About MinuxKey…`: a message box with the version, "Made by Khoa Dinh Truong", the license
     and the project link (text shared with macOS: `minuxkey_frontend::about`).
 - **Choosing a menu item**: sets the global compartment (all apps follow from the next word),
