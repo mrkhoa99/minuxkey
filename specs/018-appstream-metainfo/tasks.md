@@ -147,7 +147,7 @@ the PR; T007 shows a broken template fails `check-metainfo.sh`.
     its repository needs an AppStream catalog (DEP-11) built from 018's description for App
     Center to show the proper page;
   - `specs/018-appstream-metainfo/spec.md` status → Implemented (date).
-- [ ] T009 Device test (maintainer runs; agent records results): quickstart M1–M3 on the Ubuntu
+- [X] T009 Device test (maintainer runs; agent records results): quickstart M1–M3 on the Ubuntu
   26.04 VM (ARM64) with the `arm64` package from CI's artifact or built there; fill in the
   `docs/linux/manual-test.md` table from T004; if App Center doesn't list the installed
   MinuxKey (M2, best effort), record what it shows and add it to 019's roadmap row; update the

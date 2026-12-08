@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Implemented (2026-12-07); device tests on Windows and Linux pending
+**Status**: Implemented (2026-12-07); Linux device test L1–L6 passed (2026-12-08); Windows E1–E6 pending
 
 **Builds on**: 016 (the three engine options in the core, the CLI and the macOS Settings window:
 names, defaults and behavior), 012 (Windows input method: the VI/EN indicator's menu with

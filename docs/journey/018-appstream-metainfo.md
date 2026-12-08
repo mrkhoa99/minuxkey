@@ -63,6 +63,16 @@ Spec: [specs/018-appstream-metainfo](../../specs/018-appstream-metainfo/spec.md)
   - without `<summary>`: the validator fails (`E: … component-summary-missing`), and so does the
     catalog comparison: 2 checks failed.
 
+## Step 4: device test (2026-12-08)
+
+- On the Ubuntu 26.04 VM, with a package built from the 020 branch: `appstreamcli get --details`
+  shows the full description (M1), and opening the `.deb` in App Center shows the expected
+  "Potentially unsafe" and "License unknown" (M3).
+- App Center's search doesn't find the installed MinuxKey (M2, best effort), with the Snap or
+  the Debian packages filter: it searches the repositories' catalogs, not descriptions installed
+  from a file. Added to 019's roadmap row: the APT repository's catalog is what makes it
+  searchable.
+
 ## Concepts: AppStream, for newcomers
 
 - **AppStream** is the freedesktop.org standard software centers use to describe software: one
