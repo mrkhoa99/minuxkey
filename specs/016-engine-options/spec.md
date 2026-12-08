@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Implemented (2026-12-07); macOS device test S1–S8 pending
+**Status**: Done (2026-12-08): implemented 2026-12-07, macOS device test S1–S8 passed
 
 **Builds on**: 004 (restore English words), 007 (free mark placement), 002 FR-008a (tone on the
 first vowel group), 008 (VNI), and 010 (the macOS Settings window with method and tone style,

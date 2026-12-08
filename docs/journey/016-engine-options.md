@@ -61,6 +61,14 @@ three options, both methods):
 - CLI `--placement` and `--split-tone`; three `NSUserDefaults` keys on macOS; Windows and Linux
   unchanged (their test literals only).
 
+## Step 4: device test (2026-12-08)
+
+- S1–S8 passed on the Mac with a source build of `main` after #26 merged. One wording fix:
+  `defaults read` also lists `NSStatusItem VisibleCC Item-0`, which macOS writes for any app
+  with a menu-bar icon; S7 now says so.
+- Setup snag: `cargo` wasn't found in zsh because rustup's PATH line was only in `~/.profile`,
+  which zsh doesn't read; added `. "$HOME/.cargo/env"` to `~/.zshrc`.
+
 ## Rust concepts in this feature
 
 - **`const` items**: `pub const DEFAULT: Config = Config { … };` is a value known at compile

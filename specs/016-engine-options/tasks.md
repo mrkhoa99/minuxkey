@@ -190,7 +190,7 @@ quickstart S3.
     Backspace wording), decisions R1–R8, the Rust concepts listed above; index row and the
     2026-12-07 decision row (016 split, 020 added) in `docs/journey/README.md`;
   - `ROADMAP.md` 016 status; spec status → Implemented.
-- [ ] T015 Device test (maintainer runs; agent records results): quickstart S1–S8 on the Mac
+- [X] T015 Device test (maintainer runs; agent records results): quickstart S1–S8 on the Mac
   with a build from this branch (`scripts/macos/install.sh`); fill in `docs/macos/manual-test.md`;
   fix anything found; ROADMAP 016 → ✅ with the result.
 
