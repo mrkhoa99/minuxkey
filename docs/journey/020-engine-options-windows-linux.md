@@ -47,13 +47,15 @@ Spec: [specs/020-engine-options-windows-linux](../../specs/020-engine-options-wi
   tests ran in an Ubuntu container (34 pass).
 - Checks: 261 tests on the Mac; clippy clean on macOS, Windows x64/ARM64/32-bit and Linux.
 
-## Step 4: device test on Linux (2026-12-08)
+## Step 4: device tests (2026-12-08)
 
 - L1–L6 passed on the Ubuntu 26.04 VM (ARM64) with a `.deb` built there. GNOME draws the
   restore toggle as a real switch, so research R5's fallback (two radio items) isn't needed.
 - The split-vowel hint is the items' tooltip on Linux, and GNOME's menu doesn't show tooltips;
   the item labels themselves say what each choice does.
-- Windows (E1–E6) still to run.
+- E1–E6 passed on the ThinkPad (Windows 11, x64) with the installer from #27's CI run: the
+  menu items, a choice reaching an app that was already open (the global compartments), and
+  the three new registry values after signing out and in.
 
 ## Concepts
 

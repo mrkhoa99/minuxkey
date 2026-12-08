@@ -139,7 +139,7 @@ entries story by story. Budget ≤ 15 tasks (this list: 12).
     app needs them, IBus property types; Rust: a named-field struct instead of a long tuple);
     index row in `docs/journey/README.md` and the 020/021 split in its decisions table;
   - `ROADMAP.md` 020 status; spec status → Implemented.
-- [ ] T012 Device tests (maintainer runs; agent records results): quickstart W1–W6 on the
+- [X] T012 Device tests (maintainer runs; agent records results): quickstart W1–W6 on the
   ThinkPad with the installer from CI, L1–L6 on the Ubuntu 26.04 VM with the `.deb` from CI;
   fill in both manual tests; if GNOME doesn't show the toggle as a switch, switch to the R5
   fallback (two radios) and re-test; ROADMAP 020 → ✅.

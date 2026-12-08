@@ -87,6 +87,8 @@ Spec [020](../../specs/020-engine-options-windows-linux/quickstart.md), quicksta
 
 Results line: `Engine options (020): E1–E6 <passed rows>; <installer>`.
 
+Engine options (020): E1–E6 pass; `MinuxKey-0.3.0-setup.exe` from CI (PR #27, run 47955686668) (2026-12-08).
+
 ## ARM64 (quickstart W8, if an ARM64 PC is available)
 
 | # | Do | Expect |
@@ -160,4 +162,5 @@ Assigned**.
 
 | Date | Windows | PC | Rows passed | Notes |
 |---|---|---|---|---|
+| 2026-12-08 | Windows 11 | Lenovo laptop (x64) | Engine options (020): E1–E6 | `MinuxKey-0.3.0-setup.exe` from CI (PR #27, run 47955686668), installed over 0.3.0. Restore, Marks and Split vowels in the VI menu; a choice made in one app reached an app already open (E3); kept after signing out, with the `Restore`, `MarkPlacement` and `SplitTone` registry values (E6). |
 | 2026-12-04 | Windows 11 | Lenovo laptop (x64) | I1–I7 | 013 installer from CI (PR #19, `MinuxKey-0.1.0-setup.exe`). "Publisher: Unknown" in the UAC prompt, as expected for an unsigned installer. The leaf icon shows in Explorer once the file is extracted from the zip (inside a zip, Explorer shows a generic icon). I8 needs two versions: run this 0.1.0 installer over v0.2.0 after the release |
