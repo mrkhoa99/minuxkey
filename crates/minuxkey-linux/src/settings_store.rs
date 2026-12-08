@@ -1,18 +1,22 @@
 //! How the settings are stored on Linux: a small text file (contracts/settings-file.md,
 //! research R10).
 //!
-//! Pure Rust with `std` only, compiled and tested on every OS. The file holds three `key=value`
-//! lines, using the same value names as macOS and Windows:
+//! Pure Rust with `std` only, compiled and tested on every OS. The file holds `key=value` lines,
+//! using the same value names as macOS and Windows; the last three are new in 020 (a file without
+//! them gives their defaults):
 //!
 //! ```text
 //! enabled=true
 //! method=telex
 //! tone_style=new
+//! restore=on
+//! placement=free
+//! split_tone=first
 //! ```
 //!
 //! Reading never fails: anything missing or unknown falls back to its default.
 //!
-//! Privacy: only these three values are ever written, never typed text (FR-012).
+//! Privacy: only these six values are ever written, never typed text (014 FR-012, 020 FR-007).
 
 use std::ffi::OsStr;
 use std::fs;
@@ -26,7 +30,7 @@ use minuxkey_frontend::settings::{self, Settings};
 pub struct Stored {
     /// Vietnamese on (`true`) or off.
     pub enabled: bool,
-    /// Input method and tone style.
+    /// Input method, tone style and the engine options.
     pub settings: Settings,
 }
 
@@ -57,6 +61,9 @@ pub fn parse(text: &str) -> Stored {
     let mut enabled = None;
     let mut method = None;
     let mut tone_style = None;
+    let mut restore = None;
+    let mut placement = None;
+    let mut split_tone = None;
     for line in text.lines().map(str::trim) {
         if line.is_empty() || line.starts_with('#') {
             continue;
@@ -75,22 +82,29 @@ pub fn parse(text: &str) -> Stored {
             },
             "method" => method = Some(value),
             "tone_style" => tone_style = Some(value),
+            "restore" => restore = Some(value),
+            "placement" => placement = Some(value),
+            "split_tone" => split_tone = Some(value),
             _ => {}
         }
     }
     Stored {
         enabled: enabled.unwrap_or(true),
-        settings: Settings::from_saved(method, tone_style),
+        settings: Settings::from_saved(method, tone_style)
+            .with_engine_options(restore, placement, split_tone),
     }
 }
 
 /// The file's text for these settings.
 pub fn format(stored: Stored) -> String {
     format!(
-        "# MinuxKey settings (typed text is never stored here)\nenabled={}\nmethod={}\ntone_style={}\n",
+        "# MinuxKey settings (typed text is never stored here)\nenabled={}\nmethod={}\ntone_style={}\nrestore={}\nplacement={}\nsplit_tone={}\n",
         stored.enabled,
         settings::method_name(stored.settings.method),
         settings::tone_style_name(stored.settings.tone_style),
+        settings::restore_name(stored.settings.restore),
+        settings::placement_name(stored.settings.placement),
+        settings::split_tone_name(stored.settings.split_tone),
     )
 }
 
@@ -126,7 +140,7 @@ fn create_private_dir(dir: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use minuxkey_core::{InputMethod, ToneStyle};
+    use minuxkey_core::{InputMethod, MarkPlacement, SplitToneTarget, ToneStyle};
 
     fn stored(enabled: bool, method: InputMethod, tone_style: ToneStyle) -> Stored {
         Stored {
@@ -155,7 +169,54 @@ mod tests {
     fn format_writes_the_contract_names() {
         let text = format(stored(false, InputMethod::Vni, ToneStyle::Old));
         assert!(text.starts_with('#'));
-        assert!(text.contains("\nenabled=false\nmethod=vni\ntone_style=old\n"));
+        assert!(text.contains(
+            "\nenabled=false\nmethod=vni\ntone_style=old\nrestore=on\nplacement=free\nsplit_tone=first\n"
+        ));
+    }
+
+    // ---- Feature 020: the engine options ----
+
+    #[test]
+    fn engine_options_round_trip() {
+        for restore in [true, false] {
+            for placement in [MarkPlacement::Free, MarkPlacement::Strict] {
+                for split_tone in [
+                    SplitToneTarget::FirstGroup,
+                    SplitToneTarget::LastGroup,
+                    SplitToneTarget::PlainLetter,
+                ] {
+                    let s = Stored {
+                        enabled: true,
+                        settings: Settings {
+                            restore,
+                            placement,
+                            split_tone,
+                            ..Settings::DEFAULT
+                        },
+                    };
+                    assert_eq!(parse(&format(s)), s);
+                }
+            }
+        }
+        let text = "restore=off\nplacement=strict\nsplit_tone=plain\n";
+        let settings = parse(text).settings;
+        assert!(!settings.restore);
+        assert_eq!(settings.placement, MarkPlacement::Strict);
+        assert_eq!(settings.split_tone, SplitToneTarget::PlainLetter);
+    }
+
+    #[test]
+    fn an_old_three_line_file_gives_the_engine_defaults() {
+        let old = "# MinuxKey settings\nenabled=false\nmethod=vni\ntone_style=old\n";
+        assert_eq!(parse(old), stored(false, InputMethod::Vni, ToneStyle::Old));
+    }
+
+    #[test]
+    fn a_bad_engine_option_falls_back_for_that_option_only() {
+        let settings = parse("restore=no\nplacement=strict\nsplit_tone=middle\n").settings;
+        assert!(settings.restore);
+        assert_eq!(settings.placement, MarkPlacement::Strict);
+        assert_eq!(settings.split_tone, SplitToneTarget::FirstGroup);
     }
 
     #[test]

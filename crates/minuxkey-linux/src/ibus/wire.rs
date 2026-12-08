@@ -93,6 +93,7 @@ pub fn prop_list(props: &[Prop]) -> Result<Structure<'static>> {
 pub fn property(p: &Prop) -> Result<Structure<'static>> {
     let prop_type = match p.prop_type {
         PropType::Normal => 0u32,
+        PropType::Toggle => 1,
         PropType::Radio => 2,
         PropType::Separator => 4,
     };
@@ -199,6 +200,22 @@ mod tests {
         assert_eq!(f[8], Value::Bool(true));
         assert_eq!(f[9], Value::U32(0));
         assert_eq!(structure(field(&p, 11)).fields()[2], Value::from("EN"));
+        Ok(())
+    }
+
+    #[test]
+    fn restore_switch_is_a_toggle_with_its_state() -> Result<()> {
+        let off = Settings {
+            restore: false,
+            ..Settings::DEFAULT
+        };
+        for (settings, state) in [(Settings::DEFAULT, 1), (off, 0)] {
+            let p = property(&props::restore_item(settings))?;
+            let f = p.fields();
+            assert_eq!(f[2], Value::from("restore"));
+            assert_eq!(f[3], Value::U32(1), "PROP_TYPE_TOGGLE");
+            assert_eq!(f[9], Value::U32(state), "PROP_STATE_CHECKED when on");
+        }
         Ok(())
     }
 

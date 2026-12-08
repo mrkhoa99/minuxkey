@@ -72,6 +72,23 @@ Apps:
 | 29 | Sign out and back in | still VNI and old style |
 | 30 | Choose **Telex** and **new** again | back to the defaults |
 
+## Engine options (spec 020)
+
+Spec [020](../../specs/020-engine-options-windows-linux/quickstart.md), quickstart W1–W6.
+
+| # | Do | Expect |
+|---|---|---|
+| E1 | Right-click VI → the menu | as [contracts/menus.md](../../specs/020-engine-options-windows-linux/contracts/menus.md): Restore ✓, Marks: free ●, Split vowels: first ●, the grayed hint |
+| E2 | Uncheck **Restore English words**; Notepad: `text␣` | `tẽt ` |
+| E3 | Switch to an app opened before E2 (WordPad, a browser field): `text␣` | `tẽt ` |
+| E4 | **Marks: strict**; `dduongw␣` then `dduowngf␣` | `đuongw ` (restore off), `đường ` |
+| E5 | **Split vowels: tone on last group**; `minus␣` | `minú ` |
+| E6 | Sign out and in; the menu; then `reg query HKCU\Software\MinuxKey` | choices kept; `Restore`, `MarkPlacement`, `SplitTone` next to the older values |
+
+Results line: `Engine options (020): E1–E6 <passed rows>; <installer>`.
+
+Engine options (020): E1–E6 pass; `MinuxKey-0.3.0-setup.exe` from CI (PR #27, run 47955686668) (2026-12-08).
+
 ## ARM64 (quickstart W8, if an ARM64 PC is available)
 
 | # | Do | Expect |
@@ -145,4 +162,5 @@ Assigned**.
 
 | Date | Windows | PC | Rows passed | Notes |
 |---|---|---|---|---|
+| 2026-12-08 | Windows 11 | Lenovo laptop (x64) | Engine options (020): E1–E6 | `MinuxKey-0.3.0-setup.exe` from CI (PR #27, run 47955686668), installed over 0.3.0. Restore, Marks and Split vowels in the VI menu; a choice made in one app reached an app already open (E3); kept after signing out, with the `Restore`, `MarkPlacement` and `SplitTone` registry values (E6). |
 | 2026-12-04 | Windows 11 | Lenovo laptop (x64) | I1–I7 | 013 installer from CI (PR #19, `MinuxKey-0.1.0-setup.exe`). "Publisher: Unknown" in the UAC prompt, as expected for an unsigned installer. The leaf icon shows in Explorer once the file is extracted from the zip (inside a zip, Explorer shows a generic icon). I8 needs two versions: run this 0.1.0 installer over v0.2.0 after the release |

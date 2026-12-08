@@ -6,7 +6,11 @@
 - `leaf.tiff`: the input source's icon, a bamboo leaf. No letters, so it can never be mistaken
   for the on/off mode; bamboo (cây tre) is a symbol of Vietnam.
 
-All are black on transparent: macOS draws them as *template* images in the menu bar's color.
+These three are black on transparent: macOS draws them as *template* images in the menu bar's
+color.
+
+- `AppIcon.icns`: the app icon (About box, Finder): the same leaf in color on a light rounded
+  square, the shape macOS gives app icons. Built with `iconutil` from PNGs of every size.
 
 It also writes `docs/images/minuxkey-leaf.svg`, the same leaf in color, for the README.
 
@@ -98,6 +102,30 @@ def leaf_svg() -> str:
 """
 
 
+def rounded_square(x: float, size: float, radius: float) -> str:
+    """A square from (x, x) with rounded corners, as a PDF path (Bézier quarter circles)."""
+    k = radius * 0.5523  # control-point distance that makes a Bézier curve a quarter circle
+    a, b = x, x + size
+    return (
+        f"{a + radius} {a} m {b - radius} {a} l {b - radius + k} {a} {b} {a + radius - k} {b} {a + radius} c "
+        f"{b} {b - radius} l {b} {b - radius + k} {b - radius + k} {b} {b - radius} {b} c "
+        f"{a + radius} {b} l {a + radius - k} {b} {a} {b - radius + k} {a} {b - radius} c "
+        f"{a} {a + radius} l {a} {a + radius - k} {a + radius - k} {a} {a + radius} {a} c h "
+    )
+
+
+def app_icon() -> str:
+    """The app icon on a 1024 pt page: a light rounded square (macOS's 824 pt icon grid) and the
+    leaf in its middle green, scaled up from its 16 pt square with `cm`."""
+    background = f"0.953 0.973 0.933 rg {rounded_square(100, 824, 185)}f "
+    border = f"0.78 0.85 0.74 RG 4 w {rounded_square(102, 820, 183)}S "
+    scale, offset = 640 / 16, 192
+    # `rg` / `RG` set the fill / stroke color (RGB 0–1): leaf #43A047, stem #6D8B3A.
+    # `1 J`: round line ends, so the stem ends like the SVG logo's.
+    leaf = f"q {scale} 0 0 {scale} {offset} {offset} cm 1 J 0.263 0.627 0.278 rg 0.427 0.545 0.227 RG {bamboo_leaf()} Q"
+    return background + border + leaf
+
+
 # name → (drawing, width pt, height pt)
 ICONS = {
     "vi": (label("VI"), 22, 16),
@@ -123,3 +151,22 @@ svg = pathlib.Path("docs/images/minuxkey-leaf.svg")
 svg.parent.mkdir(parents=True, exist_ok=True)
 svg.write_text(leaf_svg())
 print(f"wrote {svg}")
+
+# The app icon: one PNG per size macOS asks for, named as `iconutil` expects, then one .icns.
+with tempfile.TemporaryDirectory() as tmp:
+    source = pathlib.Path(tmp) / "AppIcon.pdf"
+    source.write_bytes(pdf(app_icon(), 1024, 1024))
+    iconset = pathlib.Path(tmp) / "AppIcon.iconset"
+    iconset.mkdir()
+    for points in (16, 32, 128, 256, 512):
+        for scale, suffix in ((1, ""), (2, "@2x")):
+            pixels = points * scale
+            png = iconset / f"icon_{points}x{points}{suffix}.png"
+            subprocess.run(
+                ["sips", "-s", "format", "png", "-z", str(pixels), str(pixels), str(source),
+                 "--out", str(png)],
+                check=True, capture_output=True,
+            )
+    target = OUT / "AppIcon.icns"
+    subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(target)], check=True)
+    print(f"wrote {target}")

@@ -109,6 +109,21 @@ pub(crate) fn vowel_group(letters: &[Letter], target: SplitToneTarget) -> Option
     }
 }
 
+/// `group` grown to the end of its run of vowels in `letters` (feature 016).
+///
+/// A group found in the first letters of a word (`letters[..n]`) stops at `n`, even when the
+/// vowels go on after it: in `eeA` made literal after its first `e`, the group found in `e` is
+/// `0..1`, but in the word it is `0..3`.
+pub(crate) fn whole_group(letters: &[Letter], group: Range<usize>) -> Range<usize> {
+    // `skip(n)` starts the walk at index `n`; `take_while` stops at the first non-vowel.
+    let more = letters
+        .iter()
+        .skip(group.end)
+        .take_while(|letter| letter.is_vowel())
+        .count();
+    group.start..group.end + more
+}
+
 /// Whether the word's vowels form more than one group (`minu`, `hotel`): never true of a
 /// Vietnamese syllable (feature 016).
 pub(crate) fn has_split_vowels(letters: &[Letter]) -> bool {

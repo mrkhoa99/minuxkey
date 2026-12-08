@@ -30,6 +30,7 @@ Apps:
 
 | # | Type | Expect | Text Editor | Firefox | Terminal | Qt | VS Code |
 |---|---|---|---|---|---|---|---|
+| 2026-12-08 | Ubuntu 26.04, GNOME, Wayland | VMware Fusion VM, Apple Silicon Mac (ARM64) | Engine options (020): L1–L6. Software catalog (018): M1, M3; M2 not listed | `minuxkey_0.3.0_arm64.deb` built on the VM from the 020 branch (0efd33c), installed with apt (fresh install). **L1**: GNOME draws the Restore toggle as a switch; the "only when Restore is off" hint is a tooltip, which GNOME's menu doesn't show. **M2**: App Center finds nothing for "minuxkey" with either filter (Snap, Debian packages) although `appstreamcli` has the full description (M1): its search covers repository catalogs, so it waits for 019's catalog. |
 | 1 | `Tieengs Vieetj laf mootj ngoon nguwx.` | `Tiếng Việt là một ngôn ngữ.` | | | | | |
 | 2 | `dduowcj nguowif khuyur quoocs giuwax␣` | `được người khuỷu quốc giữa ` | | | | | |
 | 3 | `VIEETJ NAM␣` (with Shift) | `VIỆT NAM ` | | | | | |
@@ -118,11 +119,31 @@ from 018 or later, installed as in Q2.
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| M1 | `appstreamcli get --details io.github.mrkhoa99.minuxkey` | Name MinuxKey, the summary, developer, license MIT OR Apache-2.0, homepage, icon | |
-| M2 | Close and reopen App Center; search "MinuxKey", then "Vietnamese" | Best effort: MinuxKey listed with its name and leaf icon. If not, note what is shown (019 takes it up) | |
-| M3 | Open the downloaded `.deb` in App Center | As in Q2: "Potentially unsafe", "License unknown" (expected, a PackageKit limit); the release notes explain both | |
+| M1 | `appstreamcli get --details io.github.mrkhoa99.minuxkey` | Name MinuxKey, the summary, developer, license MIT OR Apache-2.0, homepage, icon | pass |
+| M2 | Close and reopen App Center; search "MinuxKey", then "Vietnamese" | Best effort: MinuxKey listed with its name and leaf icon. If not, note what is shown (019 takes it up) | not listed (searched "minuxkey" with the Snap and the Debian packages filters); 019 |
+| M3 | Open the downloaded `.deb` in App Center | As in Q2: "Potentially unsafe", "License unknown" (expected, a PackageKit limit); the release notes explain both | pass |
 
 Results line: `Software catalog (018): M1–M3 <passed rows>; <package file name>`.
+
+Software catalog (018): M1, M3 pass; M2 not listed (best effort, 019); `minuxkey_0.3.0_arm64.deb` built on the VM from the 020 branch (0efd33c) (2026-12-08).
+
+## Engine options (020)
+
+Spec [020](../../specs/020-engine-options-windows-linux/quickstart.md), quickstart L1–L6.
+
+| # | Do | Expect | Result |
+|---|---|---|---|
+| L1 | Top bar VI → the menu | as [contracts/menus.md](../../specs/020-engine-options-windows-linux/contracts/menus.md): Restore is a switch, on; Marks: free; Split vowels: first group | pass |
+| L2 | Turn **Restore English words** off; Text Editor: `text␣` | `tẽt ` | pass |
+| L3 | **Marks: strict**; `dduongw␣` | `đuongw ` | pass |
+| L4 | **Split vowels: tone key as a letter**; `bansi␣` | `bansi ` | pass |
+| L5 | Log out and in; the menu | choices kept | pass |
+| L6 | `cat ~/.config/minuxkey/settings` | six lines: `enabled`, `method`, `tone_style`, `restore`, `placement`, `split_tone` | pass |
+
+If GNOME doesn't show Restore as a switch, note what it shows (research R5's fallback is two
+radio items). Results line: `Engine options (020): L1–L6 <passed rows>; <package>`.
+
+Engine options (020): L1–L6 pass; `minuxkey_0.3.0_arm64.deb` built on the VM from the 020 branch (0efd33c) (2026-12-08). GNOME draws Restore as a switch.
 
 ## Results
 

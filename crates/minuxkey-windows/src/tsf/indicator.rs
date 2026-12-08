@@ -3,12 +3,13 @@
 //!
 //! Windows 8 and later show a text service's *input mode* item (`GUID_LBI_INPUTMODE`) as an icon
 //! next to the keyboard indicator. A left click switches Vietnamese on or off; a right click opens
-//! MinuxKey's menu: on/off, Telex/VNI, tone style, and the version. (Older-style language bars ask
+//! MinuxKey's menu: on/off, Telex/VNI, tone style, the engine options (020: restore, mark
+//! placement, split-vowel tone target), and the version. (Older-style language bars ask
 //! through `InitMenu`/`OnMenuSelect` instead; both paths share [`MENU`].)
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use minuxkey_core::{InputMethod, ToneStyle};
+use minuxkey_core::{InputMethod, MarkPlacement, SplitToneTarget, ToneStyle};
 use minuxkey_frontend::settings::Settings;
 use windows::Win32::Foundation::{E_INVALIDARG, E_POINTER, HINSTANCE, POINT, RECT};
 use windows::Win32::Graphics::Gdi::HBITMAP;
@@ -18,7 +19,8 @@ use windows::Win32::UI::TextServices::{
     ITfLangBarItemButton_Impl, ITfLangBarItemMgr, ITfLangBarItemSink, ITfMenu, ITfSource,
     ITfSource_Impl, ITfThreadMgr, TF_LANGBARITEMINFO, TF_LBI_CLK_LEFT, TF_LBI_CLK_RIGHT,
     TF_LBI_ICON, TF_LBI_STYLE_BTN_BUTTON, TF_LBI_STYLE_SHOWNINTRAY, TF_LBI_TOOLTIP,
-    TF_LBMENUF_GRAYED, TF_LBMENUF_RADIOCHECKED, TF_LBMENUF_SEPARATOR, TfLBIClick,
+    TF_LBMENUF_CHECKED, TF_LBMENUF_GRAYED, TF_LBMENUF_RADIOCHECKED, TF_LBMENUF_SEPARATOR,
+    TfLBIClick,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, DestroyMenu, GetSystemMetrics, HICON, IMAGE_ICON,
@@ -41,11 +43,20 @@ const CMD_VNI: u32 = 3;
 const CMD_TONE_NEW: u32 = 4;
 const CMD_TONE_OLD: u32 = 5;
 const CMD_ABOUT: u32 = 6;
+// Feature 020 (specs/020-engine-options-windows-linux/contracts/menus.md).
+const CMD_RESTORE: u32 = 7;
+const CMD_MARKS_FREE: u32 = 8;
+const CMD_MARKS_STRICT: u32 = 9;
+const CMD_SPLIT_FIRST: u32 = 10;
+const CMD_SPLIT_LAST: u32 = 11;
+const CMD_SPLIT_PLAIN: u32 = 12;
+/// A grayed line under the split-vowel choices; choosing it does nothing.
+const CMD_SPLIT_HINT: u32 = 13;
 /// A separator line in [`MENU`].
 const SEPARATOR: u32 = 0;
 
-/// The menu, top to bottom (contracts/tip.md).
-const MENU: [u32; 9] = [
+/// The menu, top to bottom (012 contracts/tip.md, 020 contracts/menus.md).
+const MENU: [u32; 19] = [
     CMD_TOGGLE,
     SEPARATOR,
     CMD_TELEX,
@@ -54,25 +65,46 @@ const MENU: [u32; 9] = [
     CMD_TONE_NEW,
     CMD_TONE_OLD,
     SEPARATOR,
+    CMD_RESTORE,
+    SEPARATOR,
+    CMD_MARKS_FREE,
+    CMD_MARKS_STRICT,
+    SEPARATOR,
+    CMD_SPLIT_FIRST,
+    CMD_SPLIT_LAST,
+    CMD_SPLIT_PLAIN,
+    CMD_SPLIT_HINT,
+    SEPARATOR,
     CMD_ABOUT,
 ];
+
+/// How a menu entry is marked.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mark {
+    /// No mark.
+    None,
+    /// The chosen item of a group (a dot in the language bar's menu).
+    Radio,
+    /// An on/off item that is on (a check mark), 020's restore switch.
+    Check,
+}
 
 /// How one menu entry looks right now.
 struct Entry {
     label: String,
-    checked: bool,
+    mark: Mark,
     grayed: bool,
 }
 
 fn entry(command: u32, enabled: bool, settings: Settings) -> Entry {
     let plain = |label: &str| Entry {
         label: label.to_owned(),
-        checked: false,
+        mark: Mark::None,
         grayed: false,
     };
     let radio = |label: &str, checked: bool| Entry {
         label: label.to_owned(),
-        checked,
+        mark: if checked { Mark::Radio } else { Mark::None },
         grayed: false,
     };
     match command {
@@ -88,6 +120,40 @@ fn entry(command: u32, enabled: bool, settings: Settings) -> Entry {
             "Tone style: old (hòa)",
             settings.tone_style == ToneStyle::Old,
         ),
+        CMD_RESTORE => Entry {
+            label: "Restore English words (text stays text)".to_owned(),
+            mark: if settings.restore {
+                Mark::Check
+            } else {
+                Mark::None
+            },
+            grayed: false,
+        },
+        CMD_MARKS_FREE => radio(
+            "Marks: free (dduongw → đương)",
+            settings.placement == MarkPlacement::Free,
+        ),
+        CMD_MARKS_STRICT => radio(
+            "Marks: strict (only right after a letter)",
+            settings.placement == MarkPlacement::Strict,
+        ),
+        CMD_SPLIT_FIRST => radio(
+            "Split vowels: tone on first group (minus → mínu)",
+            settings.split_tone == SplitToneTarget::FirstGroup,
+        ),
+        CMD_SPLIT_LAST => radio(
+            "Split vowels: tone on last group (minus → minú)",
+            settings.split_tone == SplitToneTarget::LastGroup,
+        ),
+        CMD_SPLIT_PLAIN => radio(
+            "Split vowels: tone key as a letter (minus → minus)",
+            settings.split_tone == SplitToneTarget::PlainLetter,
+        ),
+        CMD_SPLIT_HINT => Entry {
+            label: "Split vowels apply only when restore is off".to_owned(),
+            mark: Mark::None,
+            grayed: true,
+        },
         _ => plain("About MinuxKey…"),
     }
 }
@@ -175,6 +241,12 @@ impl IndicatorItem_Impl {
             CMD_VNI => settings.method = InputMethod::Vni,
             CMD_TONE_NEW => settings.tone_style = ToneStyle::New,
             CMD_TONE_OLD => settings.tone_style = ToneStyle::Old,
+            CMD_RESTORE => settings.restore = !settings.restore,
+            CMD_MARKS_FREE => settings.placement = MarkPlacement::Free,
+            CMD_MARKS_STRICT => settings.placement = MarkPlacement::Strict,
+            CMD_SPLIT_FIRST => settings.split_tone = SplitToneTarget::FirstGroup,
+            CMD_SPLIT_LAST => settings.split_tone = SplitToneTarget::LastGroup,
+            CMD_SPLIT_PLAIN => settings.split_tone = SplitToneTarget::PlainLetter,
             CMD_ABOUT => {
                 show_about();
                 return Ok(());
@@ -199,7 +271,8 @@ impl IndicatorItem_Impl {
             }
             let entry = entry(command, enabled, settings);
             let mut flags = MF_STRING;
-            if entry.checked {
+            // A pop-up menu shows a check mark for both kinds.
+            if entry.mark != Mark::None {
                 flags = MENU_ITEM_FLAGS(flags.0 | MF_CHECKED.0);
             }
             if entry.grayed {
@@ -304,10 +377,11 @@ impl ITfLangBarItemButton_Impl for IndicatorItem_Impl {
                 continue;
             }
             let entry = entry(command, enabled, settings);
-            let mut flags = 0;
-            if entry.checked {
-                flags |= TF_LBMENUF_RADIOCHECKED;
-            }
+            let mut flags = match entry.mark {
+                Mark::None => 0,
+                Mark::Radio => TF_LBMENUF_RADIOCHECKED,
+                Mark::Check => TF_LBMENUF_CHECKED,
+            };
             if entry.grayed {
                 flags |= TF_LBMENUF_GRAYED;
             }

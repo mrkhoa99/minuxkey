@@ -10,6 +10,9 @@
 	<string>en</string>
 	<key>CFBundleExecutable</key>
 	<string>minuxkey-macos</string>
+	<!-- The app icon (About box, Finder): AppIcon.icns, drawn by scripts/macos/make-icons.py. -->
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>io.github.mrkhoa99.inputmethod.MinuxKey</string>
 	<key>CFBundleInfoDictionaryVersion</key>

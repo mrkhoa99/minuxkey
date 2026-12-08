@@ -62,8 +62,9 @@ package alone).
   only then.
 - Press and release **Ctrl+Shift** (no other key), or use the indicator's menu, to switch
   Vietnamese on and off. The top bar shows **VI** or **EN**.
-- The indicator's menu has **Telex** / **VNI** and the tone style (new `hoà` or old `hòa`). They
-  apply in every app and are remembered.
+- The indicator's menu has **Telex** / **VNI**, the tone style (new `hoà` or old `hòa`),
+  **Restore English words** (on: `text` stays `text`), **Marks: free / strict** and where the tone
+  goes when a word's vowels are split. They apply in every app and are remembered.
 
 ### Update
 

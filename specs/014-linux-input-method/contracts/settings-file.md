@@ -10,6 +10,9 @@
 enabled=true
 method=telex
 tone_style=new
+restore=on
+placement=free
+split_tone=first
 ```
 
 | Key | Values | Default |
@@ -17,6 +20,9 @@ tone_style=new
 | `enabled` | `true`, `false` | `true` |
 | `method` | `telex`, `vni` | `telex` |
 | `tone_style` | `new`, `old` | `new` |
+| `restore` (020) | `on`, `off` | `on` |
+| `placement` (020) | `free`, `strict` | `free` |
+| `split_tone` (020) | `first`, `last`, `plain` | `first` |
 
 - **Reading**: unknown keys, unknown values, duplicate keys (last wins) and a missing or
   unreadable file never fail; they fall back to the defaults above.

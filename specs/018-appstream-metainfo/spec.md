@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Implemented (2026-12-07; narrowed while planning, see Clarifications); device test M1–M3 pending
+**Status**: Implemented (2026-12-07; narrowed while planning, see Clarifications); device test 2026-12-08: M1, M3 pass; M2 (best effort) not listed, left to 019
 
 **Builds on**: 015 Linux package and release. In 015's device test (Ubuntu 26.04, App Center),
 opening the downloaded `.deb` showed the package name in lowercase ("minuxkey"), "License

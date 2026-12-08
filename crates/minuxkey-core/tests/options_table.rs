@@ -290,6 +290,28 @@ fn us3_a_literal_word_keeps_its_tone_where_it_is() {
         let config = Config { split_tone, ..VNI };
         assert_eq!(typed("u16y", config), "ú6y", "{split_tone:?}");
     }
-    // Telex, restore off: after a cancel (`aaa` → `aa`) the word is literal too.
-    check(&[("basaaani", "báaani")], LAST);
+    // Telex, restore off: after a cancel (`aaa` → `aa`) the word is literal too. The tone stays
+    // in the `aaa` group (not on the later `i`), where the first group puts it too (the row said
+    // `báaani` until 2026-12-08: the group was cut where the word became literal).
+    check(&[("basaaani", "baaáni")], LAST);
+    check(&[("basaaani", "baaáni")], NO_RESTORE);
+}
+
+#[test]
+fn us3_a_literal_word_keeps_its_whole_vowel_group() {
+    // Found by `with_restore_on_the_split_tone_target_changes_nothing` on CI (2026-12-08): `ee`
+    // → `ê`, `j` → `ệ`, the next `e` cancels the circumflex and makes the word literal after its
+    // first letter. Its vowels `eeA` are one group, so every target must place the tone alike;
+    // last group used to stop the group where the word became literal (`ẹeA`).
+    for split_tone in [
+        SplitToneTarget::FirstGroup,
+        SplitToneTarget::LastGroup,
+        SplitToneTarget::PlainLetter,
+    ] {
+        let config = Config {
+            split_tone,
+            ..Config::DEFAULT
+        };
+        assert_eq!(typed("eEJeA", config), "eẹA", "{split_tone:?}");
+    }
 }

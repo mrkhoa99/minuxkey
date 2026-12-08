@@ -451,7 +451,7 @@ impl Engine {
     ///
     /// With the tone on the last vowel group, a literal word chooses that group among the letters
     /// it had when it became literal (`literal_from`), so letters typed after can't pull the tone
-    /// to a new group. Where the tone sits *inside* the group is decided on the whole word, as
+    /// to a new group; the chosen group still counts the vowels right after it. Where the tone sits *inside* the group is decided on the whole word, as
     /// always. The first group never moves to later letters, so the default is unchanged.
     fn tone_index(&self) -> Option<usize> {
         let (style, target) = (self.config.tone_style, self.config.split_tone);
@@ -460,7 +460,9 @@ impl Engine {
                 // `get(..count)` is `None` (no panic) if Backspace removed letters since; then
                 // the whole word is used.
                 let before = self.letters.get(..count).unwrap_or(&self.letters);
-                placement::vowel_group(before, target)?
+                // The group is chosen among the earlier letters, but it is as long as it is in
+                // the whole word: `eeA` made literal after its first `e` is still one group.
+                placement::whole_group(&self.letters, placement::vowel_group(before, target)?)
             }
             _ => placement::vowel_group(&self.letters, target)?,
         };

@@ -124,16 +124,18 @@ later (`scripts/macos/install.sh`), in TextEdit.
 
 | # | Do | Expect | Result |
 |---|---|---|---|
-| S1 | Menu-bar icon → Settings… | five choices with today's values (defaults: Telex, New, Restore on, Free, First group); "Only when Restore is off." under Split vowels; fits the screen | |
-| S2 | Uncheck Restore; type `text ` | `tẽt ` | |
-| S3 | Choose Strict; type `dduongw ` then `dduowngf ` (Restore still off) | `đuongw ` (the `w` is a plain letter), `đường ` | |
-| S4 | Choose Tone on last group; type `minus ` | `minú ` | |
-| S5 | Choose Tone key as a letter; type `bansi ` | `bansi ` | |
-| S6 | Quit MinuxKey (or log out and in); open Settings | the choices from S2–S5 are kept | |
-| S7 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | at most six keys: `vietnameseEnabled`, `inputMethod`, `toneStyle`, `restore`, `markPlacement`, `splitTone` | |
-| S8 | Back to the defaults; type `dduongw text minus ` | `đương text minus ` | |
+| S1 | Menu-bar icon → Settings… | five choices with today's values (defaults: Telex, New, Restore on, Free, First group); "Only when Restore is off." under Split vowels; fits the screen | pass |
+| S2 | Uncheck Restore; type `text ` | `tẽt ` | pass |
+| S3 | Choose Strict; type `dduongw ` then `dduowngf ` (Restore still off) | `đuongw ` (the `w` is a plain letter), `đường ` | pass |
+| S4 | Choose Tone on last group; type `minus ` | `minú ` | pass |
+| S5 | Choose Tone key as a letter; type `bansi ` | `bansi ` | pass |
+| S6 | Quit MinuxKey (or log out and in); open Settings | the choices from S2–S5 are kept | pass |
+| S7 | `defaults read io.github.mrkhoa99.inputmethod.MinuxKey` | MinuxKey's six keys at most: `vietnameseEnabled`, `inputMethod`, `toneStyle`, `restore`, `markPlacement`, `splitTone` (macOS also adds `NSStatusItem VisibleCC Item-0` for the menu-bar icon) | pass |
+| S8 | Back to the defaults; type `dduongw text minus ` | `đương text minus ` | pass |
 
 Results line: `Settings (016): S1–S8 <passed rows>; <build>`.
+
+Settings (016): S1–S8 pass; source build of `main` at 188a95e (2026-12-08).
 
 ## Known macOS behavior (not bugs)
 
@@ -150,6 +152,7 @@ Results line: `Settings (016): S1–S8 <passed rows>; <build>`.
 
 | Date | Version | Tester | TextEdit | Safari | Terminal | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-08 | 0.3.0 + 016 (`main` 188a95e) | maintainer | Settings (016) S1–S8 pass | not run | S7 only | Restore off `text` → `tẽt`, strict `dduongw` → `đuongw`, last group `minus` → `minú`, plain `bansi` → `bansi`; choices kept after quitting MinuxKey. `defaults` also shows macOS's own `NSStatusItem VisibleCC Item-0` (menu-bar icon), not a MinuxKey key. |
 | 2026-12-02 | 0.1.0 (010) | maintainer | Settings window S1–S2; VNI `tieng61` → `tiếng`, old style `hoa2` → `hòa`; settings kept after switching input source | not yet run | not yet run | 010 Settings checked; `.pkg` installed with `installer -target CurrentUserHomeDirectory`, no password. iTerm (not in the list) shows its cursor at the start of the composing word: known behavior. |
 | 2026-12-02 | 0.1.0 (010, review) | maintainer | S13–S16 pass (icon follows the selected input source) | not yet run | not yet run | First icon fix (activate/deactivate) hid it whenever no text field had focus; replaced by the selected-source check. |
 | 2026-12-01 | 0.1.0 | maintainer | rows 1, 5, 7, 21–23, 26–27 pass | row 28 passes; rest not yet run | not yet run | Typing, restore, Backspace, ⌃⇧ toggle, status icon and menu checked in TextEdit; fn switching fixed (install in place). Full run in all three apps continues during dogfooding (SC-002). |
