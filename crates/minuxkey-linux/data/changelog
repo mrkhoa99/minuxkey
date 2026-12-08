@@ -1,3 +1,12 @@
+minuxkey (0.4.0) unstable; urgency=medium
+
+  * Engine options in the IBus menu: restore English words, mark placement
+    (free or strict) and the tone when a word's vowels are split.
+  * AppStream description and icon for the software catalog.
+  * See the GitHub release v0.4.0.
+
+ -- Khoa Dinh Truong <6185767+mrkhoa99@users.noreply.github.com>  Tue, 08 Dec 2026 12:22:05 +0700
+
 minuxkey (0.3.0) unstable; urgency=medium
 
   * First release with Linux packages (.deb for amd64 and arm64).

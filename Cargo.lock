@@ -633,14 +633,14 @@ dependencies = [
 
 [[package]]
 name = "minuxkey-cli"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "minuxkey-core",
 ]
 
 [[package]]
 name = "minuxkey-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "criterion",
  "proptest",
@@ -649,14 +649,14 @@ dependencies = [
 
 [[package]]
 name = "minuxkey-frontend"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "minuxkey-core",
 ]
 
 [[package]]
 name = "minuxkey-linux"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "minuxkey-core",
  "minuxkey-frontend",
@@ -665,7 +665,7 @@ dependencies = [
 
 [[package]]
 name = "minuxkey-macos"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "minuxkey-core",
  "minuxkey-frontend",
@@ -677,7 +677,7 @@ dependencies = [
 
 [[package]]
 name = "minuxkey-windows"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "embed-resource",
  "minuxkey-core",

@@ -41,6 +41,7 @@ and the Rust concepts encountered.
 | 2026-12-07 | **016 split**: 016 = restore switch, strict/free placement and split-vowel tone target in the core, CLI and macOS Settings window; settings on Windows and Linux plus the on/off shortcut → **020** (appended, not renumbered: 018 was in flight); the underline option dropped (017 covers it) | Small features first; one platform's settings window first, as with 010 |
 | 2026-12-07 | **017 (type without underline) deferred**; next is **020** (settings on Windows and Linux, on/off shortcut) | Typing straight into the app needs synthetic Backspaces per OS (Accessibility permission on macOS), risks lost or doubled letters in terminals and some fields, and complicates the privacy promise, for a benefit limited to search boxes. Kept in the roadmap with the reasons, not deleted |
 | 2026-12-07 | **020 split**: 020 = the three 016 options in the Windows and Linux menus; the configurable on/off shortcut → **021** (all three OSes) | 020 as written was 16–18 tasks; small features first |
+| 2026-12-08 | **022 added**: add MinuxKey to the user's input sources on Linux (GNOME), from the source install and a release-notes command; not from the `.deb` | The Windows installer already does it; on macOS the system ignores it (010 R15); a root-run package must not change users' settings |
 
 Lesson: running `/speckit-specify` is cheap, and a spec you don't build yet isn't wasted. Writing
 down what CI would need made it clear it protects the code but doesn't make the product usable.
