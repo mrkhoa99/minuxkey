@@ -8,3 +8,4 @@ cc 35729e4f49f5cf3462f4c127cea157dff850bc1f8d11ef9662897b6e90e0ba4e # shrinks to
 cc 9e70d0f8d5c410185e5bf50409ece0d12a712729db868d27c555de3be41107c4 # shrinks to input = "oRC\u{8}b "
 cc 7c5f5c9048d18e6cd5784b18a00a8585bceac1f37069bb751476bab7c589cd2a # shrinks to input = "Eaj0Uj", restore = false, method = Telex
 cc b2783ec3bff70048fe6a1be787f8b83fc007377eaec0a71b0316428cf9a1df76 # shrinks to input = "u16y", method = Vni, tone_style = New, placement = Free
+cc b1a4730139f333170e22b2ae9bb3cd1f0906bc63ec607a6fe06682fe4fb606e0 # shrinks to input = "eEJeA ", method = Telex, tone_style = New, placement = Free

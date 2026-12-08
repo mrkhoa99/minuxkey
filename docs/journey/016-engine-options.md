@@ -69,6 +69,23 @@ three options, both methods):
 - Setup snag: `cargo` wasn't found in zsh because rustup's PATH line was only in `~/.profile`,
   which zsh doesn't read; added `. "$HOME/.cargo/env"` to `~/.zshrc`.
 
+## Step 5: a second bug found by the property test on CI (2026-12-08)
+
+- `test (Windows)` failed on #27 after a docs-only push: CI runs the property tests with 10,000
+  fresh random inputs each time, and this run found `eEJeA` (Telex, restore on) giving `eẹA`
+  with the first group but `ẹeA` with the last group. The rule "with restore on, the target
+  changes nothing" caught it.
+- Cause: step 3's fix (`literal_from`) chose the group among the letters typed before the word
+  became literal, but also cut the group there: in `eeA` made literal after the first `e`, the
+  group was `e` instead of `eeA`. Fix: `placement::whole_group` grows the chosen group to the end
+  of its vowels in the whole word. The 016 row `basaaani` had recorded the cut-off result
+  (`báaani`); it is now `baaáni`, the same as the first group.
+- The failing seed is saved in `properties.proptest-regressions`, so every run tries it first;
+  a run of a million cases (`PROPTEST_CASES=1000000 cargo test --release …`) found nothing else.
+- **Rust: iterator adapters**: `letters.iter().skip(n).take_while(|l| l.is_vowel()).count()`
+  counts the vowels right after index `n`: `skip` jumps ahead, `take_while` stops at the first
+  item that fails the test, `count` consumes what's left. Nothing is allocated.
+
 ## Rust concepts in this feature
 
 - **`const` items**: `pub const DEFAULT: Config = Config { … };` is a value known at compile
