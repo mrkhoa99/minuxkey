@@ -50,8 +50,10 @@ Download MinuxKey only from this page.
   address bar, for example) may update only then.
 - Press and release **Control+Shift** (no other key) to switch Vietnamese on and off; MinuxKey's
   own **VI**/**EN** icon shows the mode.
-- **Settings…** in that icon's menu: input method (Telex or VNI) and tone style (new `hoà` or
-  old `hòa`). Changes apply from the next word and are remembered.
+- **Settings…** in that icon's menu: input method (Telex or VNI), tone style (new `hoà` or
+  old `hòa`), **Restore English words** (on: `text` stays `text`), **Marks: free / strict** and
+  where the tone goes when a word's vowels are split. Changes apply from the next word and are
+  remembered.
 
 ### Update
 
