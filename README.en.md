@@ -10,99 +10,28 @@
 
 A cross-platform Vietnamese input method (IME) for **Windows, macOS and Linux**, written in **Rust**.
 
-> 🚧 Early stage. This project is being built in the open with
-> [GitHub Spec Kit](https://github.com/github/spec-kit) (spec-driven development), and it is
-> also a Rust learning journey. Every step is recorded so you can follow along.
+> ✅ Stable. MinuxKey is ready for everyday typing and is used daily as a real input method.
+> Found a problem? Please [open an issue](https://github.com/mrkhoa99/minuxkey/issues).
+>
+> The project is built in the open with [GitHub Spec Kit](https://github.com/github/spec-kit)
+> (spec-driven development), and it is also a Rust learning journey. Every step is recorded so
+> you can follow along.
 
-## Try it
+## Install
 
-Telex typing (letter marks, tones, Backspace & cancel, English words restored) works as a
-command-line demo, VNI too (`--method vni`), and on macOS, Windows and Linux as a real input
-method (see "Use it on macOS", "Use it on Windows" and "Use it on Linux" below).
+| Platform | Download | Guide |
+|---|---|---|
+| **macOS** 13+ | `.dmg` from the [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest), or `brew install --cask mrkhoa99/tap/minuxkey` | [Step by step, with screenshots](docs/macos/install.md) · [Use it on macOS](#use-it-on-macos) |
+| **Windows** 10 / 11 | `-setup.exe` from the [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest) | [Use it on Windows](#use-it-on-windows) |
+| **Linux** (IBus) | `.deb` from the [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest) | [Use it on Linux](#use-it-on-linux) |
 
-```bash
-# 1. Install Rust (once): https://rustup.rs
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-# 2. Clone and run the demo. Type words, press Enter, Ctrl-D to quit
-cargo run -q -p minuxkey-cli
-```
-
-```text
-tieengs vieetj   →  tiếng việt
-dduowcj nguowif  →  được người
-hoaf muaf        →  hoà mùa       (new-style tone placement; --tone-style old gives hòa)
-CHAAN            →  CHÂN
-```
-
-Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
-
-| Telex keys | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
-|---|---|---|---|---|---|---|---|---|
-| Result | â | ă | ê | ô | ơ | ư | ươ | đ |
-
-| Tone keys | `s` | `f` | `r` | `x` | `j` | `z` |
-|---|---|---|---|---|---|---|
-| Tone | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove |
-
-Type the tone key anywhere after the vowel, usually at the end of the word. The tone is placed
-on the correct vowel automatically and moves if needed as you keep typing.
-
-Marks can be typed later too, like Unikey's free typing: `xuaw` → `xưa`, `nguoiwf` → `người`,
-`dongd` → `đong`, `tienes` → `tiến`. A repeated vowel reaches back only before the tone key, so
-type the tone last (`tienes`, not `tiesne`).
-
-**Old-style tones**: `--tone-style old` puts the tone on the first vowel of `oa`, `oe`, `uy`
-when nothing follows (`hòa`, `khỏe`, `thủy` instead of `hoà`, `khoẻ`, `thuỷ`); other words don't
-change (`hoàn`, `ngoài`). New style stays the default.
-
-**VNI** works in the demo with `--method vni`:
-digits are the tone and mark keys, anywhere after the letter, and digits that can't apply stay
-digits (`2024`, `mp3`; `a11` → `a1` types a digit after a vowel).
-
-```bash
-printf 'tieng61 vie65t nguoi72 d9uong7 2024\n' | cargo run -q -p minuxkey-cli -- --method vni
-# tiếng việt người đương 2024
-```
-
-| VNI keys | `1` | `2` | `3` | `4` | `5` | `0` | `6` | `7` | `8` | `9` |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Result | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove | `â ê ô` | `ơ ư` | `ă` | `đ` |
-
-**English words come out as typed.** As soon as a word can't be Vietnamese, you get back the
-keys you typed, so you don't need to switch Telex off for English:
-
-| Keys | `text` | `class` | `fix` | `address` | `keep` |
-|---|---|---|---|---|---|
-| Result | text | class | fix | address | keep |
-
-This uses Vietnamese spelling rules, not a dictionary, so English words that are also valid
-Vietnamese spelling stay Vietnamese (`mix` → `mĩ`). Run the demo with `--no-restore` to see the
-Telex rules alone (`text` → `tẽt`).
-
-**More options** (also in the macOS Settings window): restore can be turned off;
-`--placement strict` lets a mark key change only the letter right before it (`dduongw` stays
-`dduongw`; free placement, the default, gives `đương`); and with restore off,
-`--split-tone last` or `plain` decides where the tone goes when a word's vowels are split
-(`minus` → `minú` or `minus`; the default first group gives `mínu`).
-
-**Changed your mind?** Press the same key again to cancel a mark or tone and type the letter.
-After a cancel, the word is kept exactly as you see it:
-
-| Keys | `ass` | `aaa` | `ddd` | `hass` | `bosss` | `cofffee` |
-|---|---|---|---|---|---|---|
-| Result | as | aa | dd | has | boss | coffee |
-
-**Backspace** removes the last character of the word you're typing (`hoà` → `hò`). The demo runs
-in a terminal, which handles the real Backspace key itself, so type `\b` instead:
-`hoaf\b` → `hò`.
-
-Run the tests: `cargo test --workspace`. The full list of checks CI runs on Windows, macOS and
-Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Then type Telex (`tieengs vieetj` → `tiếng việt`) or VNI in any app; a quick reference of the
+keys is in [Try the engine in a terminal](#try-the-engine-in-a-terminal).
 
 ## Use it on macOS
 
 MinuxKey runs as a real macOS input method (macOS 13+, Apple silicon and Intel).
+First time? Follow the [step-by-step guide with screenshots](docs/macos/install.md).
 
 **Install**: download `MinuxKey-<version>.dmg` from the
 [latest release](https://github.com/mrkhoa99/minuxkey/releases/latest), open it and
@@ -209,6 +138,92 @@ As on macOS and Windows, the word you're typing is underlined until it ends, and
 may update only then (roadmap 017).
 
 Details, privacy and known differences: [docs/linux/README.md](docs/linux/README.md).
+
+## Try the engine in a terminal
+
+The same typing engine also runs as a command-line demo, handy for trying the Telex and VNI
+rules without installing anything (needs Rust). The tables below are a quick reference for
+typing in any app.
+
+```bash
+# 1. Install Rust (once): https://rustup.rs
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# 2. Clone and run the demo. Type words, press Enter, Ctrl-D to quit
+cargo run -q -p minuxkey-cli
+```
+
+```text
+tieengs vieetj   →  tiếng việt
+dduowcj nguowif  →  được người
+hoaf muaf        →  hoà mùa       (new-style tone placement; --tone-style old gives hòa)
+CHAAN            →  CHÂN
+```
+
+Or pipe text through it: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
+
+| Telex keys | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
+|---|---|---|---|---|---|---|---|---|
+| Result | â | ă | ê | ô | ơ | ư | ươ | đ |
+
+| Tone keys | `s` | `f` | `r` | `x` | `j` | `z` |
+|---|---|---|---|---|---|---|
+| Tone | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove |
+
+Type the tone key anywhere after the vowel, usually at the end of the word. The tone is placed
+on the correct vowel automatically and moves if needed as you keep typing.
+
+Marks can be typed later too, like Unikey's free typing: `xuaw` → `xưa`, `nguoiwf` → `người`,
+`dongd` → `đong`, `tienes` → `tiến`. A repeated vowel reaches back only before the tone key, so
+type the tone last (`tienes`, not `tiesne`).
+
+**Old-style tones**: `--tone-style old` puts the tone on the first vowel of `oa`, `oe`, `uy`
+when nothing follows (`hòa`, `khỏe`, `thủy` instead of `hoà`, `khoẻ`, `thuỷ`); other words don't
+change (`hoàn`, `ngoài`). New style stays the default.
+
+**VNI** works in the demo with `--method vni`:
+digits are the tone and mark keys, anywhere after the letter, and digits that can't apply stay
+digits (`2024`, `mp3`; `a11` → `a1` types a digit after a vowel).
+
+```bash
+printf 'tieng61 vie65t nguoi72 d9uong7 2024\n' | cargo run -q -p minuxkey-cli -- --method vni
+# tiếng việt người đương 2024
+```
+
+| VNI keys | `1` | `2` | `3` | `4` | `5` | `0` | `6` | `7` | `8` | `9` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Result | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | remove | `â ê ô` | `ơ ư` | `ă` | `đ` |
+
+**English words come out as typed.** As soon as a word can't be Vietnamese, you get back the
+keys you typed, so you don't need to switch Telex off for English:
+
+| Keys | `text` | `class` | `fix` | `address` | `keep` |
+|---|---|---|---|---|---|
+| Result | text | class | fix | address | keep |
+
+This uses Vietnamese spelling rules, not a dictionary, so English words that are also valid
+Vietnamese spelling stay Vietnamese (`mix` → `mĩ`). Run the demo with `--no-restore` to see the
+Telex rules alone (`text` → `tẽt`).
+
+**More options** (also in the macOS Settings window): restore can be turned off;
+`--placement strict` lets a mark key change only the letter right before it (`dduongw` stays
+`dduongw`; free placement, the default, gives `đương`); and with restore off,
+`--split-tone last` or `plain` decides where the tone goes when a word's vowels are split
+(`minus` → `minú` or `minus`; the default first group gives `mínu`).
+
+**Changed your mind?** Press the same key again to cancel a mark or tone and type the letter.
+After a cancel, the word is kept exactly as you see it:
+
+| Keys | `ass` | `aaa` | `ddd` | `hass` | `bosss` | `cofffee` |
+|---|---|---|---|---|---|---|
+| Result | as | aa | dd | has | boss | coffee |
+
+**Backspace** removes the last character of the word you're typing (`hoà` → `hò`). The demo runs
+in a terminal, which handles the real Backspace key itself, so type `\b` instead:
+`hoaf\b` → `hò`.
+
+Run the tests: `cargo test --workspace`. The full list of checks CI runs on Windows, macOS and
+Linux is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Goals
 

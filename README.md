@@ -10,99 +10,28 @@
 
 Bộ gõ tiếng Việt đa nền tảng cho **Windows, macOS và Linux**, viết bằng **Rust**.
 
-> 🚧 Dự án đang ở giai đoạn đầu. MinuxKey được xây dựng công khai với
-> [GitHub Spec Kit](https://github.com/github/spec-kit) (phát triển theo đặc tả), đồng thời là
-> hành trình học Rust. Mọi bước đều được ghi lại để bạn có thể theo dõi.
+> ✅ Ổn định. MinuxKey đã sẵn sàng để gõ hằng ngày và đang được dùng mỗi ngày như một bộ gõ thật.
+> Gặp lỗi? Hãy [báo lỗi tại đây](https://github.com/mrkhoa99/minuxkey/issues).
+>
+> MinuxKey được xây dựng công khai với [GitHub Spec Kit](https://github.com/github/spec-kit)
+> (phát triển theo đặc tả), đồng thời là hành trình học Rust. Mọi bước đều được ghi lại để bạn
+> có thể theo dõi.
 
-## Dùng thử
+## Cài đặt
 
-Kiểu gõ Telex (dấu chữ, dấu thanh, Backspace và huỷ dấu, tự trả lại từ tiếng Anh) chạy được dưới
-dạng chương trình dòng lệnh, VNI cũng vậy (`--method vni`). Trên macOS, Windows và Linux,
-MinuxKey là một bộ gõ thật (xem "Dùng trên macOS", "Dùng trên Windows" và "Dùng trên Linux" bên
-dưới).
+| Hệ điều hành | Tải về | Hướng dẫn |
+|---|---|---|
+| **macOS** 13+ | file `.dmg` từ [bản phát hành mới nhất](https://github.com/mrkhoa99/minuxkey/releases/latest), hoặc `brew install --cask mrkhoa99/tap/minuxkey` | [Từng bước, có ảnh minh hoạ](docs/macos/install.vi.md) · [Dùng trên macOS](#dùng-trên-macos) |
+| **Windows** 10 / 11 | file `-setup.exe` từ [bản phát hành mới nhất](https://github.com/mrkhoa99/minuxkey/releases/latest) | [Dùng trên Windows](#dùng-trên-windows) |
+| **Linux** (IBus) | file `.deb` từ [bản phát hành mới nhất](https://github.com/mrkhoa99/minuxkey/releases/latest) | [Dùng trên Linux](#dùng-trên-linux) |
 
-```bash
-# 1. Cài Rust (một lần): https://rustup.rs
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-# 2. Tải mã nguồn và chạy thử. Gõ từ, nhấn Enter, Ctrl-D để thoát
-cargo run -q -p minuxkey-cli
-```
-
-```text
-tieengs vieetj   →  tiếng việt
-dduowcj nguowif  →  được người
-hoaf muaf        →  hoà mùa       (bỏ dấu kiểu mới; --tone-style old cho hòa)
-CHAAN            →  CHÂN
-```
-
-Hoặc đưa văn bản qua nó: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
-
-| Phím Telex | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
-|---|---|---|---|---|---|---|---|---|
-| Kết quả | â | ă | ê | ô | ơ | ư | ươ | đ |
-
-| Phím dấu | `s` | `f` | `r` | `x` | `j` | `z` |
-|---|---|---|---|---|---|---|
-| Dấu | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | xoá dấu |
-
-Gõ phím dấu ở bất kỳ đâu sau nguyên âm, thường là cuối từ. Dấu được tự đặt đúng nguyên âm và tự
-chuyển chỗ nếu cần khi bạn gõ tiếp.
-
-Dấu chữ cũng gõ sau được, giống kiểu gõ tự do của Unikey: `xuaw` → `xưa`, `nguoiwf` → `người`,
-`dongd` → `đong`, `tienes` → `tiến`. Nguyên âm gõ lặp chỉ tác dụng ngược về trước phím dấu thanh,
-nên hãy gõ dấu thanh sau cùng (`tienes`, không phải `tiesne`).
-
-**Bỏ dấu kiểu cũ**: `--tone-style old` đặt dấu ở nguyên âm đầu của `oa`, `oe`, `uy` khi không có
-chữ nào theo sau (`hòa`, `khỏe`, `thủy` thay vì `hoà`, `khoẻ`, `thuỷ`); các từ khác không đổi
-(`hoàn`, `ngoài`). Mặc định vẫn là kiểu mới.
-
-**VNI** dùng được trong bản dòng lệnh với `--method vni`: chữ số là phím dấu, gõ ở bất kỳ đâu sau
-chữ cái, và chữ số không áp dụng được thì giữ nguyên (`2024`, `mp3`; `a11` → `a1` để gõ chữ số
-sau nguyên âm).
-
-```bash
-printf 'tieng61 vie65t nguoi72 d9uong7 2024\n' | cargo run -q -p minuxkey-cli -- --method vni
-# tiếng việt người đương 2024
-```
-
-| Phím VNI | `1` | `2` | `3` | `4` | `5` | `0` | `6` | `7` | `8` | `9` |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Kết quả | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | xoá dấu | `â ê ô` | `ơ ư` | `ă` | `đ` |
-
-**Từ tiếng Anh giữ nguyên như đã gõ.** Ngay khi một từ không thể là tiếng Việt, bạn nhận lại đúng
-các phím đã gõ, nên không cần tắt Telex để gõ tiếng Anh:
-
-| Phím | `text` | `class` | `fix` | `address` | `keep` |
-|---|---|---|---|---|---|
-| Kết quả | text | class | fix | address | keep |
-
-Việc này dựa vào quy tắc chính tả tiếng Việt chứ không dùng từ điển, nên từ tiếng Anh nào cũng
-đúng chính tả tiếng Việt thì vẫn thành tiếng Việt (`mix` → `mĩ`). Chạy bản dòng lệnh với
-`--no-restore` để thấy riêng quy tắc Telex (`text` → `tẽt`).
-
-**Thêm tuỳ chọn** (cũng có trong cửa sổ Settings trên macOS): có thể tắt khôi phục;
-`--placement strict` chỉ cho phím dấu sửa chữ ngay trước nó (`dduongw` giữ nguyên `dduongw`;
-mặc định đặt dấu tự do cho `đương`); và khi tắt khôi phục, `--split-tone last` hoặc `plain`
-quyết định dấu thanh nằm ở đâu khi nguyên âm của từ bị phụ âm tách ra (`minus` → `minú` hoặc
-`minus`; mặc định nhóm đầu cho `mínu`).
-
-**Đổi ý?** Nhấn lại đúng phím đó để huỷ dấu và gõ ra chữ cái. Sau khi huỷ, từ được giữ đúng như
-bạn thấy:
-
-| Phím | `ass` | `aaa` | `ddd` | `hass` | `bosss` | `cofffee` |
-|---|---|---|---|---|---|---|
-| Kết quả | as | aa | dd | has | boss | coffee |
-
-**Backspace** xoá ký tự cuối của từ đang gõ (`hoà` → `hò`). Bản dòng lệnh chạy trong terminal,
-nơi terminal tự xử lý phím Backspace thật, nên hãy gõ `\b` thay vào: `hoaf\b` → `hò`.
-
-Chạy kiểm thử: `cargo test --workspace`. Danh sách đầy đủ các bước kiểm tra mà CI chạy trên
-Windows, macOS và Linux nằm trong [CONTRIBUTING.md](CONTRIBUTING.md) (tiếng Anh).
+Sau đó gõ Telex (`tieengs vieetj` → `tiếng việt`) hoặc VNI trong mọi ứng dụng; bảng tra cứu phím
+nằm ở mục [Chạy thử bộ gõ trong terminal](#chạy-thử-bộ-gõ-trong-terminal).
 
 ## Dùng trên macOS
 
 MinuxKey chạy như một bộ gõ thật trên macOS (macOS 13 trở lên, chip Apple và Intel).
+Lần đầu cài? Xem [hướng dẫn từng bước có ảnh minh hoạ](docs/macos/install.vi.md).
 
 **Cài đặt**: tải `MinuxKey-<phiên bản>.dmg` từ
 [bản phát hành mới nhất](https://github.com/mrkhoa99/minuxkey/releases/latest), mở ra và nhấp đúp
@@ -210,6 +139,90 @@ chỉ cập nhật lúc đó (lộ trình 017).
 
 Chi tiết, quyền riêng tư và các điểm khác biệt: [docs/linux/README.md](docs/linux/README.md)
 (tiếng Anh).
+
+## Chạy thử bộ gõ trong terminal
+
+Bộ gõ cũng chạy được dưới dạng chương trình dòng lệnh, tiện để thử quy tắc Telex và VNI mà không
+cần cài đặt (cần Rust). Các bảng bên dưới là phần tra cứu nhanh cách gõ trong mọi ứng dụng.
+
+```bash
+# 1. Cài Rust (một lần): https://rustup.rs
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
+# 2. Tải mã nguồn và chạy thử. Gõ từ, nhấn Enter, Ctrl-D để thoát
+cargo run -q -p minuxkey-cli
+```
+
+```text
+tieengs vieetj   →  tiếng việt
+dduowcj nguowif  →  được người
+hoaf muaf        →  hoà mùa       (bỏ dấu kiểu mới; --tone-style old cho hòa)
+CHAAN            →  CHÂN
+```
+
+Hoặc đưa văn bản qua nó: `printf 'ddaau\n' | cargo run -q -p minuxkey-cli`.
+
+| Phím Telex | `aa` | `aw` | `ee` | `oo` | `ow` | `uw` | `uow` | `dd` |
+|---|---|---|---|---|---|---|---|---|
+| Kết quả | â | ă | ê | ô | ơ | ư | ươ | đ |
+
+| Phím dấu | `s` | `f` | `r` | `x` | `j` | `z` |
+|---|---|---|---|---|---|---|
+| Dấu | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | xoá dấu |
+
+Gõ phím dấu ở bất kỳ đâu sau nguyên âm, thường là cuối từ. Dấu được tự đặt đúng nguyên âm và tự
+chuyển chỗ nếu cần khi bạn gõ tiếp.
+
+Dấu chữ cũng gõ sau được, giống kiểu gõ tự do của Unikey: `xuaw` → `xưa`, `nguoiwf` → `người`,
+`dongd` → `đong`, `tienes` → `tiến`. Nguyên âm gõ lặp chỉ tác dụng ngược về trước phím dấu thanh,
+nên hãy gõ dấu thanh sau cùng (`tienes`, không phải `tiesne`).
+
+**Bỏ dấu kiểu cũ**: `--tone-style old` đặt dấu ở nguyên âm đầu của `oa`, `oe`, `uy` khi không có
+chữ nào theo sau (`hòa`, `khỏe`, `thủy` thay vì `hoà`, `khoẻ`, `thuỷ`); các từ khác không đổi
+(`hoàn`, `ngoài`). Mặc định vẫn là kiểu mới.
+
+**VNI** dùng được trong bản dòng lệnh với `--method vni`: chữ số là phím dấu, gõ ở bất kỳ đâu sau
+chữ cái, và chữ số không áp dụng được thì giữ nguyên (`2024`, `mp3`; `a11` → `a1` để gõ chữ số
+sau nguyên âm).
+
+```bash
+printf 'tieng61 vie65t nguoi72 d9uong7 2024\n' | cargo run -q -p minuxkey-cli -- --method vni
+# tiếng việt người đương 2024
+```
+
+| Phím VNI | `1` | `2` | `3` | `4` | `5` | `0` | `6` | `7` | `8` | `9` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kết quả | sắc `á` | huyền `à` | hỏi `ả` | ngã `ã` | nặng `ạ` | xoá dấu | `â ê ô` | `ơ ư` | `ă` | `đ` |
+
+**Từ tiếng Anh giữ nguyên như đã gõ.** Ngay khi một từ không thể là tiếng Việt, bạn nhận lại đúng
+các phím đã gõ, nên không cần tắt Telex để gõ tiếng Anh:
+
+| Phím | `text` | `class` | `fix` | `address` | `keep` |
+|---|---|---|---|---|---|
+| Kết quả | text | class | fix | address | keep |
+
+Việc này dựa vào quy tắc chính tả tiếng Việt chứ không dùng từ điển, nên từ tiếng Anh nào cũng
+đúng chính tả tiếng Việt thì vẫn thành tiếng Việt (`mix` → `mĩ`). Chạy bản dòng lệnh với
+`--no-restore` để thấy riêng quy tắc Telex (`text` → `tẽt`).
+
+**Thêm tuỳ chọn** (cũng có trong cửa sổ Settings trên macOS): có thể tắt khôi phục;
+`--placement strict` chỉ cho phím dấu sửa chữ ngay trước nó (`dduongw` giữ nguyên `dduongw`;
+mặc định đặt dấu tự do cho `đương`); và khi tắt khôi phục, `--split-tone last` hoặc `plain`
+quyết định dấu thanh nằm ở đâu khi nguyên âm của từ bị phụ âm tách ra (`minus` → `minú` hoặc
+`minus`; mặc định nhóm đầu cho `mínu`).
+
+**Đổi ý?** Nhấn lại đúng phím đó để huỷ dấu và gõ ra chữ cái. Sau khi huỷ, từ được giữ đúng như
+bạn thấy:
+
+| Phím | `ass` | `aaa` | `ddd` | `hass` | `bosss` | `cofffee` |
+|---|---|---|---|---|---|---|
+| Kết quả | as | aa | dd | has | boss | coffee |
+
+**Backspace** xoá ký tự cuối của từ đang gõ (`hoà` → `hò`). Bản dòng lệnh chạy trong terminal,
+nơi terminal tự xử lý phím Backspace thật, nên hãy gõ `\b` thay vào: `hoaf\b` → `hò`.
+
+Chạy kiểm thử: `cargo test --workspace`. Danh sách đầy đủ các bước kiểm tra mà CI chạy trên
+Windows, macOS và Linux nằm trong [CONTRIBUTING.md](CONTRIBUTING.md) (tiếng Anh).
 
 ## Mục tiêu
 
